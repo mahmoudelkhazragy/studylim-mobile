@@ -7,9 +7,10 @@ import * as Sharing from 'expo-sharing';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EMPTY_FILTERS, ProgramCard, ProgramFilterBar, UniLogo } from './Programs';
+import { Cover } from './Visual';
 import { Sheet } from './Sheet';
 import { Avatar, Badge, Button, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from './ui';
-import { money, offerHtml, usePrograms, useScholarships, useUniversities, useCountries, type Program, type Scholarship, type University } from '@/lib/catalog';
+import { money, offerHtml, usePrograms, type ProgramFilters, useScholarships, useUniversities, useCountries, type Program, type Scholarship, type University } from '@/lib/catalog';
 import { contactName } from '@/lib/crm';
 import { digitsOnly } from '@/lib/format';
 import { sendMedia } from '@/lib/media';
@@ -18,13 +19,13 @@ import { countryLabel } from '@/lib/crm';
 import { dateShort } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 
-type Seg = 'programs' | 'universities' | 'scholarships';
+export type Seg = 'programs' | 'universities' | 'scholarships';
 
 interface Basket { programs: Program[]; scholarships: Scholarship[] }
 
 /** Programs / universities / scholarships browser. Staff can pick items and send them as a PDF; everyone can share. */
-export function Catalog({ staff }: { staff: boolean }) {
-  const [seg, setSeg] = useState<Seg>('programs');
+export function Catalog({ staff, initialSeg, initialTopic }: { staff: boolean; initialSeg?: Seg; initialTopic?: ProgramFilters['topic'] }) {
+  const [seg, setSeg] = useState<Seg>(initialSeg || 'programs');
   const [basket, setBasket] = useState<Basket>({ programs: [], scholarships: [] });
   const [picking, setPicking] = useState(false);
   const togglePrograms = (p: Program) => { Haptics.selectionAsync().catch(() => undefined); setBasket((b) => ({ ...b, programs: b.programs.some((x) => x.id === p.id) ? b.programs.filter((x) => x.id !== p.id) : [...b.programs, p] })); };
@@ -39,7 +40,7 @@ export function Catalog({ staff }: { staff: boolean }) {
           </Tap>
         ))}
       </View>
-      {seg === 'programs' ? <ProgramsList picking={picking} basket={basket} toggle={togglePrograms} onStartPick={(p) => { setPicking(true); togglePrograms(p); }} />
+      {seg === 'programs' ? <ProgramsList initialTopic={initialTopic} picking={picking} basket={basket} toggle={togglePrograms} onStartPick={(p) => { setPicking(true); togglePrograms(p); }} />
         : seg === 'universities' ? <UniversitiesList /> : <ScholarshipsList picking={picking} basket={basket} toggle={toggleSch} onStartPick={(x) => { setPicking(true); toggleSch(x); }} />}
       {seg !== 'universities' ? (
         picking ? <BasketBar staff={staff} basket={basket} count={count} onDone={() => { setPicking(false); setBasket({ programs: [], scholarships: [] }); }} />
@@ -115,8 +116,8 @@ function ConversationPicker({ visible, onClose, onPick }: { visible: boolean; on
 
 type PickProps<T> = { picking: boolean; basket: Basket; toggle: (x: T) => void; onStartPick: (x: T) => void };
 
-function ProgramsList({ picking, basket, toggle, onStartPick }: PickProps<Program>) {
-  const [f, setF] = useState(EMPTY_FILTERS);
+function ProgramsList({ picking, basket, toggle, onStartPick, initialTopic }: PickProps<Program> & { initialTopic?: ProgramFilters['topic'] }) {
+  const [f, setF] = useState<ProgramFilters>({ ...EMPTY_FILTERS, topic: initialTopic || null });
   const deferred = useDeferredValue(f);
   const q = usePrograms(deferred);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
@@ -143,8 +144,11 @@ function ProgramsList({ picking, basket, toggle, onStartPick }: PickProps<Progra
 
 function UniRow({ u }: { u: University }) {
   return (
-    <Tap onPress={() => router.push(`/university/${u.id}`)} style={s.card}>
-      <UniLogo url={u.logo_url} size={52} />
+    <Tap onPress={() => router.push(`/university/${u.id}`)} style={[s.card, { padding: 0, overflow: 'hidden', alignItems: 'stretch' }]}>
+      <Cover uri={u.cover_image_url} seed={u.id} style={{ width: 104 }}>
+        <View style={{ position: 'absolute', bottom: 8, start: 8 }}><UniLogo url={u.logo_url} size={40} /></View>
+      </Cover>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 }}>
       <View style={{ flex: 1, gap: 2 }}>
         <T w="semibold" size={15} numberOfLines={2}>{u.name}</T>
         <T size={12.5} color={colors.muted} numberOfLines={1}>{[u.city, countryLabel(u.country) || u.country].filter(Boolean).join(' · ')}</T>
@@ -154,6 +158,7 @@ function UniRow({ u }: { u: University }) {
         </View>
       </View>
       {u.min_price ? <View style={{ alignItems: 'flex-end' }}><T size={11} color={colors.muted}>يبدأ من</T><T w="bold" color={colors.brand}>{money(u.min_price)}</T></View> : null}
+      </View>
     </Tap>
   );
 }
@@ -189,7 +194,8 @@ function UniversitiesList() {
 
 function ScholarshipRow({ x, selected, onPress, onLongPress }: { x: Scholarship; selected?: boolean; onPress?: () => void; onLongPress?: () => void }) {
   return (
-    <Tap onPress={onPress} onLongPress={onLongPress} haptic={!!onPress} style={[s.card, { flexDirection: 'column', alignItems: 'stretch', gap: 6 }, selected && { borderColor: colors.brand, backgroundColor: colors.selected }]}>
+    <Tap onPress={onPress} onLongPress={onLongPress} haptic={!!onPress} style={[s.card, { flexDirection: 'column', alignItems: 'stretch', gap: 6, overflow: 'hidden' }, selected && { borderColor: colors.brand, backgroundColor: colors.selected }]}>
+      {x.card_image_url || x.universities?.cover_image_url ? <Cover uri={x.card_image_url || x.universities?.cover_image_url} seed={x.id} icon="ribbon" style={{ height: 110, marginHorizontal: -12, marginTop: -12, marginBottom: 4 }} overlay /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {selected !== undefined ? <Icon name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={selected ? colors.brand : colors.faint} /> : null}
         <T w="semibold" size={15} style={{ flex: 1 }} numberOfLines={2}>{x.title}</T>

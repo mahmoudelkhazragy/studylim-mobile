@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteD
 import { useEffect, useRef } from 'react';
 import { useAuth } from './auth';
 import { signUrls, supabase } from './supabase';
+import { resolveRecipient } from './media';
 
 /* ───────────────────────── Types ───────────────────────── */
 
@@ -243,7 +244,7 @@ export function useSendMessage(conversationId: string) {
       const { data: conv } = await supabase.from('inbox_conversations')
         .select('id, inbox_contacts(phone), inbox_channels(channel_type)').eq('id', conversationId).single();
       const c = conv as unknown as { inbox_contacts: { phone: string | null } | null; inbox_channels: { channel_type: string | null } | null } | null;
-      const phone = c?.inbox_contacts?.phone;
+      const phone = !isPrivate ? await resolveRecipient(conversationId) : null;
       const viaWhatsApp = !isPrivate && !!phone && (c?.inbox_channels?.channel_type ?? 'whatsapp') === 'whatsapp';
       const tmp = viaWhatsApp ? `tmp_${Date.now()}_${Math.random().toString(36).slice(2)}` : null;
 
@@ -259,7 +260,7 @@ export function useSendMessage(conversationId: string) {
       if (!viaWhatsApp) return;
 
       const { data: res, error: invErr } = await supabase.functions.invoke('whatsapp-bridge-proxy', {
-        body: { conversation_id: conversationId, action: 'sendByConversation', send_type: 'text', data: { number: phone!.replace(/[^0-9]/g, ''), text } },
+        body: { conversation_id: conversationId, action: 'sendByConversation', send_type: 'text', data: { number: phone!, text } },
       });
       const r = res as { _upstream_ok?: boolean; error?: string; message?: string; normalized_message_id?: string; key?: { id?: string } } | null;
       const failed = invErr || r?._upstream_ok === false;

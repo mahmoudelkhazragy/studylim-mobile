@@ -44,6 +44,8 @@ export default function Me() {
         <Card style={{ paddingVertical: 2 }}>
           <Item icon="logo-whatsapp" label="كلّم مستشار على واتساب" onPress={() => Linking.openURL(waLink('السلام عليكم، محتاج مساعدة'))} />
           <Item icon="document-text-outline" label="قدّم الآن" onPress={() => web(`${SITE}/ar/apply`, 'التقديم')} />
+          <Item icon="navigate-circle-outline" label="تتبع طلبك" onPress={() => router.push('/track')} />
+          <Item icon="sparkles-outline" label="اسأل المساعد الذكي" onPress={() => router.push('/assistant')} />
           <Item icon="call-outline" label="تواصل معنا" onPress={() => web(`${SITE}/ar/contact`, 'تواصل معنا')} />
         </Card>
       </View>

@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 
 // Same project as the website (public anon key; access is enforced by RLS + RBAC).
 export const SUPABASE_URL = 'https://ozipyhqaehqwobeorqjd.supabase.co';
-const SUPABASE_ANON_KEY =
+export const SUPABASE_ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96aXB5aHFhZWhxd29iZW9ycWpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxNjcxMzcsImV4cCI6MjA4NDc0MzEzN30.gK8aJltzm_eLwi6zPQDekt9Rg17OzotWX9U9ckHQ6ZE';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {

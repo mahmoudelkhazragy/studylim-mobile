@@ -3,6 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { ProgramCard, UniLogo } from '@/components/Programs';
+import { Cover } from '@/components/Visual';
 import { Badge, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
 import { DEGREES, money, universityUrl, usePrograms, useUniversity } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
@@ -29,7 +30,9 @@ export default function UniversityDetail() {
         onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }}
         onEndReachedThreshold={0.6}
         ListHeaderComponent={u ? (
-          <View style={s.head}>
+          <View>
+          <Cover uri={u.cover_image_url} seed={u.id} style={{ height: 190 }} overlay />
+          <View style={[s.head, { marginTop: -36, borderTopLeftRadius: 24, borderTopRightRadius: 24 }]}>
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <UniLogo url={u.logo_url} size={64} />
               <View style={{ flex: 1, gap: 2 }}>
@@ -49,6 +52,7 @@ export default function UniversityDetail() {
               <Chip label="كل الدرجات" active={!degree} onPress={() => setDegree(null)} />
               {DEGREES.map((d) => <Chip key={d} label={d} active={degree === d} onPress={() => setDegree(degree === d ? null : d)} />)}
             </ScrollView>
+          </View>
           </View>
         ) : uni.isLoading ? <Loading /> : null}
         ListEmptyComponent={q.isLoading ? <Loading /> : <Empty icon="school-outline" title="لا توجد برامج" />}

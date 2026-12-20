@@ -82,11 +82,34 @@ async function deliver(conversationId: string, number: string, kind: OutgoingKin
   throw new BridgeError('واتساب رفض الملف', errors.join(' | ').slice(0, 1500));
 }
 
+/**
+ * Who to address on WhatsApp — same rules as the server's sender (wa-send.ts):
+ * WhatsApp "LID" contacts have no real number and must be addressed by their full JID (…@lid).
+ */
+export async function resolveRecipient(conversationId: string): Promise<string | null> {
+  const { data: cv } = await supabase.from('inbox_conversations').select('metadata, contact_id, lead_id, inbox_contacts(phone, external_id)').eq('id', conversationId).maybeSingle();
+  const c = cv as { metadata?: { remoteJid?: string } | null; lead_id?: string | null; inbox_contacts?: { phone?: string | null; external_id?: string | null } | null } | null;
+  const jid = String(c?.metadata?.remoteJid || '');
+  if (jid.endsWith('@lid')) return jid;
+  if (jid.endsWith('@s.whatsapp.net')) return jid.split('@')[0];
+  const ext = String(c?.inbox_contacts?.external_id || '');
+  if (ext.endsWith('@lid')) return ext;
+  const phone = (c?.inbox_contacts?.phone || '').replace(/[^0-9]/g, '');
+  if (phone.length >= 8) return phone;
+  if (c?.lead_id) {
+    const { data: lead } = await supabase.from('leads').select('phone, whatsapp').eq('id', c.lead_id).maybeSingle();
+    const p = ((lead as { whatsapp?: string | null; phone?: string | null } | null)?.whatsapp || (lead as { phone?: string | null } | null)?.phone || '').replace(/[^0-9]/g, '');
+    if (p.length >= 8) return p;
+  }
+  return null;
+}
+
 const labelFor = (kind: OutgoingKind, name: string) => (kind === 'audio' ? '[رسالة صوتية]' : kind === 'image' ? '[صورة]' : `[ملف] ${name}`);
 
-async function deliverAndRecord(id: string, conversationId: string, phone: string, kind: OutgoingKind, url: string, mime: string, name: string, caption: string, media: Record<string, unknown>, getBytes: () => Promise<ArrayBuffer>) {
-  const number = phone.replace(/[^0-9]/g, '');
+async function deliverAndRecord(id: string, conversationId: string, _phone: string, kind: OutgoingKind, url: string, mime: string, name: string, caption: string, media: Record<string, unknown>, getBytes: () => Promise<ArrayBuffer>) {
   try {
+    const number = await resolveRecipient(conversationId);
+    if (!number) throw new BridgeError('مفيش رقم واتساب للمحادثة دي', 'no recipient');
     const waId = await deliver(conversationId, number, kind, url, mime, name, caption, getBytes);
     await supabase.from('inbox_messages').update({ status: 'sent', external_id: waId, metadata: { media, fromMe: true, evolution_message_id: waId, sent_at: new Date().toISOString() } }).eq('id', id);
   } catch (e) {

@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
+import { Cover } from '@/components/Visual';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Linking, Share, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Empty, Icon, Loading, Tap } from '@/components/ui';
-import { articleHtml, SITE, useArticle } from '@/lib/public';
+import { articleHtml, firstImage, SITE, useArticle } from '@/lib/public';
 import { colors } from '@/lib/theme';
 
 export default function ArticleScreen() {
@@ -18,7 +18,7 @@ export default function ArticleScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.card }}>
       <Stack.Screen options={{ title: '', headerRight: () => <Tap onPress={() => Share.share({ message: `${a.title}\n${url}` })} hitSlop={8}><Icon name="share-outline" size={22} color={colors.brand} /></Tap> }} />
-      {a.cover_image_url ? <Image source={a.cover_image_url} style={{ width: '100%', height: 190 }} contentFit="cover" /> : null}
+      <Cover uri={a.cover_image_url || firstImage(a.content)} seed={a.id} icon="newspaper" label={a.category} style={{ width: '100%', height: 200 }} />
       <WebView
         originWhitelist={['*']}
         source={{ html: articleHtml(a.title, body, colors.isDark), baseUrl: SITE }}

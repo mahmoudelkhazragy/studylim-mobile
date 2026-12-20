@@ -1,10 +1,10 @@
 import { FlashList } from '@shopify/flash-list';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import { Empty, Loading, T, Tap } from '@/components/ui';
 import { dateShort } from '@/lib/format';
-import { useArticles } from '@/lib/public';
+import { articleImage, useArticles } from '@/lib/public';
+import { Cover } from '@/components/Visual';
 import { colors, radius } from '@/lib/theme';
 
 export default function Articles() {
@@ -17,7 +17,7 @@ export default function Articles() {
       contentContainerStyle={{ padding: 12 }}
       renderItem={({ item: a }) => (
         <Tap onPress={() => router.push(`/article/${a.slug}`)} style={s.card}>
-          {a.cover_image_url ? <Image source={a.cover_image_url} style={s.img} contentFit="cover" transition={150} /> : null}
+          <Cover uri={articleImage(a)} seed={a.id} icon="newspaper" label={a.category} style={s.img} />
           <View style={{ padding: 14, gap: 4 }}>
             {a.category ? <T size={12} w="semibold" color={colors.brand}>{a.category}</T> : null}
             <T w="bold" size={16}>{a.title}</T>

@@ -23,7 +23,7 @@ export interface Program {
   deposit_fee: number | null;
   prep_school_fee: number | null;
   slug: string | null;
-  universities: { id: string; name: string; name_en: string | null; city: string | null; country: string | null; logo_url: string | null; slug: string | null } | null;
+  universities: { id: string; name: string; name_en: string | null; city: string | null; country: string | null; logo_url: string | null; slug: string | null; cover_image_url?: string | null } | null;
 }
 
 export interface University {
@@ -42,6 +42,7 @@ export interface University {
   language: string | null;
   slug: string | null;
   description: string | null;
+  cover_image_url?: string | null;
 }
 
 export interface ProgramFilters {
@@ -60,7 +61,7 @@ export const DEGREES = ['بكالوريوس', 'دبلوم', 'ماجستير مع
 export const LANGUAGES = ['تركي', 'إنجليزي', '30% إنجليزي', 'عربي'];
 export const PRICE_CAPS = [2000, 3000, 5000, 8000, 12000];
 
-const PROGRAM_SELECT = 'id, name, name_en, degree, language, duration, price, discounted_price, cash_price, price_currency, tuition_term, has_scholarship, scholarship_percentage, faculty, country, city_en, description, requirements, deposit_fee, prep_school_fee, slug, universities!majors_university_id_fkey(id, name, name_en, city, country, logo_url, slug)';
+const PROGRAM_SELECT = 'id, name, name_en, degree, language, duration, price, discounted_price, cash_price, price_currency, tuition_term, has_scholarship, scholarship_percentage, faculty, country, city_en, description, requirements, deposit_fee, prep_school_fee, slug, universities!majors_university_id_fkey(id, name, name_en, city, country, logo_url, slug, cover_image_url)';
 const PAGE = 30;
 const clean = (s: string) => s.replace(/[%,()*\\]/g, ' ').trim();
 
@@ -140,7 +141,7 @@ export function useUniversities(search: string, country: string | null) {
     queryKey: ['universities', search, country],
     staleTime: 10 * 60_000,
     queryFn: async () => {
-      let q = supabase.from('universities').select('id, name, name_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description')
+      let q = supabase.from('universities').select('id, name, name_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description, cover_image_url')
         .order('is_featured', { ascending: false }).order('name').limit(200);
       const term = clean(search);
       if (term) q = q.or(`name.ilike.%${term}%,name_en.ilike.%${term}%,city.ilike.%${term}%`);
@@ -156,7 +157,7 @@ export function useUniversity(id: string) {
   return useQuery({
     queryKey: ['university', id],
     queryFn: async () => {
-      const { data } = await supabase.from('universities').select('id, name, name_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description').eq('id', id).maybeSingle();
+      const { data } = await supabase.from('universities').select('id, name, name_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description, cover_image_url').eq('id', id).maybeSingle();
       return data as University | null;
     },
   });
@@ -164,8 +165,8 @@ export function useUniversity(id: string) {
 
 export interface Scholarship {
   id: string; title: string; country: string; discount_percentage: number; deadline: string | null; degree: string | null; language: string | null;
-  original_price: number | null; discounted_price: number | null; currency: string | null; short_description: string | null; badge_text: string | null;
-  universities: { name: string } | null;
+  original_price: number | null; discounted_price: number | null; currency: string | null; short_description: string | null; badge_text: string | null; card_image_url?: string | null;
+  universities: { name: string; cover_image_url?: string | null } | null;
 }
 
 export function useScholarships(search: string) {
@@ -173,7 +174,7 @@ export function useScholarships(search: string) {
     queryKey: ['scholarships', search],
     staleTime: 10 * 60_000,
     queryFn: async () => {
-      let q = supabase.from('scholarships').select('id, title, country, discount_percentage, deadline, degree, language, original_price, discounted_price, currency, short_description, badge_text, universities(name)')
+      let q = supabase.from('scholarships').select('id, title, country, discount_percentage, deadline, degree, language, original_price, discounted_price, currency, short_description, badge_text, card_image_url, universities(name, cover_image_url)')
         .eq('is_active', true).order('priority', { ascending: false }).limit(200);
       const term = clean(search);
       if (term) q = q.or(`title.ilike.%${term}%,country.ilike.%${term}%`);

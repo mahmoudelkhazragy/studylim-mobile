@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { UniLogo } from '@/components/Programs';
+import { Cover } from '@/components/Visual';
 import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { money, programLine, programUrl, useProgram } from '@/lib/catalog';
 import { useAuth } from '@/lib/auth';
@@ -36,7 +37,9 @@ export default function ProgramDetail() {
   return (
     <>
       <Stack.Screen options={{ title: p.name }} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        <Cover uri={p.universities?.cover_image_url} seed={p.universities?.id || p.id} style={{ height: 170 }} overlay />
+        <View style={{ padding: 16, gap: 14, marginTop: -40 }}>
         <Card style={{ gap: 10 }}>
           <Tap onPress={() => p.universities?.id && router.push(`/university/${p.universities.id}`)} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <UniLogo url={p.universities?.logo_url} size={56} />
@@ -83,6 +86,7 @@ export default function ProgramDetail() {
           <Button title="مشاركة" icon="share-social-outline" onPress={() => Share.share({ message: text })} style={{ flex: 1 }} />
         </View>
         {url ? <Button title="فتح صفحة البرنامج على الموقع" icon="open-outline" variant="ghost" onPress={() => Linking.openURL(url)} /> : null}
+        </View>
       </ScrollView>
     </>
   );
