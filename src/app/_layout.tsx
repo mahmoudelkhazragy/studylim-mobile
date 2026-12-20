@@ -50,6 +50,13 @@ function Navigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[id]" options={{ title: '' }} />
         <Stack.Screen name="lead/[id]" options={{ title: 'العميل' }} />
+        <Stack.Screen name="lead/new" options={{ title: 'عميل جديد', presentation: 'modal' }} />
+        <Stack.Screen name="conversation/[id]" options={{ title: 'تفاصيل المحادثة' }} />
+        <Stack.Screen name="offer/[conversationId]" options={{ title: 'عرض برامج' }} />
+        <Stack.Screen name="program/[id]" options={{ title: 'البرنامج' }} />
+        <Stack.Screen name="university/[id]" options={{ title: 'الجامعة' }} />
+        <Stack.Screen name="deal/[id]" options={{ title: 'الصفقة' }} />
+        <Stack.Screen name="notifications" options={{ title: 'الإشعارات' }} />
       </Stack.Protected>
     </Stack>
   );

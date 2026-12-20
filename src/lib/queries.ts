@@ -321,10 +321,11 @@ export function useCannedResponses() {
 
 /* ───────────────────────── Leads ───────────────────────── */
 
-export function useLeads(status: string | null, search: string, mineOnly: boolean) {
+export type LeadOwner = 'all' | 'mine' | 'unassigned';
+export function useLeads(status: string | null, search: string, owner: LeadOwner) {
   const { userId } = useAuth();
   return useInfiniteQuery({
-    queryKey: ['leads', status, search, mineOnly, userId],
+    queryKey: ['leads', status, search, owner, userId],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       let q = supabase.from('leads')
@@ -333,7 +334,8 @@ export function useLeads(status: string | null, search: string, mineOnly: boolea
         .order('created_at', { ascending: false })
         .range(pageParam, pageParam + PAGE - 1);
       if (status) q = q.eq('status', status);
-      if (mineOnly && userId) q = q.eq('assigned_to', userId);
+      if (owner === 'mine' && userId) q = q.eq('assigned_to', userId);
+      if (owner === 'unassigned') q = q.is('assigned_to', null);
       const term = clean(search);
       if (term) {
         const digits = term.replace(/\D/g, '');
@@ -347,16 +349,17 @@ export function useLeads(status: string | null, search: string, mineOnly: boolea
   });
 }
 
-export function useLeadCounts(mineOnly: boolean) {
+export function useLeadCounts(owner: LeadOwner) {
   const { userId } = useAuth();
   return useQuery({
-    queryKey: ['lead-counts', mineOnly, userId],
+    queryKey: ['lead-counts', owner, userId],
     queryFn: async () => {
       const keys = ['new', 'contacted', 'interested', 'not_responding', 'qualified', 'converted', 'lost'];
       const out: Record<string, number> = {};
       await Promise.all(keys.map(async (k) => {
         let q = supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', k).is('merged_into', null).is('deleted_at', null);
-        if (mineOnly && userId) q = q.eq('assigned_to', userId);
+        if (owner === 'mine' && userId) q = q.eq('assigned_to', userId);
+        if (owner === 'unassigned') q = q.is('assigned_to', null);
         const { count } = await q;
         out[k] = count || 0;
       }));

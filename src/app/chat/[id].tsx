@@ -1,7 +1,14 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActionSheetIOS, Alert, FlatList, Linking, Modal, Platform, StyleSheet, TextInput, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import { ActivityIndicator, Alert, FlatList, Linking, Modal, StyleSheet, TextInput, View } from 'react-native';
+import { AISheet, VoiceRecorder } from '@/components/ChatTools';
+import { ActionSheet, StaffPicker } from '@/components/Sheet';
+import { useAssignConversation, useMarkUnread, useStaffName } from '@/lib/crmQueries';
+import { sendMedia, type Picked } from '@/lib/media';
+import { useQueryClient } from '@tanstack/react-query';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DaySeparator, MessageBubble } from '@/components/MessageBubble';
@@ -22,11 +29,23 @@ export default function Chat() {
   const msgs = useMessages(id);
   const send = useSendMessage(id);
   const markRead = useMarkRead(id);
-  const { setStatus, assignToMe } = useConversationActions(id);
+  const { setStatus } = useConversationActions(id);
   const [text, setText] = useState('');
   const [note, setNote] = useState(false);
   const [canned, setCanned] = useState(false);
+  const [attach, setAttach] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [ai, setAi] = useState(false);
+  const [transfer, setTransfer] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [findOpen, setFindOpen] = useState(false);
+  const [find, setFind] = useState('');
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const qc = useQueryClient();
+  const assign = useAssignConversation(id, conv.data?.lead_id);
+  const markUnread = useMarkUnread(id);
+  const staffName = useStaffName();
 
   const c = conv.data;
   const name = c ? contactName(c) : '';
@@ -41,7 +60,8 @@ export default function Chat() {
 
   // Newest first + a day chip after the last message of each day (inverted list).
   const items = useMemo<Item[]>(() => {
-    const list = msgs.data || [];
+    const needle = find.trim();
+    const list = (msgs.data || []).filter((m) => !needle || (m.content || '').includes(needle));
     const out: Item[] = [];
     list.forEach((m, i) => {
       out.push({ kind: 'msg', m });
@@ -49,7 +69,7 @@ export default function Chat() {
       if (!next || dayKey(next.created_at) !== dayKey(m.created_at)) out.push({ kind: 'day', key: `d-${m.id}`, label: dayLabel(m.created_at) });
     });
     return out;
-  }, [msgs.data]);
+  }, [msgs.data, find]);
 
   const doSend = (body = text) => {
     const t = body.trim();
@@ -65,21 +85,50 @@ export default function Chat() {
     });
   };
 
-  const more = () => {
-    const resolved = c?.status === 'resolved';
-    const options = [resolved ? 'إعادة فتح المحادثة' : 'تم الحل ✓', ...(c?.assignee_id !== userId ? ['تعيين لي'] : []), ...(c?.lead_id ? ['ملف العميل'] : []), 'إلغاء'];
-    const run = (label: string) => {
-      if (label.startsWith('تم الحل')) setStatus.mutate('resolved');
-      else if (label.startsWith('إعادة فتح')) setStatus.mutate('open');
-      else if (label === 'تعيين لي') assignToMe.mutate();
-      else if (label === 'ملف العميل' && c?.lead_id) router.push(`/lead/${c.lead_id}`);
-    };
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions({ options, cancelButtonIndex: options.length - 1 }, (i) => run(options[i]));
-    } else {
-      Alert.alert(name, undefined, options.slice(0, -1).map((o) => ({ text: o, onPress: () => run(o) })).concat([{ text: 'إلغاء', onPress: () => undefined }]), { cancelable: true });
+  const upload = async (p: Picked, caption = '') => {
+    if (!phone) { Alert.alert('لا يوجد رقم', 'المحادثة دي مالهاش رقم واتساب.'); return; }
+    setUploading(p.kind === 'audio' ? 'جاري إرسال الرسالة الصوتية…' : p.kind === 'image' ? 'جاري رفع الصورة…' : 'جاري رفع الملف…');
+    try {
+      await sendMedia(id, phone, p, caption);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+    } catch (e) {
+      Alert.alert('لم يُرسل الملف', e instanceof Error ? e.message : 'حاول مرة أخرى');
+    } finally {
+      setUploading(null);
+      qc.invalidateQueries({ queryKey: ['messages', id] });
     }
   };
+
+  const pickImage = async (camera: boolean) => {
+    if (camera) {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) { Alert.alert('الكاميرا', 'اسمح للتطبيق باستخدام الكاميرا من الإعدادات.'); return; }
+    }
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.75 };
+    const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    const a = r.canceled ? null : r.assets[0];
+    if (!a) return;
+    const caption = text.trim();
+    setText('');
+    upload({ uri: a.uri, name: a.fileName || `photo-${Date.now()}.jpg`, mime: a.mimeType || 'image/jpeg', kind: 'image' }, caption);
+  };
+
+  const pickDoc = async () => {
+    const r = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
+    const a = r.canceled ? null : r.assets[0];
+    if (!a) return;
+    if ((a.size || 0) > 25 * 1024 * 1024) { Alert.alert('الملف كبير', 'الحد الأقصى ٢٥ ميجا.'); return; }
+    const mime = a.mimeType || 'application/octet-stream';
+    upload({ uri: a.uri, name: a.name, mime, kind: mime.startsWith('image/') ? 'image' : 'document' });
+  };
+
+  const onVoice = (uri: string) => {
+    setRecording(false);
+    const ext = uri.split('.').pop()?.toLowerCase() || 'm4a';
+    upload({ uri, name: `voice-${Date.now()}.${ext}`, mime: ext === 'webm' ? 'audio/webm' : ext === 'caf' ? 'audio/x-caf' : 'audio/mp4', kind: 'audio' });
+  };
+
+  const resolved = c?.status === 'resolved';
 
   return (
     <View style={{ flex: 1, backgroundColor: '#ECE9E1' }}>
@@ -90,7 +139,7 @@ export default function Chat() {
               <Avatar name={name || '؟'} size={36} />
               <View style={{ flexShrink: 1 }}>
                 <T w="semibold" size={15.5} numberOfLines={1} style={{ lineHeight: 22 }}>{name || '…'}</T>
-                <T size={12} color={colors.muted} numberOfLines={1} style={{ lineHeight: 16 }}>{stage ? stage.label : phone ? `+${phone}` : ''}</T>
+                <T size={12} color={colors.muted} numberOfLines={1} style={{ lineHeight: 16 }}>{[stage?.label, c?.assignee_id ? staffName(c.assignee_id) : null].filter(Boolean).join(' · ') || (phone ? `+${phone}` : '')}</T>
               </View>
             </Tap>
           ),
@@ -98,7 +147,7 @@ export default function Chat() {
             <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
               {phone ? <Tap onPress={() => Linking.openURL(`tel:+${phone}`)} hitSlop={8}><Icon name="call-outline" size={22} color={colors.brand} /></Tap> : null}
               {phone ? <Tap onPress={() => Linking.openURL(`https://wa.me/${phone}`)} hitSlop={8}><Icon name="logo-whatsapp" size={22} color={colors.whatsapp} /></Tap> : null}
-              <Tap onPress={more} hitSlop={8}><Icon name="ellipsis-vertical" size={22} color={colors.brand} /></Tap>
+              <Tap onPress={() => setMenu(true)} hitSlop={8}><Icon name="ellipsis-vertical" size={22} color={colors.brand} /></Tap>
             </View>
           ),
         }}
@@ -114,6 +163,13 @@ export default function Chat() {
         <View style={[s.warn, { backgroundColor: colors.successSoft }]}>
           <Icon name="checkmark-circle" size={16} color={colors.success} />
           <T size={13} color={colors.success} style={{ flex: 1 }}>تم حل المحادثة، وتفتح تلقائياً لو الطالب كتب تاني.</T>
+        </View>
+      ) : null}
+
+      {findOpen ? (
+        <View style={s.findBar}>
+          <View style={{ flex: 1 }}><SearchBar value={find} onChange={setFind} placeholder="ابحث داخل المحادثة" /></View>
+          <Tap onPress={() => { setFindOpen(false); setFind(''); }} hitSlop={8}><T w="semibold" color={colors.brand}>إلغاء</T></Tap>
         </View>
       ) : null}
 
@@ -139,29 +195,83 @@ export default function Chat() {
           <View style={s.claim}>
             <Icon name="person-add-outline" size={18} color={colors.warning} />
             <T size={13.5} color={colors.text} style={{ flex: 1 }}>المحادثة بدون مسؤول</T>
-            <Tap onPress={() => assignToMe.mutate()} style={s.claimBtn}><T w="semibold" size={13} color="#fff" style={{ lineHeight: 18 }}>استلمها</T></Tap>
+            <Tap onPress={() => assign.mutate(userId)} style={s.claimBtn}><T w="semibold" size={13} color="#fff" style={{ lineHeight: 18 }}>استلمها</T></Tap>
           </View>
         ) : null}
         <View style={[s.composer, { paddingBottom: Math.max(insets.bottom, 8) }, note && { backgroundColor: colors.note }]}>
           {note ? <T size={12} w="semibold" color={colors.warning} style={{ marginHorizontal: 6 }}>ملاحظة داخلية — لن تصل للطالب</T> : null}
-          <View style={s.row}>
-            <Tap onPress={() => setCanned(true)} style={s.tool} hitSlop={4}><Icon name="flash-outline" size={22} color={colors.brand} /></Tap>
-            <Tap onPress={() => setNote(!note)} style={[s.tool, note && { backgroundColor: '#F6E7B0' }]} hitSlop={4}><Icon name={note ? 'lock-closed' : 'lock-open-outline'} size={20} color={note ? colors.warning : colors.muted} /></Tap>
-            <TextInput
-              ref={inputRef}
-              value={text}
-              onChangeText={setText}
-              placeholder={note ? 'اكتب ملاحظة للفريق…' : 'اكتب رسالة…'}
-              placeholderTextColor={colors.faint}
-              multiline
-              style={s.input}
-            />
-            <Tap onPress={() => doSend()} disabled={!text.trim()} style={[s.send, { opacity: text.trim() ? 1 : 0.4 }]}>
-              <Icon name="send" size={19} color="#fff" />
-            </Tap>
-          </View>
+          {uploading ? (
+            <View style={s.uploading}><ActivityIndicator color={colors.brand} size="small" /><T size={13} color={colors.muted}>{uploading}</T></View>
+          ) : null}
+          {recording ? <VoiceRecorder onCancel={() => setRecording(false)} onDone={onVoice} /> : (
+            <View style={s.row}>
+              {!note ? <Tap onPress={() => setAttach(true)} style={s.tool} hitSlop={4}><Icon name="add-circle-outline" size={26} color={colors.brand} /></Tap> : null}
+              <Tap onPress={() => setCanned(true)} style={s.tool} hitSlop={4}><Icon name="flash-outline" size={22} color={colors.brand} /></Tap>
+              <Tap onPress={() => setAi(true)} style={s.tool} hitSlop={4}><Icon name="sparkles-outline" size={21} color={colors.gold} /></Tap>
+              <TextInput
+                ref={inputRef}
+                value={text}
+                onChangeText={setText}
+                placeholder={note ? 'ملاحظة للفريق…' : 'اكتب رسالة…'}
+                placeholderTextColor={colors.faint}
+                multiline
+                style={s.input}
+              />
+              {text.trim() || note ? (
+                <Tap onPress={() => doSend()} disabled={!text.trim()} style={[s.send, { opacity: text.trim() ? 1 : 0.4 }, note && { backgroundColor: colors.warning }]}>
+                  <Icon name="send" size={19} color="#fff" />
+                </Tap>
+              ) : (
+                <Tap onPress={() => setRecording(true)} disabled={!!uploading} style={s.send}>
+                  <Icon name="mic" size={21} color="#fff" />
+                </Tap>
+              )}
+            </View>
+          )}
         </View>
       </KeyboardAvoidingView>
+
+      <ActionSheet
+        visible={attach}
+        onClose={() => setAttach(false)}
+        title="إرفاق"
+        actions={[
+          { icon: 'school-outline', label: 'إرسال عرض برامج', hint: 'اختار برامج وابعتها PDF أو رسالة', onPress: () => router.push({ pathname: '/offer/[conversationId]', params: { conversationId: id } }) },
+          { icon: 'camera-outline', label: 'الكاميرا', onPress: () => pickImage(true) },
+          { icon: 'image-outline', label: 'صورة من المعرض', hint: text.trim() ? 'النص المكتوب هيتبعت كتعليق على الصورة' : undefined, onPress: () => pickImage(false) },
+          { icon: 'document-attach-outline', label: 'ملف أو مستند', hint: 'PDF، Word، صور… حتى ٢٥ ميجا', onPress: pickDoc },
+        ]}
+      />
+
+      <ActionSheet
+        visible={menu}
+        onClose={() => setMenu(false)}
+        title={name}
+        actions={[
+          { icon: resolved ? 'refresh' : 'checkmark-done-circle-outline', label: resolved ? 'إعادة فتح المحادثة' : 'تم الحل', color: resolved ? undefined : colors.success, onPress: () => setStatus.mutate(resolved ? 'open' : 'resolved') },
+          { icon: 'person-add-outline', label: 'استلام المحادثة', hidden: c?.assignee_id === userId, onPress: () => assign.mutate(userId) },
+          { icon: 'swap-horizontal-outline', label: 'تحويل لزميل', hint: c?.assignee_id ? `المسؤول الحالي: ${staffName(c.assignee_id)}` : 'بدون مسؤول', onPress: () => setTransfer(true) },
+          { icon: 'person-circle-outline', label: 'ملف العميل', hidden: !c?.lead_id, onPress: () => router.push(`/lead/${c!.lead_id}`) },
+          { icon: 'information-circle-outline', label: 'تفاصيل المحادثة', hint: 'الوسوم، الأولوية، البوت، رقم الرد، الملاحظات', onPress: () => router.push(`/conversation/${id}`) },
+          { icon: 'search-outline', label: 'بحث في المحادثة', onPress: () => setFindOpen(true) },
+          { icon: note ? 'chatbubble-outline' : 'lock-closed-outline', label: note ? 'وضع الرسائل العادية' : 'كتابة ملاحظة داخلية', onPress: () => setNote(!note) },
+          { icon: 'mail-unread-outline', label: 'تعليم كغير مقروءة', onPress: () => markUnread.mutate(undefined, { onSuccess: () => router.back() }) },
+        ]}
+      />
+
+      <StaffPicker visible={transfer} onClose={() => setTransfer(false)} current={c?.assignee_id} title="تحويل المحادثة إلى" allowNone onPick={(uid) => assign.mutate(uid, {
+        onSuccess: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined),
+        onError: (e) => Alert.alert('تعذر التحويل', e instanceof Error ? e.message : ''),
+      })} />
+
+      <AISheet
+        visible={ai}
+        onClose={() => setAi(false)}
+        conversationId={id}
+        messages={msgs.data || []}
+        draft={text}
+        onUse={(t, asNote) => { setText(t); if (asNote) setNote(true); setTimeout(() => inputRef.current?.focus(), 300); }}
+      />
 
       <CannedSheet
         visible={canned}
@@ -215,6 +325,8 @@ const s = StyleSheet.create({
   input: { flex: 1, minHeight: 44, maxHeight: 130, backgroundColor: colors.bg, borderRadius: 22, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: fonts.regular, fontSize: 16, color: colors.text, textAlign: 'right' },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
   canned: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  uploading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingBottom: 4 },
+  findBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.card },
   claim: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.warningSoft, paddingHorizontal: 14, paddingVertical: 8 },
   claimBtn: { backgroundColor: colors.brand, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill },
 });

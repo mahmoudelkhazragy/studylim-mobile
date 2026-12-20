@@ -1,12 +1,21 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { Avatar, Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { LeadForm } from '@/components/LeadForm';
+import { Sheet, StaffPicker } from '@/components/Sheet';
+import { TaskForm } from '@/components/TaskForm';
+import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
 import { countryLabel, LEAD_STAGES, PRIORITY, sourceLabel, stageOf } from '@/lib/crm';
-import { dateShort, digitsOnly } from '@/lib/format';
-import { useLead, useLeadConversation, useUpdateLeadStatus } from '@/lib/queries';
-import { colors, radius } from '@/lib/theme';
-import type { IconName } from '@/components/ui';
+import {
+  dealStage, useAddActivity, useAssignLead, useCreateDeal, useLeadActivities, useLeadDeals, useLeadTasks, useStaffName, useUpdateLead,
+} from '@/lib/crmQueries';
+import { dateShort, digitsOnly, relativeDue, timeOnly } from '@/lib/format';
+import { useCompleteTask, useLead, useLeadConversation, useUpdateLeadStatus } from '@/lib/queries';
+import { colors, fonts, radius } from '@/lib/theme';
+
+type FullLead = Record<string, unknown> & { id: string; name: string | null; full_name?: string | null; phone: string | null; whatsapp: string | null; email: string | null; status: string | null; priority: string | null; source: string | null; country: string | null; nationality?: string | null; lead_score: number | null; assigned_to: string | null; created_at: string; notes?: string | null };
 
 function InfoRow({ icon, label, value, onPress }: { icon: IconName; label: string; value?: string | null; onPress?: () => void }) {
   if (!value) return null;
@@ -22,12 +31,36 @@ function InfoRow({ icon, label, value, onPress }: { icon: IconName; label: strin
   );
 }
 
+const ACT_ICON: Record<string, IconName> = { call_logged: 'call-outline', whatsapp_sent: 'logo-whatsapp', whatsapp_click: 'logo-whatsapp', note: 'document-text-outline', note_added: 'document-text-outline', assigned: 'person-add-outline', status_changed: 'git-branch-outline', stage_changed: 'git-branch-outline', email_logged: 'mail-outline', lead_created: 'sparkles-outline', deal_created: 'briefcase-outline', task_created: 'alarm-outline', task_completed: 'checkmark-done-outline', program_selected: 'school-outline', doc_uploaded: 'document-attach-outline', form_submit: 'clipboard-outline', merged: 'git-merge-outline', tracking_link_sent: 'link-outline' };
+const ACT_LABEL: Record<string, string> = { lead_created: 'تم إنشاء العميل', lead_updated: 'تم تحديث البيانات', whatsapp_click: 'ضغط على واتساب', form_submit: 'أرسل نموذج', apply_started: 'بدأ التقديم', program_selected: 'اختار برنامج', doc_uploaded: 'رفع مستند', stage_changed: 'تغيير المرحلة', status_changed: 'تغيير الحالة', note_added: 'ملاحظة', note: 'ملاحظة', task_created: 'مهمة جديدة', task_completed: 'إنجاز مهمة', call_logged: 'مكالمة', email_logged: 'بريد', assigned: 'تعيين مسؤول', merged: 'دمج', deal_created: 'صفقة جديدة', lead_converted: 'تحويل لطالب', whatsapp_sent: 'رسالة واتساب', tracking_link_sent: 'إرسال رابط التتبع', automation_executed: 'أتمتة', notification: 'إشعار' };
+const LOG_TYPES: { key: 'call' | 'whatsapp' | 'meeting' | 'note'; label: string; icon: IconName }[] = [
+  { key: 'call', label: 'مكالمة', icon: 'call-outline' },
+  { key: 'whatsapp', label: 'واتساب', icon: 'logo-whatsapp' },
+  { key: 'meeting', label: 'مقابلة', icon: 'people-outline' },
+  { key: 'note', label: 'ملاحظة', icon: 'document-text-outline' },
+];
+
 export default function LeadDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { userId } = useAuth();
   const lead = useLead(id);
   const conv = useLeadConversation(id);
   const setStatus = useUpdateLeadStatus(id);
-  const l = lead.data;
+  const assign = useAssignLead(id);
+  const update = useUpdateLead(id);
+  const acts = useLeadActivities(id);
+  const tasks = useLeadTasks(id);
+  const deals = useLeadDeals(id);
+  const createDeal = useCreateDeal();
+  const addAct = useAddActivity(id);
+  const complete = useCompleteTask();
+  const staffName = useStaffName();
+  const [picker, setPicker] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const [taskOpen, setTaskOpen] = useState(false);
+  const [log, setLog] = useState<(typeof LOG_TYPES)[number] | null>(null);
+  const [logText, setLogText] = useState('');
+  const l = lead.data as FullLead | null | undefined;
 
   if (lead.isLoading) return <Loading />;
   if (!l) return <Empty icon="person-outline" title="العميل غير موجود أو ليس لديك صلاحية" />;
@@ -37,11 +70,30 @@ export default function LeadDetail() {
   const wa = digitsOnly(l.whatsapp) || phone;
   const st = stageOf(l.status);
   const pr = l.priority ? PRIORITY[l.priority] : null;
+  const mine = l.assigned_to === userId;
+  const success = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+  const fail = (e: unknown) => Alert.alert('تعذر الحفظ', e instanceof Error ? e.message : 'حاول مرة أخرى');
+  const str = (k: string) => (typeof l[k] === 'string' ? (l[k] as string) : null);
+
+  const saveLog = () => {
+    if (!log) return;
+    addAct.mutate({ type: log.key, title: `${log.label}${logText.trim() ? `: ${logText.trim().slice(0, 80)}` : ''}`, description: logText.trim() || undefined }, {
+      onSuccess: () => { success(); setLog(null); setLogText(''); }, onError: fail,
+    });
+  };
 
   return (
     <>
-      <Stack.Screen options={{ title: name }} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}>
+      <Stack.Screen options={{ title: name, headerRight: () => <Tap onPress={() => setEdit(true)} hitSlop={10}><Icon name="create-outline" size={23} color={colors.brand} /></Tap> }} />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 48 }}>
+        {!l.assigned_to ? (
+          <View style={s.claim}>
+            <Icon name="hand-left-outline" size={20} color={colors.warning} />
+            <T size={14} w="medium" style={{ flex: 1 }}>العميل ده بدون مسؤول</T>
+            <Tap onPress={() => assign.mutate(userId, { onSuccess: success, onError: fail })} style={s.claimBtn}><T w="semibold" size={13.5} color="#fff">استلم الليد</T></Tap>
+          </View>
+        ) : null}
+
         <Card style={{ alignItems: 'center', gap: 8 }}>
           <Avatar name={name} size={72} />
           <T w="bold" size={20} style={{ textAlign: 'center' }}>{name}</T>
@@ -52,24 +104,32 @@ export default function LeadDetail() {
           </View>
           <View style={s.actions}>
             {phone ? <Tap onPress={() => Linking.openURL(`tel:+${phone}`)} style={s.bigAction}><Icon name="call" size={22} color={colors.brand} /><T size={12.5} w="medium" color={colors.brand}>اتصال</T></Tap> : null}
-            {wa ? <Tap onPress={() => Linking.openURL(`https://wa.me/${wa}`)} style={s.bigAction}><Icon name="logo-whatsapp" size={22} color={colors.whatsapp} /><T size={12.5} w="medium" color={colors.whatsapp}>واتساب</T></Tap> : null}
-            {conv.data ? <Tap onPress={() => router.push(`/chat/${conv.data}`)} style={s.bigAction}><Icon name="chatbubbles" size={22} color={colors.brand} /><T size={12.5} w="medium" color={colors.brand}>المحادثة</T></Tap> : null}
-            {l.email ? <Tap onPress={() => Linking.openURL(`mailto:${l.email}`)} style={s.bigAction}><Icon name="mail" size={22} color={colors.brand} /><T size={12.5} w="medium" color={colors.brand}>بريد</T></Tap> : null}
+            {conv.data ? <Tap onPress={() => router.push(`/chat/${conv.data}`)} style={s.bigAction}><Icon name="chatbubbles" size={22} color={colors.brand} /><T size={12.5} w="medium" color={colors.brand}>المحادثة</T></Tap>
+              : wa ? <Tap onPress={() => Linking.openURL(`https://wa.me/${wa}`)} style={s.bigAction}><Icon name="logo-whatsapp" size={22} color={colors.whatsapp} /><T size={12.5} w="medium" color={colors.whatsapp}>واتساب</T></Tap> : null}
+            {conv.data ? <Tap onPress={() => router.push({ pathname: '/offer/[conversationId]', params: { conversationId: conv.data! } })} style={s.bigAction}><Icon name="school" size={22} color={colors.gold} /><T size={12.5} w="medium" color={colors.gold}>عرض</T></Tap> : null}
+            <Tap onPress={() => setTaskOpen(true)} style={s.bigAction}><Icon name="alarm-outline" size={22} color={colors.brand} /><T size={12.5} w="medium" color={colors.brand}>متابعة</T></Tap>
           </View>
+        </Card>
+
+        <Card style={{ paddingVertical: 4 }}>
+          <Tap onPress={() => setPicker(true)} style={[s.info, { borderBottomWidth: 0 }]}>
+            <Icon name="person-circle-outline" size={20} color={colors.muted} />
+            <View style={{ flex: 1 }}>
+              <T size={12} color={colors.muted} style={{ lineHeight: 16 }}>المسؤول</T>
+              <T size={15} w="medium">{mine ? 'أنا' : staffName(l.assigned_to)}</T>
+            </View>
+            <T w="semibold" size={13} color={colors.brand}>{l.assigned_to ? 'تحويل' : 'تعيين'}</T>
+          </Tap>
         </Card>
 
         <View>
           <SectionTitle>المرحلة</SectionTitle>
-          <View style={s.stages}>
+          <View style={s.wrap}>
             {LEAD_STAGES.map((sg) => {
               const active = sg.key === l.status;
               return (
-                <Tap
-                  key={sg.key}
-                  onPress={() => { if (!active) { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); setStatus.mutate(sg.key); } }}
-                  style={[s.stage, { backgroundColor: active ? sg.fg : sg.bg }]}
-                  haptic={false}
-                >
+                <Tap key={sg.key} haptic={false} style={[s.stage, { backgroundColor: active ? sg.fg : sg.bg }]}
+                  onPress={() => { if (!active) { success(); setStatus.mutate(sg.key, { onError: fail }); } }}>
                   <T w="semibold" size={13} color={active ? '#fff' : sg.fg}>{sg.label}</T>
                 </Tap>
               );
@@ -77,33 +137,142 @@ export default function LeadDetail() {
           </View>
         </View>
 
+        <View>
+          <SectionTitle>سجّل تواصل</SectionTitle>
+          <View style={s.wrap}>
+            {LOG_TYPES.map((t) => (
+              <Tap key={t.key} onPress={() => setLog(t)} style={s.logBtn}><Icon name={t.icon} size={18} color={colors.brand} /><T size={13} w="medium">{t.label}</T></Tap>
+            ))}
+          </View>
+        </View>
+
+        <View>
+          <View style={s.sectionHead}>
+            <SectionTitle style={{ flex: 1 }}>المهام</SectionTitle>
+            <Tap onPress={() => setTaskOpen(true)} hitSlop={8}><T w="semibold" size={13} color={colors.brand}>+ مهمة</T></Tap>
+          </View>
+          <Card style={{ paddingVertical: 4 }}>
+            {(tasks.data || []).filter((t) => !['done', 'completed', 'cancelled'].includes(t.status)).map((t) => {
+              const due = relativeDue(t.due_date);
+              return (
+                <View key={t.id} style={s.task}>
+                  <Tap onPress={() => complete.mutate(t.id, { onSuccess: () => { success(); tasks.refetch(); } })} hitSlop={8}><Icon name="ellipse-outline" size={24} color={colors.brand} /></Tap>
+                  <View style={{ flex: 1 }}>
+                    <T size={14.5} w="medium">{t.title}</T>
+                    {t.due_date ? <T size={12} color={due.overdue ? colors.danger : colors.muted}>{due.text}</T> : null}
+                  </View>
+                </View>
+              );
+            })}
+            {!(tasks.data || []).some((t) => !['done', 'completed', 'cancelled'].includes(t.status)) ? <T size={13} color={colors.faint} style={{ paddingVertical: 12 }}>لا توجد مهام مفتوحة</T> : null}
+          </Card>
+        </View>
+
+        <View>
+          <View style={s.sectionHead}>
+            <SectionTitle style={{ flex: 1 }}>الصفقات والطلبات</SectionTitle>
+            <Tap hitSlop={8} onPress={() => createDeal.mutate({ leadId: id, title: name }, { onSuccess: (dealId) => router.push(`/deal/${dealId}`), onError: fail })}>
+              <T w="semibold" size={13} color={colors.brand}>+ صفقة</T>
+            </Tap>
+          </View>
+          <View style={{ gap: 8 }}>
+            {(deals.data || []).map((d) => {
+              const ds = dealStage(d.stage);
+              return (
+                <Tap key={d.id} onPress={() => router.push(`/deal/${d.id}`)} style={s.deal}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T w="semibold" size={14.5} numberOfLines={1}>{d.majors?.name || d.deal_title || 'صفقة'}</T>
+                    <T size={12.5} color={colors.muted} numberOfLines={1}>{d.universities?.name || '—'}{d.tracking_number ? ` · ${d.tracking_number}` : ''}</T>
+                  </View>
+                  <Badge label={ds.label} fg={ds.fg} bg={ds.bg} />
+                </Tap>
+              );
+            })}
+            {!deals.isLoading && !deals.data?.length ? <T size={13} color={colors.faint}>لا توجد صفقات بعد</T> : null}
+          </View>
+        </View>
+
         <Card style={{ paddingVertical: 4 }}>
           <InfoRow icon="call-outline" label="الهاتف" value={phone ? `+${phone}` : null} onPress={phone ? () => Linking.openURL(`tel:+${phone}`) : undefined} />
           <InfoRow icon="logo-whatsapp" label="واتساب" value={wa && wa !== phone ? `+${wa}` : null} />
-          <InfoRow icon="mail-outline" label="البريد" value={l.email} />
+          <InfoRow icon="mail-outline" label="البريد" value={l.email} onPress={l.email ? () => Linking.openURL(`mailto:${l.email}`) : undefined} />
           <InfoRow icon="flag-outline" label="الجنسية" value={countryLabel(l.nationality) || null} />
-          <InfoRow icon="location-outline" label="البلد" value={countryLabel(l.country) || null} />
+          <InfoRow icon="location-outline" label="يقيم في" value={countryLabel(l.country) || null} />
+          <InfoRow icon="earth-outline" label="الدولة المهتم بها" value={countryLabel(str('country_interest')) || str('country_interest')} />
+          <InfoRow icon="school-outline" label="الدرجة" value={str('degree_interest')} />
+          <InfoRow icon="book-outline" label="التخصص المطلوب" value={str('major_interest')} />
+          <InfoRow icon="language-outline" label="لغة الدراسة" value={str('language_interest')} />
           <InfoRow icon="git-branch-outline" label="المصدر" value={sourceLabel(l.source) || null} />
           <InfoRow icon="calendar-outline" label="تاريخ الإضافة" value={dateShort(l.created_at)} />
         </Card>
 
-        {l.notes ? (
-          <View>
-            <SectionTitle>ملاحظات</SectionTitle>
-            <Card><T size={14.5} selectable>{l.notes}</T></Card>
-          </View>
-        ) : null}
+        {l.notes ? <View><SectionTitle>ملاحظات</SectionTitle><Card><T size={14.5} selectable>{l.notes}</T></Card></View> : null}
 
-        {!conv.data && wa ? <Button title="مراسلة على واتساب" icon="logo-whatsapp" onPress={() => Linking.openURL(`https://wa.me/${wa}`)} /> : null}
+        <View>
+          <SectionTitle>سجل النشاط</SectionTitle>
+          <Card style={{ paddingVertical: 6 }}>
+            {(acts.data || []).map((a, i) => (
+              <View key={a.id} style={[s.act, i === (acts.data?.length || 0) - 1 && { borderBottomWidth: 0 }]}>
+                <View style={s.actIcon}><Icon name={ACT_ICON[a.type] || 'ellipse-outline'} size={16} color={colors.brand} /></View>
+                <View style={{ flex: 1 }}>
+                  <T size={14} w="medium">{a.title || ACT_LABEL[a.type] || 'نشاط'}</T>
+                  {a.description && a.description !== a.title ? <T size={13} color={colors.muted} numberOfLines={3}>{a.description}</T> : null}
+                  <T size={11.5} color={colors.faint}>{staffName(a.created_by)} · {dateShort(a.created_at)} {timeOnly(a.created_at)}</T>
+                </View>
+              </View>
+            ))}
+            {acts.isLoading ? <Loading /> : !acts.data?.length ? <T size={13} color={colors.faint} style={{ paddingVertical: 10 }}>لا يوجد نشاط مسجل</T> : null}
+          </Card>
+        </View>
       </ScrollView>
+
+      <StaffPicker visible={picker} onClose={() => setPicker(false)} current={l.assigned_to} allowNone title="المسؤول عن العميل" onPick={(uid) => assign.mutate(uid, { onSuccess: success, onError: fail })} />
+
+      <Sheet visible={edit} onClose={() => setEdit(false)} title="تعديل بيانات العميل">
+        <LeadForm
+          initial={{
+            name, phone: l.phone || '', email: l.email || '', nationality: l.nationality || '', country_interest: str('country_interest') || '',
+            degree_interest: str('degree_interest') || '', major_interest: str('major_interest') || '', language_interest: str('language_interest') || '',
+            notes: l.notes || '', priority: l.priority || 'medium', source: l.source || '',
+          }}
+          submitLabel="حفظ التعديلات"
+          loading={update.isPending}
+          onSubmit={(v) => update.mutate({
+            name: v.name, full_name: v.name, phone: v.phone || null, email: v.email || null, nationality: v.nationality || null,
+            country_interest: v.country_interest || null, degree_interest: v.degree_interest || null, major_interest: v.major_interest || null,
+            language_interest: v.language_interest || null, notes: v.notes || null, priority: v.priority || 'medium',
+          }, { onSuccess: () => { success(); setEdit(false); }, onError: fail })}
+        />
+      </Sheet>
+
+      <Sheet visible={taskOpen} onClose={() => setTaskOpen(false)} title={`متابعة مع ${name}`}>
+        <TaskForm leadId={id} onDone={() => { setTaskOpen(false); tasks.refetch(); }} />
+      </Sheet>
+
+      <Sheet visible={!!log} onClose={() => setLog(null)} title={log ? `تسجيل ${log.label}` : ''}>
+        <TextInput value={logText} onChangeText={setLogText} placeholder="إيه اللي حصل؟ (اختياري)" placeholderTextColor={colors.faint} multiline style={s.input} autoFocus />
+        <View style={[s.wrap, { marginVertical: 10 }]}>
+          {['رد ومهتم', 'لم يرد', 'طلب يفكر', 'طلب تفاصيل الأسعار', 'أرسل المستندات'].map((q) => <Chip key={q} label={q} onPress={() => setLogText((t) => (t ? `${t} — ${q}` : q))} />)}
+        </View>
+        <Button title="حفظ" icon="checkmark" loading={addAct.isPending} onPress={saveLog} />
+      </Sheet>
     </>
   );
 }
 
 const s = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap', justifyContent: 'center' },
   bigAction: { width: 72, paddingVertical: 10, borderRadius: radius.md, backgroundColor: colors.bg, alignItems: 'center', gap: 2 },
-  stages: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stage: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
   info: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  claim: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.warningSoft, borderRadius: radius.lg, padding: 12 },
+  claimBtn: { backgroundColor: colors.brand, paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.pill },
+  logBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 14, height: 38 },
+  sectionHead: { flexDirection: 'row', alignItems: 'center' },
+  task: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  deal: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.lg, padding: 12, borderWidth: 1, borderColor: colors.border },
+  act: { flexDirection: 'row', gap: 10, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  actIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
+  input: { minHeight: 90, backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right', textAlignVertical: 'top' },
 });

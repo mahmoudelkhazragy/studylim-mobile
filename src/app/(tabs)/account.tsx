@@ -1,16 +1,19 @@
 import * as Application from 'expo-application';
 import * as WebBrowser from 'expo-web-browser';
+import { router } from 'expo-router';
 import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Card, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { useUnreadNotifications } from '@/lib/crmQueries';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/lib/theme';
 
-function Item({ icon, label, onPress, danger }: { icon: IconName; label: string; onPress: () => void; danger?: boolean }) {
+function Item({ icon, label, onPress, danger, badge }: { icon: IconName; label: string; onPress: () => void; danger?: boolean; badge?: number }) {
   return (
     <Tap onPress={onPress} style={s.item}>
       <Icon name={icon} size={21} color={danger ? colors.danger : colors.brand} />
       <T size={15.5} color={danger ? colors.danger : colors.text} style={{ flex: 1 }}>{label}</T>
+      {badge ? <View style={s.badge}><T w="bold" size={11} color="#fff" style={{ lineHeight: 16 }}>{badge > 99 ? '99+' : badge}</T></View> : null}
       {!danger ? <Icon name="chevron-back" size={18} color={colors.faint} /> : null}
     </Tap>
   );
@@ -19,6 +22,7 @@ function Item({ icon, label, onPress, danger }: { icon: IconName; label: string;
 export default function Account() {
   const { fullName, email, roleNames, signOut } = useAuth();
   const open = (url: string) => WebBrowser.openBrowserAsync(url);
+  const { data: notif = 0 } = useUnreadNotifications();
 
   const confirmSignOut = () => Alert.alert('تسجيل الخروج', 'متأكد إنك عايز تخرج من التطبيق؟', [
     { text: 'إلغاء', style: 'cancel' },
@@ -51,6 +55,15 @@ export default function Account() {
       </Card>
 
       <View>
+        <SectionTitle>اختصارات</SectionTitle>
+        <Card style={{ paddingVertical: 2 }}>
+          <Item icon="notifications-outline" label="الإشعارات" badge={notif} onPress={() => router.push('/notifications')} />
+          <Item icon="person-add-outline" label="إضافة عميل جديد" onPress={() => router.push('/lead/new')} />
+          <Item icon="ribbon-outline" label="المنح الدراسية الفعالة" onPress={() => router.push('/programs')} />
+        </Card>
+      </View>
+
+      <View>
         <SectionTitle>العمل</SectionTitle>
         <Card style={{ paddingVertical: 2 }}>
           <Item icon="desktop-outline" label="فتح لوحة التحكم على الموقع" onPress={() => open('https://studylim.com/admin')} />
@@ -76,5 +89,6 @@ export default function Account() {
 }
 
 const s = StyleSheet.create({
+  badge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });
