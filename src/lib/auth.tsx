@@ -1,3 +1,4 @@
+import { unregisterPush } from './push';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
@@ -84,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     role: profile?.role ?? 'none',
     inboxScope: profile?.inboxScope ?? 'own',
     roleNames: profile?.roleNames ?? [],
-    signOut: async () => { await supabase.auth.signOut(); },
+    signOut: async () => { await unregisterPush().catch(() => undefined); await supabase.auth.signOut(); },
   }), [ready, session, profile]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

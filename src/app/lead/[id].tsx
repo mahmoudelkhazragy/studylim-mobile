@@ -2,7 +2,12 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import * as WebBrowser from 'expo-web-browser';
 import { LeadForm } from '@/components/LeadForm';
+import { CORE_DOCS, DOC_TYPES, docLabel, useDuplicateLeads, useLeadDocuments, useMergeLeads, useUploadLeadDocument } from '@/lib/docs';
+import type { Picked } from '@/lib/media';
 import { Sheet, StaffPicker } from '@/components/Sheet';
 import { TaskForm } from '@/components/TaskForm';
 import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
@@ -60,7 +65,31 @@ export default function LeadDetail() {
   const [taskOpen, setTaskOpen] = useState(false);
   const [log, setLog] = useState<(typeof LOG_TYPES)[number] | null>(null);
   const [logText, setLogText] = useState('');
+  const docs = useLeadDocuments(id);
+  const uploadDoc = useUploadLeadDocument(id);
+  const [docType, setDocType] = useState<string | null>(null);
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const merge = useMergeLeads();
   const l = lead.data as FullLead | null | undefined;
+
+  const dups = useDuplicateLeads(id, (lead.data as FullLead | null | undefined)?.phone, (lead.data as FullLead | null | undefined)?.email);
+
+  const pickFor = async (type: string, source: 'camera' | 'file') => {
+    let file: Picked | null = null;
+    if (source === 'camera') {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) { Alert.alert('الكاميرا', 'اسمح للتطبيق باستخدام الكاميرا من الإعدادات.'); return; }
+      const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
+      const a = r.canceled ? null : r.assets[0];
+      if (a) file = { uri: a.uri, name: a.fileName || `${type}-${Date.now()}.jpg`, mime: a.mimeType || 'image/jpeg', kind: 'image' };
+    } else {
+      const r = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], copyToCacheDirectory: true });
+      const a = r.canceled ? null : r.assets[0];
+      if (a) file = { uri: a.uri, name: a.name, mime: a.mimeType || 'application/octet-stream', kind: 'document' };
+    }
+    if (!file) return;
+    uploadDoc.mutate({ file, docType: type }, { onSuccess: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined), onError: (e) => Alert.alert('تعذر رفع المستند', e instanceof Error ? e.message : '') });
+  };
 
   if (lead.isLoading) return <Loading />;
   if (!l) return <Empty icon="person-outline" title="العميل غير موجود أو ليس لديك صلاحية" />;
@@ -92,6 +121,14 @@ export default function LeadDetail() {
             <T size={14} w="medium" style={{ flex: 1 }}>العميل ده بدون مسؤول</T>
             <Tap onPress={() => assign.mutate(userId, { onSuccess: success, onError: fail })} style={s.claimBtn}><T w="semibold" size={13.5} color="#fff">استلم الليد</T></Tap>
           </View>
+        ) : null}
+
+        {dups.data?.length ? (
+          <Tap onPress={() => setMergeOpen(true)} style={[s.claim, { backgroundColor: colors.infoSoft }]}>
+            <Icon name="git-merge-outline" size={20} color={colors.info} />
+            <T size={14} w="medium" style={{ flex: 1 }}>فيه {dups.data.length} ملف تاني بنفس الرقم أو البريد</T>
+            <T w="semibold" size={13} color={colors.info}>دمج</T>
+          </Tap>
         ) : null}
 
         <Card style={{ alignItems: 'center', gap: 8 }}>
@@ -192,6 +229,38 @@ export default function LeadDetail() {
           </View>
         </View>
 
+        <View>
+          <View style={s.sectionHead}>
+            <SectionTitle style={{ flex: 1 }}>المستندات</SectionTitle>
+            <Tap onPress={() => setDocType('pick')} hitSlop={8}><T w="semibold" size={13} color={colors.brand}>+ رفع مستند</T></Tap>
+          </View>
+          <View style={[s.wrap, { marginBottom: 8 }]}>
+            {CORE_DOCS.map((k) => {
+              const have = (docs.data || []).some((d) => d.doc_type === k);
+              return (
+                <Tap key={k} onPress={() => !have && setDocType(k)} style={[s.docChip, { backgroundColor: have ? colors.successSoft : colors.warningSoft }]}>
+                  <Icon name={have ? 'checkmark-circle' : 'alert-circle-outline'} size={15} color={have ? colors.success : colors.warning} />
+                  <T size={12.5} w="medium" color={have ? colors.success : colors.warning}>{docLabel(k)}</T>
+                </Tap>
+              );
+            })}
+          </View>
+          <Card style={{ paddingVertical: 4 }}>
+            {uploadDoc.isPending ? <Loading /> : null}
+            {(docs.data || []).map((d) => (
+              <Tap key={d.id} onPress={() => d._signed && WebBrowser.openBrowserAsync(d._signed)} style={s.task}>
+                <Icon name={/\.(jpe?g|png|webp|heic)$/i.test(d.file_name || '') ? 'image-outline' : 'document-text-outline'} size={22} color={colors.brand} />
+                <View style={{ flex: 1 }}>
+                  <T size={14.5} w="medium">{docLabel(d.doc_type)}</T>
+                  <T size={12} color={colors.muted} numberOfLines={1}>{d.file_name || 'ملف'} · {dateShort(d.created_at)}{d.source === 'chat' ? ' · من واتساب' : ''}</T>
+                </View>
+                <Icon name="open-outline" size={18} color={colors.faint} />
+              </Tap>
+            ))}
+            {!docs.isLoading && !docs.data?.length && !uploadDoc.isPending ? <T size={13} color={colors.faint} style={{ paddingVertical: 12 }}>مفيش مستندات لسه — ممكن ترفعها من هنا أو تحفظها من رسائل واتساب (ضغطة طويلة على الملف)</T> : null}
+          </Card>
+        </View>
+
         <Card style={{ paddingVertical: 4 }}>
           <InfoRow icon="call-outline" label="الهاتف" value={phone ? `+${phone}` : null} onPress={phone ? () => Linking.openURL(`tel:+${phone}`) : undefined} />
           <InfoRow icon="logo-whatsapp" label="واتساب" value={wa && wa !== phone ? `+${wa}` : null} />
@@ -249,6 +318,37 @@ export default function LeadDetail() {
         <TaskForm leadId={id} onDone={() => { setTaskOpen(false); tasks.refetch(); }} />
       </Sheet>
 
+      <Sheet visible={docType === 'pick'} onClose={() => setDocType(null)} title="نوع المستند">
+        {DOC_TYPES.map((d) => (
+          <Tap key={d.value} onPress={() => setDocType(d.value)} style={s.task}>
+            <Icon name="document-text-outline" size={20} color={colors.brand} />
+            <T size={15} style={{ flex: 1 }}>{d.label}</T>
+          </Tap>
+        ))}
+      </Sheet>
+      <Sheet visible={!!docType && docType !== 'pick'} onClose={() => setDocType(null)} title={docType && docType !== 'pick' ? `رفع: ${docLabel(docType)}` : ''}>
+        <View style={{ gap: 10 }}>
+          <Button title="تصوير بالكاميرا" icon="camera-outline" onPress={() => { const t = docType!; setDocType(null); setTimeout(() => pickFor(t, 'camera'), 250); }} />
+          <Button title="اختيار ملف (PDF أو صورة)" icon="folder-open-outline" variant="soft" onPress={() => { const t = docType!; setDocType(null); setTimeout(() => pickFor(t, 'file'), 250); }} />
+        </View>
+      </Sheet>
+      <Sheet visible={mergeOpen} onClose={() => setMergeOpen(false)} title="ملفات مكررة">
+        <T size={13} color={colors.muted} style={{ marginBottom: 8 }}>اختار الملف اللي هيتدمج في الملف ده. المحادثات والمهام والمستندات بتتنقل كلها، والملف التاني بيتقفل.</T>
+        {(dups.data || []).map((d) => (
+          <Tap key={d.id} style={s.task} onPress={() => Alert.alert('دمج الملفين؟', `هيتدمج "${d.name || 'بدون اسم'}" في "${name}". الخطوة دي مش بترجع.`, [
+            { text: 'إلغاء', style: 'cancel' },
+            { text: 'دمج', style: 'destructive', onPress: () => { setMergeOpen(false); merge.mutate({ keep: id, drop: d.id }, { onSuccess: () => { success(); lead.refetch(); acts.refetch(); docs.refetch(); }, onError: fail }); } },
+          ])}>
+            <Avatar name={d.name || '؟'} size={40} />
+            <View style={{ flex: 1 }}>
+              <T w="medium" size={15}>{d.name || 'بدون اسم'}</T>
+              <T size={12} color={colors.muted}>{stageOf(d.status).label} · {dateShort(d.created_at)} · {staffName(d.assigned_to)}</T>
+            </View>
+            <Tap onPress={() => { setMergeOpen(false); router.push(`/lead/${d.id}`); }} hitSlop={8}><Icon name="open-outline" size={18} color={colors.brand} /></Tap>
+          </Tap>
+        ))}
+      </Sheet>
+
       <Sheet visible={!!log} onClose={() => setLog(null)} title={log ? `تسجيل ${log.label}` : ''}>
         <TextInput value={logText} onChangeText={setLogText} placeholder="إيه اللي حصل؟ (اختياري)" placeholderTextColor={colors.faint} multiline style={s.input} autoFocus />
         <View style={[s.wrap, { marginVertical: 10 }]}>
@@ -274,5 +374,6 @@ const s = StyleSheet.create({
   deal: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.lg, padding: 12, borderWidth: 1, borderColor: colors.border },
   act: { flexDirection: 'row', gap: 10, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   actIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
+  docChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 30, borderRadius: radius.pill },
   input: { minHeight: 90, backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right', textAlignVertical: 'top' },
 });

@@ -1,4 +1,9 @@
-export const colors = {
+import { Appearance } from 'react-native';
+
+// The palette is picked once at launch from the system setting (light / dark).
+// Styles are built at module load, so a change of system theme applies on the next app start.
+const light = {
+  isDark: false,
   brand: '#1D5A5A',
   brandDark: '#14403F',
   brandSoft: '#E3F0EF',
@@ -20,8 +25,44 @@ export const colors = {
   bubbleIn: '#FFFFFF',
   bubbleOut: '#1D5A5A',
   note: '#FFF7DB',
+  noteBorder: '#F0DFA0',
   whatsapp: '#1FAF55',
+  chatBg: '#ECE9E1',
+  selected: '#F2F9F8',
+  chip: '#E4ECEC',
 };
+
+const dark: typeof light = {
+  isDark: true,
+  brand: '#3FA3A0',
+  brandDark: '#0E2E2D',
+  brandSoft: '#16393A',
+  gold: '#D9B65E',
+  bg: '#0E1515',
+  card: '#172121',
+  text: '#E8F0EF',
+  muted: '#9AB0AF',
+  faint: '#6E8584',
+  border: '#263434',
+  danger: '#F06A6A',
+  dangerSoft: '#3A1F1F',
+  success: '#3CC486',
+  successSoft: '#163327',
+  warning: '#F0A53A',
+  warningSoft: '#3A2C14',
+  info: '#6B9BFF',
+  infoSoft: '#18253F',
+  bubbleIn: '#1E2A2A',
+  bubbleOut: '#1F5E5C',
+  note: '#3A3318',
+  noteBorder: '#5C4F22',
+  whatsapp: '#2BC765',
+  chatBg: '#0B1111',
+  selected: '#16302F',
+  chip: '#223030',
+};
+
+export const colors = Appearance.getColorScheme() === 'dark' ? dark : light;
 
 export const fonts = {
   regular: 'IBMPlexSansArabic_400Regular',

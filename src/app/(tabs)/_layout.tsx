@@ -2,13 +2,17 @@ import { router, Tabs } from 'expo-router';
 import { View } from 'react-native';
 import { Icon, T, Tap } from '@/components/ui';
 import { useUnreadNotifications } from '@/lib/crmQueries';
-import { useInboxRealtime, useUnreadTotal } from '@/lib/queries';
+import { useInboxRealtime, useMyTasks, useUnreadTotal } from '@/lib/queries';
+import { syncTaskReminders } from '@/lib/push';
+import { useEffect } from 'react';
 import { colors, fonts } from '@/lib/theme';
 
 export default function TabsLayout() {
   useInboxRealtime();
   const { data: unread = 0 } = useUnreadTotal();
   const { data: notif = 0 } = useUnreadNotifications();
+  const { data: myTasks } = useMyTasks();
+  useEffect(() => { if (myTasks) syncTaskReminders(myTasks).catch(() => undefined); }, [myTasks]);
   const bell = () => (
     <Tap onPress={() => router.push('/notifications')} hitSlop={10} style={{ marginHorizontal: 16 }}>
       <Icon name="notifications-outline" size={24} color={colors.brand} />

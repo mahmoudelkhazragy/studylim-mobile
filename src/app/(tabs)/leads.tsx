@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
-import { router } from 'expo-router';
-import { memo, useDeferredValue, useMemo, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Badge, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
 import { countryLabel, LEAD_STAGES, PRIORITY, sourceLabel, stageOf } from '@/lib/crm';
@@ -108,7 +108,9 @@ function DealsList() {
 
 function LeadsList() {
   const [status, setStatus] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ owner?: string }>();
   const [owner, setOwner] = useState<LeadOwner>('all');
+  useEffect(() => { if (params.owner === 'unassigned' || params.owner === 'mine' || params.owner === 'all') setOwner(params.owner); }, [params.owner]);
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
   const q = useLeads(status, deferred, owner);

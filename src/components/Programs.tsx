@@ -18,7 +18,7 @@ export const ProgramCard = memo(function ProgramCard({ p, selected, onPress, onL
   const price = p.discounted_price || p.price;
   const discounted = !!(p.discounted_price && p.price && p.discounted_price < p.price);
   return (
-    <Tap onPress={onPress} onLongPress={onLongPress} style={[s.card, selected && { borderColor: colors.brand, backgroundColor: '#F2F9F8' }]}>
+    <Tap onPress={onPress} onLongPress={onLongPress} style={[s.card, selected && { borderColor: colors.brand, backgroundColor: colors.selected }]}>
       <UniLogo url={p.universities?.logo_url} />
       <View style={{ flex: 1, gap: 2 }}>
         <T w="semibold" size={15} numberOfLines={2}>{p.name}</T>

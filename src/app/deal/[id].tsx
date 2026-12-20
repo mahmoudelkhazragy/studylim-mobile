@@ -8,6 +8,7 @@ import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from 
 import { money, usePrograms } from '@/lib/catalog';
 import { DEAL_STAGES, dealStage, useDeal, useStaffName, useUpdateDeal } from '@/lib/crmQueries';
 import { dateShort } from '@/lib/format';
+import { sendTrackingLink } from '@/lib/docs';
 import { colors, fonts, radius } from '@/lib/theme';
 
 const PAY: [string, string][] = [['unpaid', 'لم يدفع'], ['partial', 'دفع جزئي'], ['paid', 'مدفوع']];
@@ -33,6 +34,7 @@ export default function DealDetail() {
   const [notes, setNotes] = useState('');
   const [picker, setPicker] = useState(false);
   const [progOpen, setProgOpen] = useState(false);
+  const [sendingTrack, setSendingTrack] = useState(false);
 
   useEffect(() => { if (d) { setNext(d.next_step || ''); setNotes(d.notes || ''); } }, [d?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -117,6 +119,16 @@ export default function DealDetail() {
           <TextInput value={notes} onChangeText={setNotes} placeholder="ملاحظات داخلية عن الطلب" placeholderTextColor={colors.faint} style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline />
           {dirty ? <Button title="حفظ" icon="checkmark" loading={update.isPending} onPress={() => save({ next_step: next.trim() || null, notes: notes.trim() || null })} /> : null}
         </View>
+
+        <Button title="إرسال رابط تتبع الطلب للطالب" icon="navigate-outline" variant="soft" loading={sendingTrack} onPress={() => Alert.alert('إرسال رابط التتبع', 'هيتبعت للطالب على واتساب رسالة فيها كود التتبع ورابط متابعة الطلب.', [
+          { text: 'إلغاء', style: 'cancel' },
+          { text: 'إرسال', onPress: async () => {
+            setSendingTrack(true);
+            try { await sendTrackingLink(d.id, d.lead_id); ok(); Alert.alert('تم الإرسال', 'وصلت رسالة التتبع للطالب على واتساب.'); }
+            catch (e) { Alert.alert('لم تُرسل', e instanceof Error ? e.message : ''); }
+            finally { setSendingTrack(false); }
+          } },
+        ])} />
 
         <T size={12} color={colors.faint} style={{ textAlign: 'center' }}>آخر تحديث {dateShort(d.updated_at)}{d.doc_completeness != null ? ` · اكتمال المستندات ${d.doc_completeness}%` : ''}</T>
       </ScrollView>

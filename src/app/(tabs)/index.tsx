@@ -1,6 +1,8 @@
 import { FlashList } from '@shopify/flash-list';
-import { router } from 'expo-router';
-import { memo, useDeferredValue, useMemo, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useWindowDimensions } from 'react-native';
+import { ChatView } from '../chat/[id]';
+import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Badge, Chip, Empty, Loading, SearchBar, T, Tap, UnreadDot } from '@/components/ui';
 import { contactName, stageOf } from '@/lib/crm';
@@ -24,13 +26,13 @@ function preview(c: Conversation) {
   return p.replace(/\s+/g, ' ');
 }
 
-const Row = memo(function Row({ c, me }: { c: Conversation; me: string | null }) {
+const Row = memo(function Row({ c, me, onOpen, selected }: { c: Conversation; me: string | null; onOpen: (id: string) => void; selected?: boolean }) {
   const name = contactName(c);
   const unread = c.unread_count > 0;
   const stage = c.leads?.status ? stageOf(c.leads.status) : null;
   const disconnected = c.whatsapp_connections?.status && c.whatsapp_connections.status !== 'connected';
   return (
-    <Tap onPress={() => router.push(`/chat/${c.id}`)} style={s.row}>
+    <Tap onPress={() => onOpen(c.id)} style={[s.row, selected && { backgroundColor: colors.selected }]}>
       <Avatar name={name} size={52} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={s.line}>
@@ -54,15 +56,21 @@ const Row = memo(function Row({ c, me }: { c: Conversation; me: string | null })
 
 export default function Inbox() {
   const { userId, inboxScope } = useAuth();
+  const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<InboxTab>('all');
+  useEffect(() => { if (params.tab && ['all', 'mine', 'unassigned', 'unread'].includes(params.tab)) setTab(params.tab as InboxTab); }, [params.tab]);
   const [audience, setAudience] = useState<InboxAudience>('students');
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
   const q = useConversations(tab, audience, deferred);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
   const tabs = inboxScope === 'all' ? TABS : TABS.filter((t) => t.key !== 'unassigned' && t.key !== 'mine');
+  const { width } = useWindowDimensions();
+  const split = width >= 860; // iPad / tablets: list + conversation side by side
+  const [openId, setOpenId] = useState<string | null>(null);
+  const onOpen = (cid: string) => (split ? setOpenId(cid) : router.push(`/chat/${cid}`));
 
-  return (
+  const list = (
     <View style={{ flex: 1 }}>
       <View style={s.head}>
         <SearchBar value={search} onChange={setSearch} placeholder="ابحث بالاسم أو الرقم أو نص الرسالة" />
@@ -77,7 +85,8 @@ export default function Inbox() {
         <FlashList
           data={rows}
           keyExtractor={(c) => c.id}
-          renderItem={({ item }) => <Row c={item} me={userId} />}
+          renderItem={({ item }) => <Row c={item} me={userId} onOpen={onOpen} selected={split && item.id === openId} />}
+          extraData={openId}
           ItemSeparatorComponent={() => <View style={s.sep} />}
           onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }}
           onEndReachedThreshold={0.6}
@@ -89,6 +98,16 @@ export default function Inbox() {
           keyboardDismissMode="on-drag"
         />
       )}
+    </View>
+  );
+
+  if (!split) return list;
+  return (
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+      <View style={{ width: Math.min(420, Math.round(width * 0.38)), borderEndWidth: StyleSheet.hairlineWidth, borderEndColor: colors.border }}>{list}</View>
+      <View style={{ flex: 1 }}>
+        {openId ? <ChatView key={openId} id={openId} embedded /> : <Empty icon="chatbubbles-outline" title="اختار محادثة من القائمة" />}
+      </View>
     </View>
   );
 }

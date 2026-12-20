@@ -5,6 +5,9 @@ import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Card, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useUnreadNotifications } from '@/lib/crmQueries';
+import { useAppLock } from '@/components/AppLock';
+import { requestNotificationPermission } from '@/lib/push';
+import { Switch } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/lib/theme';
 
@@ -20,7 +23,8 @@ function Item({ icon, label, onPress, danger, badge }: { icon: IconName; label: 
 }
 
 export default function Account() {
-  const { fullName, email, roleNames, signOut } = useAuth();
+  const { fullName, email, roleNames, signOut, inboxScope } = useAuth();
+  const lock = useAppLock();
   const open = (url: string) => WebBrowser.openBrowserAsync(url);
   const { data: notif = 0 } = useUnreadNotifications();
 
@@ -58,6 +62,8 @@ export default function Account() {
         <SectionTitle>اختصارات</SectionTitle>
         <Card style={{ paddingVertical: 2 }}>
           <Item icon="notifications-outline" label="الإشعارات" badge={notif} onPress={() => router.push('/notifications')} />
+          <Item icon="stats-chart-outline" label="أدائي" onPress={() => router.push('/stats')} />
+          {inboxScope === 'all' ? <Item icon="people-circle-outline" label="متابعة الفريق" onPress={() => router.push('/team')} /> : null}
           <Item icon="person-add-outline" label="إضافة عميل جديد" onPress={() => router.push('/lead/new')} />
           <Item icon="ribbon-outline" label="المنح الدراسية الفعالة" onPress={() => router.push('/programs')} />
         </Card>
@@ -68,6 +74,24 @@ export default function Account() {
         <Card style={{ paddingVertical: 2 }}>
           <Item icon="desktop-outline" label="فتح لوحة التحكم على الموقع" onPress={() => open('https://studylim.com/admin')} />
           <Item icon="logo-whatsapp" label="دعم StudyLim على واتساب" onPress={() => Linking.openURL('https://wa.me/905555535385')} />
+        </Card>
+      </View>
+
+      <View>
+        <SectionTitle>الأمان والتنبيهات</SectionTitle>
+        <Card style={{ paddingVertical: 2 }}>
+          <View style={s.item}>
+            <Icon name="finger-print" size={21} color={colors.brand} />
+            <View style={{ flex: 1 }}>
+              <T size={15.5}>قفل التطبيق بالبصمة</T>
+              <T size={12} color={colors.muted}>{lock.available ? 'بيطلب البصمة بعد دقيقة في الخلفية' : 'مفيش بصمة أو قفل شاشة على الجهاز'}</T>
+            </View>
+            <Switch value={lock.enabled} disabled={!lock.available} onValueChange={(v) => { lock.setEnabled(v); }} trackColor={{ true: colors.brand, false: colors.border }} thumbColor="#fff" />
+          </View>
+          <Item icon="alarm-outline" label="تفعيل التنبيهات وتذكير المهام" onPress={async () => {
+            const ok = await requestNotificationPermission();
+            Alert.alert(ok ? 'التنبيهات شغالة' : 'التنبيهات مقفولة', ok ? 'هيوصلك تذكير قبل كل مهمة بـ ١٥ دقيقة.' : 'افتح إعدادات التليفون واسمح لـ StudyLim بالإشعارات.');
+          }} />
         </Card>
       </View>
 

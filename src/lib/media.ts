@@ -41,6 +41,7 @@ async function bridge(conversationId: string, send_type: 'text' | 'media' | 'aud
 
 /** Send a file / photo / voice note to the conversation's WhatsApp, saving it in the thread first. */
 export async function sendMedia(conversationId: string, phone: string, p: Picked, caption = '') {
+  const { data: auth } = await supabase.auth.getSession();
   const up = await uploadPrivateFile(p);
   const label = p.kind === 'audio' ? '[رسالة صوتية]' : p.kind === 'image' ? '[صورة]' : `[ملف] ${p.name}`;
   const { data: row, error } = await supabase.from('inbox_messages').insert({
@@ -48,6 +49,7 @@ export async function sendMedia(conversationId: string, phone: string, p: Picked
     content: caption || label,
     content_type: p.kind === 'audio' ? 'audio' : p.kind,
     sender_type: 'agent',
+    sender_id: auth.session?.user.id ?? null,
     is_private: false,
     status: 'pending',
     attachments: [{ url: up.ref, file_name: p.name, type: p.kind === 'document' ? 'file' : p.kind, mime_type: p.mime, size: up.size }],

@@ -32,7 +32,7 @@ export interface Message {
   is_private: boolean | null;
   created_at: string;
   attachments: { url?: string; file_name?: string; name?: string; type?: string; mime_type?: string }[] | null;
-  metadata: { hidden?: boolean; media?: { url?: string; storedUrl?: string; mimetype?: string; seconds?: number; fileName?: string }; error?: string } | null;
+  metadata: { hidden?: boolean; transcript?: string; media?: { url?: string; storedUrl?: string; mimetype?: string; seconds?: number; fileName?: string }; error?: string } | null;
   _media?: string | null;
   _optimistic?: boolean;
 }
@@ -236,6 +236,7 @@ export function useMarkRead(conversationId: string) {
 /** Same flow as the website: save the message, then hand it to the WhatsApp bridge. */
 export function useSendMessage(conversationId: string) {
   const qc = useQueryClient();
+  const { userId } = useAuth();
   const key = ['messages', conversationId];
   return useMutation({
     mutationFn: async ({ text, isPrivate }: { text: string; isPrivate: boolean }) => {
@@ -247,7 +248,7 @@ export function useSendMessage(conversationId: string) {
       const tmp = viaWhatsApp ? `tmp_${Date.now()}_${Math.random().toString(36).slice(2)}` : null;
 
       const { data: inserted, error } = await supabase.from('inbox_messages').insert({
-        conversation_id: conversationId, content: text, content_type: 'text', sender_type: 'agent',
+        conversation_id: conversationId, content: text, content_type: 'text', sender_type: 'agent', sender_id: userId,
         is_private: isPrivate, attachments: [], status: viaWhatsApp ? 'pending' : 'sent', external_id: tmp,
       }).select('id').single();
       if (error) throw error;

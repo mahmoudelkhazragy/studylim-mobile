@@ -3,10 +3,10 @@
     "name": "StudyLim",
     "slug": "studylim",
     "scheme": "studylim",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#F4F7F7",
     "ios": {
       "bundleIdentifier": "com.studylim.app",
@@ -14,7 +14,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "ar"
-      }
+      },
+      "buildNumber": "2"
     },
     "android": {
       "package": "com.studylim.app",
@@ -25,7 +26,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -53,7 +55,20 @@
           "backgroundColor": "#1D5A5A"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#1D5A5A",
+          "defaultChannel": "studylim_admin"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "يستخدم StudyLim بصمة الوجه لحماية بيانات الطلاب."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

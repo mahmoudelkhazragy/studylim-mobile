@@ -57,7 +57,7 @@ export default function Notifications() {
           renderItem={({ item: n }) => {
             const [icon, color] = ICON[n.type] || ['notifications', colors.brand];
             return (
-              <Tap onPress={() => { if (!n.is_read) markRead.mutate([n.id]); open(n); }} style={[s.row, !n.is_read && { backgroundColor: '#F2F9F8' }]}>
+              <Tap onPress={() => { if (!n.is_read) markRead.mutate([n.id]); open(n); }} style={[s.row, !n.is_read && { backgroundColor: colors.selected }]}>
                 <View style={[s.icon, { backgroundColor: `${color}1A` }]}><Icon name={icon} size={20} color={color} /></View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T w={n.is_read ? 'medium' : 'bold'} size={14.5} numberOfLines={2}>{n.title}</T>

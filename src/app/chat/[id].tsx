@@ -9,6 +9,9 @@ import { ActionSheet, StaffPicker } from '@/components/Sheet';
 import { useAssignConversation, useMarkUnread, useStaffName } from '@/lib/crmQueries';
 import { sendMedia, type Picked } from '@/lib/media';
 import { useQueryClient } from '@tanstack/react-query';
+import * as Clipboard from 'expo-clipboard';
+import { Sheet } from '@/components/Sheet';
+import { DOC_TYPES, hasAttachment, useAssignChatDocument, useTranscribe } from '@/lib/docs';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DaySeparator, MessageBubble } from '@/components/MessageBubble';
@@ -21,8 +24,13 @@ import { colors, fonts, radius } from '@/lib/theme';
 
 type Item = { kind: 'msg'; m: Message } | { kind: 'day'; key: string; label: string };
 
-export default function Chat() {
+export default function ChatRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return <ChatView id={id} />;
+}
+
+/** The conversation screen. `embedded` = shown inside the inbox on a wide screen (iPad), with its own header bar. */
+export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
   const { userId } = useAuth();
   const insets = useSafeAreaInsets();
   const conv = useConversation(id);
@@ -46,6 +54,10 @@ export default function Chat() {
   const assign = useAssignConversation(id, conv.data?.lead_id);
   const markUnread = useMarkUnread(id);
   const staffName = useStaffName();
+  const [msgMenu, setMsgMenu] = useState<Message | null>(null);
+  const [docFor, setDocFor] = useState<Message | null>(null);
+  const transcribe = useTranscribe(id);
+  const assignDoc = useAssignChatDocument(id, conv.data?.lead_id);
 
   const c = conv.data;
   const name = c ? contactName(c) : '';
@@ -129,29 +141,36 @@ export default function Chat() {
   };
 
   const resolved = c?.status === 'resolved';
+  const onLong = React.useCallback((m: Message) => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined); setMsgMenu(m); }, []);
+  const mm = msgMenu;
+  const mmVoice = !!mm && (mm.content_type === 'ptt' || mm.content_type === 'audio' || !!mm.metadata?.media?.mimetype?.includes('audio'));
+
+  const headerTitle = () => (
+    <Tap onPress={() => c?.lead_id && router.push(`/lead/${c.lead_id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: embedded ? 420 : 230 }} haptic={false}>
+      <Avatar name={name || '؟'} size={36} />
+      <View style={{ flexShrink: 1 }}>
+        <T w="semibold" size={15.5} numberOfLines={1} style={{ lineHeight: 22 }}>{name || '…'}</T>
+        <T size={12} color={colors.muted} numberOfLines={1} style={{ lineHeight: 16 }}>{[stage?.label, c?.assignee_id ? staffName(c.assignee_id) : null].filter(Boolean).join(' · ') || (phone ? `+${phone}` : '')}</T>
+      </View>
+    </Tap>
+  );
+  const headerRight = () => (
+    <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+      {phone ? <Tap onPress={() => Linking.openURL(`tel:+${phone}`)} hitSlop={8}><Icon name="call-outline" size={22} color={colors.brand} /></Tap> : null}
+      {phone ? <Tap onPress={() => Linking.openURL(`https://wa.me/${phone}`)} hitSlop={8}><Icon name="logo-whatsapp" size={22} color={colors.whatsapp} /></Tap> : null}
+      <Tap onPress={() => setMenu(true)} hitSlop={8}><Icon name="ellipsis-vertical" size={22} color={colors.brand} /></Tap>
+    </View>
+  );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#ECE9E1' }}>
-      <Stack.Screen
-        options={{
-          headerTitle: () => (
-            <Tap onPress={() => c?.lead_id && router.push(`/lead/${c.lead_id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: 230 }} haptic={false}>
-              <Avatar name={name || '؟'} size={36} />
-              <View style={{ flexShrink: 1 }}>
-                <T w="semibold" size={15.5} numberOfLines={1} style={{ lineHeight: 22 }}>{name || '…'}</T>
-                <T size={12} color={colors.muted} numberOfLines={1} style={{ lineHeight: 16 }}>{[stage?.label, c?.assignee_id ? staffName(c.assignee_id) : null].filter(Boolean).join(' · ') || (phone ? `+${phone}` : '')}</T>
-              </View>
-            </Tap>
-          ),
-          headerRight: () => (
-            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-              {phone ? <Tap onPress={() => Linking.openURL(`tel:+${phone}`)} hitSlop={8}><Icon name="call-outline" size={22} color={colors.brand} /></Tap> : null}
-              {phone ? <Tap onPress={() => Linking.openURL(`https://wa.me/${phone}`)} hitSlop={8}><Icon name="logo-whatsapp" size={22} color={colors.whatsapp} /></Tap> : null}
-              <Tap onPress={() => setMenu(true)} hitSlop={8}><Icon name="ellipsis-vertical" size={22} color={colors.brand} /></Tap>
-            </View>
-          ),
-        }}
-      />
+    <View style={{ flex: 1, backgroundColor: colors.chatBg }}>
+      {embedded ? (
+        <View style={s.embHead}>
+          {headerTitle()}
+          <View style={{ flex: 1 }} />
+          {headerRight()}
+        </View>
+      ) : <Stack.Screen options={{ headerTitle, headerRight }} />}
 
       {disconnected ? (
         <View style={s.warn}>
@@ -173,7 +192,7 @@ export default function Chat() {
         </View>
       ) : null}
 
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} keyboardVerticalOffset={insets.top + 56}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} keyboardVerticalOffset={embedded ? insets.top + 56 + 49 : insets.top + 56}>
         {msgs.isLoading ? <Loading /> : (
           <FlatList
             data={items}
@@ -181,7 +200,7 @@ export default function Chat() {
             keyExtractor={(it) => (it.kind === 'msg' ? it.m.id : it.key)}
             renderItem={({ item }) => item.kind === 'day'
               ? <DaySeparator label={item.label} />
-              : <MessageBubble m={item.m} onRetry={(m) => doSend(m.content || '')} />}
+              : <MessageBubble m={item.m} onRetry={(m) => doSend(m.content || '')} onLongPress={onLong} />}
             contentContainerStyle={{ paddingVertical: 10 }}
             ListEmptyComponent={<View style={{ transform: [{ scaleY: -1 }] }}><Empty icon="chatbubble-ellipses-outline" title="لا توجد رسائل بعد" /></View>}
             keyboardDismissMode="interactive"
@@ -200,8 +219,8 @@ export default function Chat() {
         ) : null}
         <View style={[s.composer, { paddingBottom: Math.max(insets.bottom, 8) }, note && { backgroundColor: colors.note }]}>
           {note ? <T size={12} w="semibold" color={colors.warning} style={{ marginHorizontal: 6 }}>ملاحظة داخلية — لن تصل للطالب</T> : null}
-          {uploading ? (
-            <View style={s.uploading}><ActivityIndicator color={colors.brand} size="small" /><T size={13} color={colors.muted}>{uploading}</T></View>
+          {uploading || transcribe.isPending || assignDoc.isPending ? (
+            <View style={s.uploading}><ActivityIndicator color={colors.brand} size="small" /><T size={13} color={colors.muted}>{uploading || (transcribe.isPending ? 'جاري تحويل الصوت لنص…' : 'جاري حفظ المستند…')}</T></View>
           ) : null}
           {recording ? <VoiceRecorder onCancel={() => setRecording(false)} onDone={onVoice} /> : (
             <View style={s.row}>
@@ -230,6 +249,34 @@ export default function Chat() {
           )}
         </View>
       </KeyboardAvoidingView>
+
+      <ActionSheet
+        visible={!!mm}
+        onClose={() => setMsgMenu(null)}
+        title="الرسالة"
+        actions={[
+          { icon: 'copy-outline', label: 'نسخ النص', hidden: !mm?.content?.trim(), onPress: () => { Clipboard.setStringAsync(mm?.content || ''); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); } },
+          { icon: 'arrow-undo-outline', label: 'استخدمه كرد', hint: 'ينسخ النص في خانة الكتابة لتعديله', hidden: !mm?.content?.trim() || mm?.sender_type === 'contact', onPress: () => { setText(mm?.content || ''); setTimeout(() => inputRef.current?.focus(), 250); } },
+          { icon: 'refresh', label: 'إعادة الإرسال', hidden: mm?.status !== 'failed' || !mm?.content?.trim(), onPress: () => doSend(mm?.content || '') },
+          { icon: 'text-outline', label: mm?.metadata?.transcript ? 'إعادة التحويل لنص' : 'تحويل الصوت لنص', hidden: !mmVoice || !mm?._media, onPress: () => mm && transcribe.mutate(mm, { onError: (e) => Alert.alert('تحويل الصوت', e instanceof Error ? e.message : '') }) },
+          { icon: 'folder-open-outline', label: 'حفظ في مستندات العميل', hint: c?.lead_id ? 'جواز سفر، شهادة، كشف درجات…' : 'المحادثة مش مربوطة بعميل', hidden: !mm || !hasAttachment(mm) || mmVoice || !c?.lead_id, onPress: () => setDocFor(mm) },
+        ]}
+      />
+
+      <Sheet visible={!!docFor} onClose={() => setDocFor(null)} title="نوع المستند">
+        {DOC_TYPES.map((d) => (
+          <Tap key={d.value} style={s.docRow} onPress={() => {
+            const m = docFor; setDocFor(null);
+            if (m) assignDoc.mutate({ m, docType: d.value }, {
+              onSuccess: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined),
+              onError: (e) => Alert.alert('تعذر الحفظ', e instanceof Error ? e.message : ''),
+            });
+          }}>
+            <Icon name="document-text-outline" size={20} color={colors.brand} />
+            <T size={15} style={{ flex: 1 }}>{d.label}</T>
+          </Tap>
+        ))}
+      </Sheet>
 
       <ActionSheet
         visible={attach}
@@ -325,6 +372,8 @@ const s = StyleSheet.create({
   input: { flex: 1, minHeight: 44, maxHeight: 130, backgroundColor: colors.bg, borderRadius: 22, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: fonts.regular, fontSize: 16, color: colors.text, textAlign: 'right' },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
   canned: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  embHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, height: 60, backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  docRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   uploading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingBottom: 4 },
   findBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.card },
   claim: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.warningSoft, paddingHorizontal: 14, paddingVertical: 8 },

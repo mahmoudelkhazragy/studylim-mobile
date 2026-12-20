@@ -50,7 +50,7 @@ function Voice({ url, outgoing, seconds }: { url: string; outgoing: boolean; sec
   );
 }
 
-function MessageBubbleBase({ m, onRetry }: { m: Message; onRetry?: (m: Message) => void }) {
+function MessageBubbleBase({ m, onRetry, onLongPress }: { m: Message; onRetry?: (m: Message) => void; onLongPress?: (m: Message) => void }) {
   const [zoom, setZoom] = useState(false);
   if (m.sender_type === 'system') {
     return <View style={s.system}><T size={12.5} color={colors.muted}>{m.content}</T></View>;
@@ -66,7 +66,7 @@ function MessageBubbleBase({ m, onRetry }: { m: Message; onRetry?: (m: Message) 
 
   return (
     <View style={[s.wrap, { alignItems: out ? 'flex-end' : 'flex-start' }]}>
-      <View style={[s.bubble, { backgroundColor: bg }, out ? s.out : s.in, note && { borderWidth: 1, borderColor: '#F0DFA0' }]}>
+      <Pressable onLongPress={onLongPress ? () => onLongPress(m) : undefined} delayLongPress={350} style={[s.bubble, { backgroundColor: bg }, out ? s.out : s.in, note && { borderWidth: 1, borderColor: colors.noteBorder }]}>
         {note ? <View style={s.noteHead}><Icon name="lock-closed" size={12} color={colors.warning} /><T size={11.5} w="semibold" color={colors.warning} style={{ lineHeight: 16 }}>ملاحظة داخلية</T></View> : null}
         {m.sender_type === 'bot' ? <T size={11.5} w="semibold" color="rgba(255,255,255,0.8)" style={{ lineHeight: 16 }}>🤖 رد تلقائي</T> : null}
 
@@ -87,6 +87,12 @@ function MessageBubbleBase({ m, onRetry }: { m: Message; onRetry?: (m: Message) 
           <T size={14} color={meta}>{isVoice(m) ? '🎤 رسالة صوتية غير متاحة' : isImage(m) ? '📷 صورة غير متاحة' : '📎 ملف غير متاح'}</T>
         ) : null}
 
+        {m.metadata?.transcript ? (
+          <View style={[s.transcript, { borderColor: out ? 'rgba(255,255,255,0.3)' : colors.border }]}>
+            <T size={11} w="semibold" color={meta} style={{ lineHeight: 15 }}>📝 نص الرسالة الصوتية</T>
+            <T size={14} color={fg} selectable>{m.metadata.transcript}</T>
+          </View>
+        ) : null}
         {showText ? <T size={15.5} color={fg} selectable style={{ lineHeight: 24 }}>{text}</T> : null}
 
         <View style={s.meta}>
@@ -99,7 +105,7 @@ function MessageBubbleBase({ m, onRetry }: { m: Message; onRetry?: (m: Message) 
             <T size={12} w="semibold" color="#fff" style={{ lineHeight: 16 }}>فشل الإرسال · إعادة</T>
           </Tap>
         ) : null}
-      </View>
+      </Pressable>
 
       {zoom && media ? (
         <Modal visible transparent animationType="fade" onRequestClose={() => setZoom(false)} statusBarTranslucent>
@@ -113,13 +119,14 @@ function MessageBubbleBase({ m, onRetry }: { m: Message; onRetry?: (m: Message) 
   );
 }
 
-export const MessageBubble = memo(MessageBubbleBase, (a, b) => a.m.id === b.m.id && a.m.status === b.m.status && a.m._media === b.m._media && a.m.content === b.m.content);
+export const MessageBubble = memo(MessageBubbleBase, (a, b) => a.m.id === b.m.id && a.m.status === b.m.status && a.m._media === b.m._media && a.m.content === b.m.content && a.m.metadata?.transcript === b.m.metadata?.transcript && a.onLongPress === b.onLongPress);
 
 export function DaySeparator({ label }: { label: string }) {
   return <View style={s.day}><T size={12} w="medium" color={colors.muted} style={{ lineHeight: 18 }}>{label}</T></View>;
 }
 
 const s = StyleSheet.create({
+  transcript: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6, marginTop: 2, gap: 2 },
   wrap: { paddingHorizontal: 12, marginVertical: 3 },
   bubble: { maxWidth: '82%', minWidth: 76, borderRadius: radius.xl, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, gap: 4, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   out: { borderBottomLeftRadius: 6 },
@@ -130,8 +137,8 @@ const s = StyleSheet.create({
   doc: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, minWidth: 210 },
   play: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   retry: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.danger, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, marginTop: 4 },
-  system: { alignSelf: 'center', backgroundColor: '#E8EEEE', paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, marginVertical: 6 },
-  day: { alignSelf: 'center', backgroundColor: '#E4ECEC', paddingHorizontal: 12, paddingVertical: 3, borderRadius: radius.pill, marginVertical: 10 },
+  system: { alignSelf: 'center', backgroundColor: colors.chip, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, marginVertical: 6 },
+  day: { alignSelf: 'center', backgroundColor: colors.chip, paddingHorizontal: 12, paddingVertical: 3, borderRadius: radius.pill, marginVertical: 10 },
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', alignItems: 'center', justifyContent: 'center' },
   close: { position: 'absolute', top: 48, right: 20 },
 });
