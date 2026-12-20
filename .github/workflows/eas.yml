@@ -1,0 +1,42 @@
+name: Expo (EAS)
+
+# Manual only. Needs the repo secret EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+#  - update:  sends JS/screen changes to installed apps (no new build, no store review)
+#  - android-apk / android-store / ios-store: cloud builds on Expo's servers (not GitHub minutes)
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'update | android-apk | android-store | ios-store'
+        required: true
+        default: update
+      message:
+        description: 'Update note (for update)'
+        required: false
+        default: 'App update'
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Run
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON_APP }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "::error::Add the EXPO_TOKEN repository secret first"; exit 1; }
+          case "${{ github.event.inputs.task }}" in
+            update)        npx eas-cli@latest update --channel production --message "${{ github.event.inputs.message }}" --non-interactive ;;
+            android-apk)   npx eas-cli@latest build --platform android --profile preview --non-interactive --no-wait ;;
+            android-store) npx eas-cli@latest build --platform android --profile production --non-interactive --no-wait ;;
+            ios-store)     npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --auto-submit ;;
+            *) echo "::error::unknown task"; exit 1 ;;
+          esac

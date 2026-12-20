@@ -23,7 +23,7 @@ module.exports = ({ config }) => {
     ...config,
     ...(EAS_OWNER ? { owner: EAS_OWNER } : {}),
     ...(projectId && EAS_SLUG ? { slug: EAS_SLUG } : {}),
-    updates: { ...(config.updates || {}), enabled: !!projectId, ...(projectId ? { url: `https://u.expo.dev/${projectId}`, checkAutomatically: 'ON_LOAD' } : {}) },
+    updates: { ...(config.updates || {}), enabled: !!projectId, ...(projectId ? { url: `https://u.expo.dev/${projectId}`, checkAutomatically: 'ON_LOAD', requestHeaders: { 'expo-channel-name': 'production' } } : {}) },
     extra: { ...(config.extra || {}), androidPushEnabled: pushEnabled, ...(projectId ? { eas: { projectId } } : {}) },
   };
 };
