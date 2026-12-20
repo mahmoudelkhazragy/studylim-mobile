@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'update | android-apk | android-store | ios-store'
+        description: 'update | android-apk | android-store | ios-store | fetch-apk'
         required: true
         default: update
       message:
@@ -15,10 +15,13 @@ on:
         required: false
         default: 'App update'
 
+permissions:
+  contents: write
+
 jobs:
   eas:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,6 +34,7 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON_APP }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           test -n "$EXPO_TOKEN" || { echo "::error::Add the EXPO_TOKEN repository secret first"; exit 1; }
           case "${{ github.event.inputs.task }}" in
@@ -38,5 +42,20 @@ jobs:
             android-apk)   npx eas-cli@latest build --platform android --profile preview --non-interactive --no-wait ;;
             android-store) npx eas-cli@latest build --platform android --profile production --non-interactive --no-wait ;;
             ios-store)     npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --auto-submit ;;
+            fetch-apk)
+              # Wait for the newest Android build on Expo, then publish its APK as the "expo-latest" release.
+              for i in $(seq 1 60); do
+                J=$(npx eas-cli@latest build:list --platform android --limit 1 --json --non-interactive)
+                ST=$(echo "$J" | jq -r '.[0].status'); URL=$(echo "$J" | jq -r '.[0].artifacts.buildUrl // empty')
+                echo "status=$ST"
+                [ "$ST" = "FINISHED" ] && break
+                [ "$ST" = "ERRORED" ] || [ "$ST" = "CANCELED" ] && { echo "::error::build $ST"; exit 1; }
+                sleep 30
+              done
+              test -n "$URL"
+              curl -fsSL "$URL" -o StudyLim-expo.apk
+              gh release delete expo-latest --yes --cleanup-tag || true
+              gh release create expo-latest StudyLim-expo.apk --prerelease --target "${{ github.sha }}" --title "StudyLim (Expo build)" --notes "APK built on Expo."
+              ;;
             *) echo "::error::unknown task"; exit 1 ;;
           esac
