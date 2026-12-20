@@ -6,6 +6,7 @@ import { Button, Icon, T, Tap } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { colors, fonts, radius } from '@/lib/theme';
 import * as WebBrowser from 'expo-web-browser';
+import { router } from 'expo-router';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -27,10 +28,13 @@ export default function Login() {
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end' }} keyboardShouldPersistTaps="handled">
+            <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} hitSlop={12} style={{ position: 'absolute', top: 12, end: 16, zIndex: 2 }}>
+              <Icon name="close" size={28} color="#fff" />
+            </Tap>
             <View style={s.hero}>
               <View style={s.logo}><T w="bold" size={38} color={colors.brand} style={{ lineHeight: 46 }}>S.</T></View>
               <T w="bold" size={28} color="#fff">StudyLim</T>
-              <T size={15} color="rgba(255,255,255,0.8)">تطبيق فريق العمل</T>
+              <T size={15} color="rgba(255,255,255,0.8)">دخول فريق العمل والوكلاء</T>
             </View>
             <View style={s.sheet}>
               <T w="bold" size={22}>تسجيل الدخول</T>

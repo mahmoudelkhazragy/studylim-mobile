@@ -14,7 +14,7 @@ import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, 
 import { useAuth } from '@/lib/auth';
 import { countryLabel, LEAD_STAGES, PRIORITY, sourceLabel, stageOf } from '@/lib/crm';
 import {
-  dealStage, useAddActivity, useAssignLead, useCreateDeal, useLeadActivities, useLeadDeals, useLeadTasks, useStaffName, useUpdateLead,
+  dealStage, useAddActivity, useAssignLead, useLeadActivities, useLeadDeals, useLeadTasks, useStaffName, useUpdateLead,
 } from '@/lib/crmQueries';
 import { dateShort, digitsOnly, relativeDue, timeOnly } from '@/lib/format';
 import { useCompleteTask, useLead, useLeadConversation, useUpdateLeadStatus } from '@/lib/queries';
@@ -56,7 +56,6 @@ export default function LeadDetail() {
   const acts = useLeadActivities(id);
   const tasks = useLeadTasks(id);
   const deals = useLeadDeals(id);
-  const createDeal = useCreateDeal();
   const addAct = useAddActivity(id);
   const complete = useCompleteTask();
   const staffName = useStaffName();
@@ -148,6 +147,10 @@ export default function LeadDetail() {
           </View>
         </Card>
 
+        {!deals.isLoading && !deals.data?.length && l.status !== 'lost' ? (
+          <Button title="تحويل لطلب تقديم (صفقة)" icon="arrow-forward-circle" onPress={() => router.push(`/convert/${id}`)} />
+        ) : null}
+
         <Card style={{ paddingVertical: 4 }}>
           <Tap onPress={() => setPicker(true)} style={[s.info, { borderBottomWidth: 0 }]}>
             <Icon name="person-circle-outline" size={20} color={colors.muted} />
@@ -166,7 +169,7 @@ export default function LeadDetail() {
               const active = sg.key === l.status;
               return (
                 <Tap key={sg.key} haptic={false} style={[s.stage, { backgroundColor: active ? sg.fg : sg.bg }]}
-                  onPress={() => { if (!active) { success(); setStatus.mutate(sg.key, { onError: fail }); } }}>
+                  onPress={() => { if (active) return; if (sg.key === 'converted') { router.push(`/convert/${id}`); return; } success(); setStatus.mutate(sg.key, { onError: fail }); }}>
                   <T w="semibold" size={13} color={active ? '#fff' : sg.fg}>{sg.label}</T>
                 </Tap>
               );
@@ -208,8 +211,8 @@ export default function LeadDetail() {
         <View>
           <View style={s.sectionHead}>
             <SectionTitle style={{ flex: 1 }}>الصفقات والطلبات</SectionTitle>
-            <Tap hitSlop={8} onPress={() => createDeal.mutate({ leadId: id, title: name }, { onSuccess: (dealId) => router.push(`/deal/${dealId}`), onError: fail })}>
-              <T w="semibold" size={13} color={colors.brand}>+ صفقة</T>
+            <Tap hitSlop={8} onPress={() => router.push(`/convert/${id}`)}>
+              <T w="semibold" size={13} color={colors.brand}>+ تحويل لطلب</T>
             </Tap>
           </View>
           <View style={{ gap: 8 }}>

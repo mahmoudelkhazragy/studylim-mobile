@@ -52,6 +52,8 @@ export interface ProgramFilters {
   maxPrice: number | null;
   universityId?: string | null;
   scholarshipOnly?: boolean;
+  /** Specialisation picked from the full list (a field of study or a whole faculty). */
+  topic?: { kind: 'field' | 'faculty'; id: string; label: string } | null;
 }
 
 export const DEGREES = ['بكالوريوس', 'دبلوم', 'ماجستير مع أطروحة', 'ماجستير بدون أطروحة', 'دكتوراه'];
@@ -92,6 +94,7 @@ export function usePrograms(f: ProgramFilters) {
       if (f.maxPrice) q = q.lte('price', f.maxPrice);
       if (f.universityId) q = q.eq('university_id', f.universityId);
       if (f.scholarshipOnly) q = q.eq('has_scholarship', true);
+      if (f.topic) q = q.eq(f.topic.kind === 'field' ? 'field_id' : 'faculty_id', f.topic.id);
       if (f.country) {
         const { data: unis } = await supabase.from('universities').select('id').eq('country', f.country).limit(500);
         const ids = (unis || []).map((u: { id: string }) => u.id);
@@ -103,6 +106,21 @@ export function usePrograms(f: ProgramFilters) {
       return (data || []) as unknown as Program[];
     },
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length * PAGE : undefined),
+  });
+}
+
+export interface TopicOption { kind: 'field' | 'faculty'; id: string; name_ar: string | null; name_en: string | null; programs: number }
+
+/** Every specialisation and faculty that has programs, with counts (for the picker). */
+export function useTaxonomy() {
+  return useQuery({
+    queryKey: ['catalog-taxonomy'],
+    staleTime: 6 * 3600_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('catalog_taxonomy');
+      if (error) throw error;
+      return ((data || []) as TopicOption[]).map((t) => ({ ...t, programs: Number(t.programs) })).sort((a, b) => b.programs - a.programs);
+    },
   });
 }
 
@@ -184,16 +202,21 @@ export function programLine(p: Program) {
   return `🎓 ${p.name}${p.degree ? ` — ${p.degree}` : ''}\n🏛 ${uni}${p.universities?.city ? ` · ${p.universities.city}` : ''}\n🗣 ${p.language || '—'}${p.duration ? ` · ${p.duration} سنوات` : ''}\n💰 ${money(price, p.price_currency)} سنوياً${before}${p.has_scholarship && p.scholarship_percentage ? `\n⭐ منحة ${p.scholarship_percentage}%` : ''}`;
 }
 
-export function offerText(programs: Program[], studentName?: string) {
-  const head = `📋 عرض البرامج الدراسية من StudyLim${studentName ? `\nمُعد خصيصاً لـ: ${studentName}` : ''}`;
+export function scholarshipLine(x: Scholarship) {
+  return `⭐ ${x.title}\n🏛 ${[x.universities?.name, x.country].filter(Boolean).join(' · ')}\n🎓 ${[x.degree, x.language].filter(Boolean).join(' · ') || '—'}\n💰 خصم ${x.discount_percentage}%${x.discounted_price ? ` — ${money(x.discounted_price, x.currency)} بدل ${money(x.original_price, x.currency)}` : ''}${x.deadline ? `\n⏳ آخر موعد: ${x.deadline.slice(0, 10)}` : ''}`;
+}
+
+export function offerText(programs: Program[], studentName?: string, scholarships: Scholarship[] = []) {
+  const head = `📋 عرض ${programs.length ? 'البرامج الدراسية' : 'المنح الدراسية'} من StudyLim${studentName ? `\nمُعد خصيصاً لـ: ${studentName}` : ''}`;
   const body = programs.map((p, i) => `${i + 1}) ${programLine(p)}`).join('\n\n');
-  return `${head}\n\n${body}\n\nالأسعار سنوية وقابلة للتغيير حسب سياسة الجامعة. للتسجيل أو أي استفسار رد على الرسالة دي 🌟`;
+  const sch = scholarships.length ? `${programs.length ? '\n\n— المنح المتاحة —\n\n' : ''}${scholarships.map((x, i) => `${i + 1}) ${scholarshipLine(x)}`).join('\n\n')}` : '';
+  return `${head}\n\n${body}${sch}\n\nالأسعار سنوية وقابلة للتغيير حسب سياسة الجامعة. للتسجيل أو أي استفسار رد على الرسالة دي 🌟`;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
 /** Branded A4 HTML for expo-print → PDF. */
-export function offerHtml(programs: Program[], studentName?: string) {
+export function offerHtml(programs: Program[], studentName?: string, scholarships: Scholarship[] = []) {
   const rows = programs.map((p, i) => {
     const price = effectivePrice(p);
     const old = p.discounted_price && p.price && p.discounted_price < p.price ? `<s>${money(p.price, p.price_currency)}</s>` : '';
@@ -201,6 +224,9 @@ export function offerHtml(programs: Program[], studentName?: string) {
       <td>${esc(p.degree || '—')}</td><td>${esc(p.language || '—')}</td><td>${p.duration ? `${p.duration} سنوات` : '—'}</td>
       <td class="p">${old}<b>${money(price, p.price_currency)}</b>${p.has_scholarship && p.scholarship_percentage ? `<div class="s">منحة ${p.scholarship_percentage}%</div>` : ''}</td></tr>`;
   }).join('');
+  const schRows = scholarships.map((x, i) => `<tr><td class="n">${i + 1}</td><td><b>${esc(x.title)}</b><div class="m">${esc([x.universities?.name, x.country].filter(Boolean).join(' · '))}</div></td>
+      <td>${esc(x.degree || '—')}</td><td>${esc(x.language || '—')}</td><td>${x.deadline ? esc(x.deadline.slice(0, 10)) : '—'}</td>
+      <td class="p"><div class="s">خصم ${x.discount_percentage}%</div>${x.discounted_price ? `${x.original_price ? `<s>${money(x.original_price, x.currency)}</s>` : ''}<b>${money(x.discounted_price, x.currency)}</b>` : ''}</td></tr>`).join('');
   const date = new Date().toISOString().slice(0, 10);
   return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
     @page { size: A4; margin: 16mm 12mm; }
@@ -217,9 +243,10 @@ export function offerHtml(programs: Program[], studentName?: string) {
     .p b { color:#1D5A5A; font-size: 11pt; } .p s { color:#93A3A3; display:block; font-size: 9pt; } .s { color:#C77700; font-size: 9pt; font-weight:600; }
     .foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid #E2E8E8; color:#647676; font-size: 9pt; line-height: 1.7; }
   </style></head><body>
-    <div class="head"><div><h1>عرض البرامج الدراسية</h1><div class="sub">${studentName ? `مُعد لـ: ${esc(studentName)} · ` : ''}${date}</div></div>
+    <div class="head"><div><h1>${programs.length ? 'عرض البرامج الدراسية' : 'عرض المنح الدراسية'}</h1><div class="sub">${studentName ? `مُعد لـ: ${esc(studentName)} · ` : ''}${date}</div></div>
       <div class="brand">STUDYLIM<small>STUDY ABROAD</small></div></div>
-    <table><thead><tr><th></th><th>البرنامج والجامعة</th><th>الدرجة</th><th>اللغة</th><th>المدة</th><th>الرسوم السنوية</th></tr></thead><tbody>${rows}</tbody></table>
+    ${programs.length ? `<table><thead><tr><th></th><th>البرنامج والجامعة</th><th>الدرجة</th><th>اللغة</th><th>المدة</th><th>الرسوم السنوية</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
+    ${scholarships.length ? `<h2 style="font-size:13pt;margin:18px 0 0;color:#1D5A5A">المنح الدراسية</h2><table><thead><tr><th></th><th>المنحة والجامعة</th><th>الدرجة</th><th>اللغة</th><th>آخر موعد</th><th>الخصم والرسوم</th></tr></thead><tbody>${schRows}</tbody></table>` : ''}
     <div class="foot">الأسعار سنوية بالدولار ما لم يُذكر غير ذلك، وقد تتغير حسب سياسة الجامعة وقت التسجيل.<br/>
       StudyLim — studylim.com · واتساب: +90 555 553 53 85 · info@studylim.com</div>
   </body></html>`;

@@ -9,7 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EMPTY_FILTERS, ProgramCard, ProgramFilterBar } from '@/components/Programs';
 import { Sheet } from '@/components/Sheet';
 import { Button, Empty, Loading, T } from '@/components/ui';
-import { offerHtml, offerText, usePrograms, type Program } from '@/lib/catalog';
+import { money, offerHtml, offerText, usePrograms, useScholarships, type Program, type Scholarship } from '@/lib/catalog';
+import { Badge, Icon, SearchBar, Tap } from '@/components/ui';
 import { contactName } from '@/lib/crm';
 import { digitsOnly } from '@/lib/format';
 import { sendMedia } from '@/lib/media';
@@ -29,6 +30,12 @@ export default function Offer() {
   const q = usePrograms(deferred);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
   const [picked, setPicked] = useState<Program[]>([]);
+  const [seg, setSeg] = useState<'programs' | 'scholarships'>('programs');
+  const [schQ, setSchQ] = useState('');
+  const schs = useScholarships(useDeferredValue(schQ));
+  const [pickedSch, setPickedSch] = useState<Scholarship[]>([]);
+  const toggleSch = (x: Scholarship) => { Haptics.selectionAsync().catch(() => undefined); setPickedSch((o) => (o.some((y) => y.id === x.id) ? o.filter((y) => y.id !== x.id) : [...o, x])); };
+  const total = picked.length + pickedSch.length;
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState<'pdf' | 'text' | null>(null);
 
@@ -43,8 +50,8 @@ export default function Offer() {
     if (!phone) { Alert.alert('لا يوجد رقم واتساب للمحادثة'); return; }
     setBusy('pdf');
     try {
-      const { uri } = await Print.printToFileAsync({ html: offerHtml(picked, student), base64: false });
-      await sendMedia(conversationId, phone, { uri, name: 'StudyLim-Programs.pdf', mime: 'application/pdf', kind: 'document' }, `عرض البرامج المقترحة${student ? ` لـ ${student}` : ''} 📄`);
+      const { uri } = await Print.printToFileAsync({ html: offerHtml(picked, student, pickedSch), base64: false });
+      await sendMedia(conversationId, phone, { uri, name: picked.length ? 'StudyLim-Programs.pdf' : 'StudyLim-Scholarships.pdf', mime: 'application/pdf', kind: 'document' }, `${picked.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة'}${student ? ` لـ ${student}` : ''} 📄`);
       qc.invalidateQueries({ queryKey: ['messages', conversationId] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       router.back();
@@ -55,7 +62,7 @@ export default function Offer() {
 
   const sendAsText = () => {
     setBusy('text');
-    sendText.mutate({ text: offerText(picked, student), isPrivate: false }, {
+    sendText.mutate({ text: offerText(picked, student, pickedSch), isPrivate: false }, {
       onSuccess: () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); router.back(); },
       onError: (e) => Alert.alert('لم يُرسل العرض', e instanceof Error ? e.message : ''),
       onSettled: () => setBusy(null),
@@ -65,8 +72,44 @@ export default function Offer() {
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: student ? `عرض لـ ${student}` : 'عرض برامج' }} />
-      <View style={s.head}><ProgramFilterBar f={f} set={setF} /></View>
-      {q.isLoading ? <Loading /> : (
+      <View style={s.seg}>
+        {([['programs', 'البرامج'], ['scholarships', 'المنح']] as const).map(([k, l]) => (
+          <Tap key={k} onPress={() => setSeg(k)} style={[s.segBtn, seg === k && s.segOn]}><T w="semibold" size={14} color={seg === k ? colors.brand : colors.muted}>{l}{k === 'programs' && picked.length ? ` (${picked.length})` : ''}{k === 'scholarships' && pickedSch.length ? ` (${pickedSch.length})` : ''}</T></Tap>
+        ))}
+      </View>
+      {seg === 'scholarships' ? (
+        <>
+          <View style={s.head}><SearchBar value={schQ} onChange={setSchQ} placeholder="ابحث في المنح" /></View>
+          {schs.isLoading ? <Loading /> : (
+            <FlashList
+              data={schs.data || []}
+              keyExtractor={(x) => x.id}
+              renderItem={({ item: x }) => {
+                const on = pickedSch.some((y) => y.id === x.id);
+                return (
+                  <View style={{ paddingHorizontal: 12, paddingVertical: 5 }}>
+                    <Tap onPress={() => toggleSch(x)} style={[s.sch, on && { borderColor: colors.brand, backgroundColor: colors.selected }]}>
+                      <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? colors.brand : colors.faint} />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <T w="semibold" size={14.5}>{x.title}</T>
+                        <T size={12.5} color={colors.muted}>{[x.universities?.name, x.degree, x.language].filter(Boolean).join(' · ')}</T>
+                      </View>
+                      <View style={{ alignItems: 'flex-end' }}>
+                        <Badge label={`${x.discount_percentage}%`} fg="#fff" bg={colors.gold} />
+                        {x.discounted_price ? <T size={12.5} w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)}</T> : null}
+                      </View>
+                    </Tap>
+                  </View>
+                );
+              }}
+              ListEmptyComponent={<Empty icon="ribbon-outline" title="لا توجد منح" />}
+              ListFooterComponent={<View style={{ height: 120 }} />}
+            />
+          )}
+        </>
+      ) : null}
+      {seg === 'programs' ? <View style={s.head}><ProgramFilterBar f={f} set={setF} /></View> : null}
+      {seg !== 'programs' ? null : q.isLoading ? <Loading /> : (
         <FlashList
           data={rows}
           keyExtractor={(p) => p.id}
@@ -78,9 +121,9 @@ export default function Offer() {
           keyboardDismissMode="on-drag"
         />
       )}
-      {picked.length ? (
+      {total ? (
         <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-          <T w="semibold" size={14} style={{ flex: 1 }}>{picked.length} برنامج مختار</T>
+          <T w="semibold" size={14} style={{ flex: 1 }}>{[picked.length ? `${picked.length} برنامج` : '', pickedSch.length ? `${pickedSch.length} منحة` : ''].filter(Boolean).join(' + ')}</T>
           <Button title="مراجعة وإرسال" icon="send" onPress={() => setReview(true)} style={{ height: 44 }} />
         </View>
       ) : null}
@@ -88,9 +131,16 @@ export default function Offer() {
       <Sheet visible={review} onClose={() => setReview(false)} title="مراجعة العرض">
         <View style={{ gap: 8 }}>
           {picked.map((p) => <ProgramCard key={p.id} p={p} selected onPress={() => toggle(p)} />)}
-          <View style={s.preview}><T size={13} color={colors.muted} numberOfLines={6}>{offerText(picked, student)}</T></View>
-          <Button title="إرسال كملف PDF" icon="document-text" loading={busy === 'pdf'} disabled={!!busy || !picked.length} onPress={sendPdf} />
-          <Button title="إرسال كرسالة نصية" icon="chatbubble-ellipses-outline" variant="soft" loading={busy === 'text'} disabled={!!busy || !picked.length} onPress={sendAsText} />
+          {pickedSch.map((x) => (
+            <Tap key={x.id} onPress={() => toggleSch(x)} style={[s.sch, { borderColor: colors.brand }]}>
+              <Icon name="checkmark-circle" size={22} color={colors.brand} />
+              <T w="medium" size={14} style={{ flex: 1 }}>{x.title}</T>
+              <Badge label={`${x.discount_percentage}%`} fg="#fff" bg={colors.gold} />
+            </Tap>
+          ))}
+          <View style={s.preview}><T size={13} color={colors.muted} numberOfLines={6}>{offerText(picked, student, pickedSch)}</T></View>
+          <Button title="إرسال كملف PDF" icon="document-text" loading={busy === 'pdf'} disabled={!!busy || !total} onPress={sendPdf} />
+          <Button title="إرسال كرسالة نصية" icon="chatbubble-ellipses-outline" variant="soft" loading={busy === 'text'} disabled={!!busy || !total} onPress={sendAsText} />
         </View>
       </Sheet>
     </View>
@@ -100,5 +150,9 @@ export default function Offer() {
 const s = StyleSheet.create({
   head: { padding: 12, backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 10, backgroundColor: colors.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  seg: { flexDirection: 'row', backgroundColor: colors.card, paddingHorizontal: 12 },
+  segBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  segOn: { borderBottomColor: colors.brand },
+  sch: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
   preview: { backgroundColor: colors.bg, borderRadius: 12, padding: 12 },
 });

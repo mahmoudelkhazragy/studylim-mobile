@@ -1,0 +1,39 @@
+import { FlashList } from '@shopify/flash-list';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Empty, Loading, T, Tap } from '@/components/ui';
+import { dateShort } from '@/lib/format';
+import { useArticles } from '@/lib/public';
+import { colors, radius } from '@/lib/theme';
+
+export default function Articles() {
+  const q = useArticles(100);
+  if (q.isLoading) return <Loading />;
+  return (
+    <FlashList
+      data={q.data || []}
+      keyExtractor={(a) => a.id}
+      contentContainerStyle={{ padding: 12 }}
+      renderItem={({ item: a }) => (
+        <Tap onPress={() => router.push(`/article/${a.slug}`)} style={s.card}>
+          {a.cover_image_url ? <Image source={a.cover_image_url} style={s.img} contentFit="cover" transition={150} /> : null}
+          <View style={{ padding: 14, gap: 4 }}>
+            {a.category ? <T size={12} w="semibold" color={colors.brand}>{a.category}</T> : null}
+            <T w="bold" size={16}>{a.title}</T>
+            {a.excerpt ? <T size={13.5} color={colors.muted} numberOfLines={3}>{a.excerpt}</T> : null}
+            <T size={12} color={colors.faint}>{[a.author_name, dateShort(a.published_at), a.reading_time_minutes ? `${a.reading_time_minutes} دقائق` : null].filter(Boolean).join(' · ')}</T>
+          </View>
+        </Tap>
+      )}
+      ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} tintColor={colors.brand} colors={[colors.brand]} />}
+      ListEmptyComponent={<Empty icon="newspaper-outline" title={q.isError ? 'تعذر تحميل المقالات' : 'لا توجد مقالات'} />}
+    />
+  );
+}
+
+const s = StyleSheet.create({
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  img: { width: '100%', height: 170 },
+});

@@ -168,3 +168,23 @@ export async function sendTrackingLink(dealId: string, leadId: string) {
   if (error || d?.error) throw new Error(d?.error || error?.message || 'تعذر إرسال رابط التتبع');
   return d;
 }
+
+/* ── Lead → deal (same RPC and follow-ups as the website's "Convert lead" dialog) ── */
+
+export async function convertLeadToDeal(leadId: string, selections: { university_id: string; major_id: string }[], assignedTo: string | null) {
+  const { data, error } = await supabase.rpc('convert_lead_to_deal', { p_lead_id: leadId, p_selections: selections, p_assigned_to: assignedTo });
+  if (error) throw new Error(error.message);
+  const res = data as { deal_id?: string; created?: boolean } | null;
+  const dealId = res?.deal_id;
+  if (!dealId) throw new Error('لم يتم إنشاء الصفقة');
+  // Carry the lead's documents over to the deal (best effort, like the website).
+  try {
+    const { data: docs } = await supabase.from('lead_documents').select('doc_type, file_url, file_name, file_size, uploaded_by, status').eq('lead_id', leadId);
+    for (const d of (docs || []) as Record<string, unknown>[]) {
+      await supabase.from('crm_deal_documents').insert({ deal_id: dealId, doc_type: d.doc_type, file_url: d.file_url, file_name: d.file_name, file_size: d.file_size, uploaded_by: d.uploaded_by, status: (d.status as string) || 'uploaded', source: 'lead_conversion' });
+    }
+  } catch { /* non-blocking */ }
+  // Same automation the website fires (tracking-link rule on submission).
+  void supabase.functions.invoke('run-automations', { body: { trigger_event: 'status_changed', entity_type: 'deal', entity_id: dealId, payload: { old_status: 'draft', new_status: 'submitted' } } }).catch(() => undefined);
+  return { dealId, created: res?.created !== false };
+}

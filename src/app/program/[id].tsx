@@ -5,6 +5,8 @@ import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { UniLogo } from '@/components/Programs';
 import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { money, programLine, programUrl, useProgram } from '@/lib/catalog';
+import { useAuth } from '@/lib/auth';
+import { applyUrl, waLink } from '@/lib/public';
 import { colors } from '@/lib/theme';
 
 function Fact({ icon, label, value }: { icon: IconName; label: string; value?: string | null }) {
@@ -21,6 +23,8 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value?: s
 export default function ProgramDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: p, isLoading } = useProgram(id);
+  const { role, session } = useAuth();
+  const staff = !!session && role === 'staff';
   if (isLoading) return <Loading />;
   if (!p) return <Empty icon="school-outline" title="البرنامج غير موجود" />;
 
@@ -68,6 +72,12 @@ export default function ProgramDetail() {
         {p.requirements ? <View><SectionTitle>شروط القبول</SectionTitle><Card><T size={14} selectable>{p.requirements}</T></Card></View> : null}
         {p.description ? <View><SectionTitle>عن البرنامج</SectionTitle><Card><T size={14} selectable numberOfLines={14}>{p.description}</T></Card></View> : null}
 
+        {!staff ? (
+          <View style={{ gap: 10 }}>
+            <Button title="قدّم على البرنامج ده" icon="document-text" onPress={() => router.push({ pathname: '/webview', params: { url: applyUrl(p.id, p.universities?.id), title: 'التقديم' } })} />
+            <Button title="اسأل مستشار على واتساب" icon="logo-whatsapp" variant="soft" onPress={() => Linking.openURL(waLink(`السلام عليكم، عايز أعرف تفاصيل برنامج ${p.name} في ${p.universities?.name || ''}`))} />
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button title="نسخ" icon="copy-outline" variant="soft" onPress={copy} style={{ flex: 1 }} />
           <Button title="مشاركة" icon="share-social-outline" onPress={() => Share.share({ message: text })} style={{ flex: 1 }} />

@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, FlatList, Linking, Modal, StyleSheet, TextInp
 import { AISheet, VoiceRecorder } from '@/components/ChatTools';
 import { ActionSheet, StaffPicker } from '@/components/Sheet';
 import { useAssignConversation, useMarkUnread, useStaffName } from '@/lib/crmQueries';
-import { sendMedia, type Picked } from '@/lib/media';
+import { isMediaMessage, resendMedia, sendMedia, type Picked } from '@/lib/media';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { Sheet } from '@/components/Sheet';
@@ -141,6 +141,17 @@ export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
   };
 
   const resolved = c?.status === 'resolved';
+  const retry = React.useCallback((m: Message) => {
+    if (isMediaMessage(m)) {
+      if (!phone) return;
+      setUploading('جاري إعادة إرسال الملف…');
+      resendMedia(m, phone)
+        .catch((e) => Alert.alert('لم يُرسل الملف', e instanceof Error ? e.message : ''))
+        .finally(() => { setUploading(null); qc.invalidateQueries({ queryKey: ['messages', id] }); });
+    } else {
+      send.mutate({ text: m.content || '', isPrivate: false }, { onError: (e) => Alert.alert('لم تُرسل الرسالة', e instanceof Error ? e.message : '') });
+    }
+  }, [phone, id]); // eslint-disable-line react-hooks/exhaustive-deps
   const onLong = React.useCallback((m: Message) => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined); setMsgMenu(m); }, []);
   const mm = msgMenu;
   const mmVoice = !!mm && (mm.content_type === 'ptt' || mm.content_type === 'audio' || !!mm.metadata?.media?.mimetype?.includes('audio'));
@@ -200,7 +211,7 @@ export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
             keyExtractor={(it) => (it.kind === 'msg' ? it.m.id : it.key)}
             renderItem={({ item }) => item.kind === 'day'
               ? <DaySeparator label={item.label} />
-              : <MessageBubble m={item.m} onRetry={(m) => doSend(m.content || '')} onLongPress={onLong} />}
+              : <MessageBubble m={item.m} onRetry={retry} onLongPress={onLong} />}
             contentContainerStyle={{ paddingVertical: 10 }}
             ListEmptyComponent={<View style={{ transform: [{ scaleY: -1 }] }}><Empty icon="chatbubble-ellipses-outline" title="لا توجد رسائل بعد" /></View>}
             keyboardDismissMode="interactive"
@@ -214,7 +225,7 @@ export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
           <View style={s.claim}>
             <Icon name="person-add-outline" size={18} color={colors.warning} />
             <T size={13.5} color={colors.text} style={{ flex: 1 }}>المحادثة بدون مسؤول</T>
-            <Tap onPress={() => assign.mutate(userId)} style={s.claimBtn}><T w="semibold" size={13} color="#fff" style={{ lineHeight: 18 }}>استلمها</T></Tap>
+            <Tap onPress={() => assign.mutate(userId, { onSuccess: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined), onError: (e) => Alert.alert('تعذر الاستلام', e instanceof Error ? e.message : '') })} style={s.claimBtn}><T w="semibold" size={13} color="#fff" style={{ lineHeight: 18 }}>استلمها</T></Tap>
           </View>
         ) : null}
         <View style={[s.composer, { paddingBottom: Math.max(insets.bottom, 8) }, note && { backgroundColor: colors.note }]}>
@@ -257,7 +268,8 @@ export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
         actions={[
           { icon: 'copy-outline', label: 'نسخ النص', hidden: !mm?.content?.trim(), onPress: () => { Clipboard.setStringAsync(mm?.content || ''); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); } },
           { icon: 'arrow-undo-outline', label: 'استخدمه كرد', hint: 'ينسخ النص في خانة الكتابة لتعديله', hidden: !mm?.content?.trim() || mm?.sender_type === 'contact', onPress: () => { setText(mm?.content || ''); setTimeout(() => inputRef.current?.focus(), 250); } },
-          { icon: 'refresh', label: 'إعادة الإرسال', hidden: mm?.status !== 'failed' || !mm?.content?.trim(), onPress: () => doSend(mm?.content || '') },
+          { icon: 'refresh', label: 'إعادة الإرسال', hidden: mm?.status !== 'failed', onPress: () => mm && retry(mm) },
+          { icon: 'information-circle-outline', label: 'سبب الفشل', hidden: mm?.status !== 'failed' || !(mm?.metadata?.error_detail || mm?.metadata?.error), onPress: () => Alert.alert('سبب الفشل', mm?.metadata?.error_detail || mm?.metadata?.error || '', [{ text: 'نسخ', onPress: () => { Clipboard.setStringAsync(mm?.metadata?.error_detail || mm?.metadata?.error || ''); } }, { text: 'تمام' }]) },
           { icon: 'text-outline', label: mm?.metadata?.transcript ? 'إعادة التحويل لنص' : 'تحويل الصوت لنص', hidden: !mmVoice || !mm?._media, onPress: () => mm && transcribe.mutate(mm, { onError: (e) => Alert.alert('تحويل الصوت', e instanceof Error ? e.message : '') }) },
           { icon: 'folder-open-outline', label: 'حفظ في مستندات العميل', hint: c?.lead_id ? 'جواز سفر، شهادة، كشف درجات…' : 'المحادثة مش مربوطة بعميل', hidden: !mm || !hasAttachment(mm) || mmVoice || !c?.lead_id, onPress: () => setDocFor(mm) },
         ]}
@@ -296,7 +308,7 @@ export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
         title={name}
         actions={[
           { icon: resolved ? 'refresh' : 'checkmark-done-circle-outline', label: resolved ? 'إعادة فتح المحادثة' : 'تم الحل', color: resolved ? undefined : colors.success, onPress: () => setStatus.mutate(resolved ? 'open' : 'resolved') },
-          { icon: 'person-add-outline', label: 'استلام المحادثة', hidden: c?.assignee_id === userId, onPress: () => assign.mutate(userId) },
+          { icon: 'person-add-outline', label: 'استلام المحادثة', hidden: c?.assignee_id === userId, onPress: () => assign.mutate(userId, { onError: (e) => Alert.alert('تعذر الاستلام', e instanceof Error ? e.message : '') }) },
           { icon: 'swap-horizontal-outline', label: 'تحويل لزميل', hint: c?.assignee_id ? `المسؤول الحالي: ${staffName(c.assignee_id)}` : 'بدون مسؤول', onPress: () => setTransfer(true) },
           { icon: 'person-circle-outline', label: 'ملف العميل', hidden: !c?.lead_id, onPress: () => router.push(`/lead/${c!.lead_id}`) },
           { icon: 'information-circle-outline', label: 'تفاصيل المحادثة', hint: 'الوسوم، الأولوية، البوت، رقم الرد، الملاحظات', onPress: () => router.push(`/conversation/${id}`) },

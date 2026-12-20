@@ -32,7 +32,7 @@ export interface Message {
   is_private: boolean | null;
   created_at: string;
   attachments: { url?: string; file_name?: string; name?: string; type?: string; mime_type?: string }[] | null;
-  metadata: { hidden?: boolean; transcript?: string; media?: { url?: string; storedUrl?: string; mimetype?: string; seconds?: number; fileName?: string }; error?: string } | null;
+  metadata: { hidden?: boolean; transcript?: string; error_detail?: string; media?: { url?: string; storedUrl?: string; mimetype?: string; seconds?: number; fileName?: string }; error?: string } | null;
   _media?: string | null;
   _optimistic?: boolean;
 }
@@ -299,8 +299,8 @@ export function useConversationActions(conversationId: string) {
     }),
     assignToMe: useMutation({
       mutationFn: async () => {
-        const { error } = await supabase.from('inbox_conversations').update({ assignee_id: userId }).eq('id', conversationId);
-        if (error) throw error;
+        const { error } = await supabase.rpc('inbox_assign_conversation', { _conversation_id: conversationId, _assignee: userId });
+        if (error) throw new Error(error.message);
       },
       onSuccess: refresh,
     }),

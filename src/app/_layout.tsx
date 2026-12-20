@@ -12,7 +12,7 @@ import { registerPush, routeFromData } from '@/lib/push';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -27,7 +27,7 @@ const queryClient = new QueryClient({
 });
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'studylim.cache.v1', throttleTime: 2000 });
 // Only lists the staff browse a lot; never mutations.
-const PERSIST = new Set(['conversations', 'messages', 'conversation', 'leads', 'lead', 'lead-counts', 'tasks', 'deals', 'staff', 'canned', 'catalog-countries', 'universities', 'notifications', 'unread-total']);
+const PERSIST = new Set(['conversations', 'messages', 'conversation', 'leads', 'lead', 'lead-counts', 'tasks', 'deals', 'staff', 'canned', 'catalog-countries', 'universities', 'notifications', 'unread-total', 'articles', 'featured-unis', 'catalog-taxonomy', 'scholarships']);
 
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((st) => setOnline(st.isConnected !== false)));
 
@@ -48,6 +48,7 @@ function OfflineBanner() {
 function Navigator() {
   const { ready, session, role, userId } = useAuth();
   const lastResponse = useLastResponse();
+  const hadSession = useRef(false);
   const [fontsLoaded] = useFonts({ IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold });
 
   useEffect(() => {
@@ -60,7 +61,10 @@ function Navigator() {
 
   useEffect(() => {
     // Never keep one person's cached students on the device after sign-out.
-    if (ready && !session) { queryClient.clear(); Promise.resolve(persister.removeClient()).catch(() => undefined); }
+    if (!ready) return;
+    const was = hadSession.current;
+    hadSession.current = !!session;
+    if (was && !session) { queryClient.clear(); Promise.resolve(persister.removeClient()).catch(() => undefined); }
   }, [ready, session]);
 
   useEffect(() => {
@@ -71,6 +75,7 @@ function Navigator() {
 
   const signedIn = !!session;
   const isStaff = signedIn && role === 'staff';
+  const isAgent = signedIn && role === 'agent';
 
   return (
     <Stack
@@ -83,12 +88,6 @@ function Navigator() {
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && !isStaff}>
-        <Stack.Screen name="not-staff" options={{ headerShown: false }} />
-      </Stack.Protected>
       <Stack.Protected guard={isStaff}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[id]" options={{ title: '' }} />
@@ -96,13 +95,26 @@ function Navigator() {
         <Stack.Screen name="lead/new" options={{ title: 'عميل جديد', presentation: 'modal' }} />
         <Stack.Screen name="conversation/[id]" options={{ title: 'تفاصيل المحادثة' }} />
         <Stack.Screen name="offer/[conversationId]" options={{ title: 'عرض برامج' }} />
-        <Stack.Screen name="program/[id]" options={{ title: 'البرنامج' }} />
-        <Stack.Screen name="university/[id]" options={{ title: 'الجامعة' }} />
         <Stack.Screen name="deal/[id]" options={{ title: 'الصفقة' }} />
         <Stack.Screen name="notifications" options={{ title: 'الإشعارات' }} />
+        <Stack.Screen name="convert/[leadId]" options={{ title: 'تحويل لطلب' }} />
         <Stack.Screen name="stats" options={{ title: 'أدائي' }} />
         <Stack.Screen name="team" options={{ title: 'متابعة الفريق' }} />
       </Stack.Protected>
+      <Stack.Protected guard={isAgent}>
+        <Stack.Screen name="agent" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!isStaff && !isAgent}>
+        <Stack.Screen name="(public)" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="login" options={{ headerShown: false, presentation: 'modal' }} />
+      </Stack.Protected>
+      {/* Shared by everyone */}
+      <Stack.Screen name="program/[id]" options={{ title: 'البرنامج' }} />
+      <Stack.Screen name="university/[id]" options={{ title: 'الجامعة' }} />
+      <Stack.Screen name="article/[slug]" options={{ title: '' }} />
+      <Stack.Screen name="webview" options={{ title: 'StudyLim' }} />
     </Stack>
   );
 }

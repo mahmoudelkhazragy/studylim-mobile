@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
-import { memo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { DEGREES, LANGUAGES, money, PRICE_CAPS, useCountries, type Program, type ProgramFilters } from '@/lib/catalog';
+import { memo, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { DEGREES, LANGUAGES, money, PRICE_CAPS, useCountries, useTaxonomy, type Program, type ProgramFilters } from '@/lib/catalog';
+import { Sheet } from './Sheet';
 import { countryLabel } from '@/lib/crm';
 import { colors, radius } from '@/lib/theme';
-import { Badge, Chip, Icon, SearchBar, T, Tap } from './ui';
+import { Badge, Icon, Loading, SearchBar, T, Tap } from './ui';
 
 export function UniLogo({ url, size = 44 }: { url?: string | null; size?: number }) {
   return (
@@ -41,33 +42,99 @@ export const ProgramCard = memo(function ProgramCard({ p, selected, onPress, onL
   );
 });
 
-export function ProgramFilterBar({ f, set }: { f: ProgramFilters; set: (f: ProgramFilters) => void }) {
-  const { data: countries = [] } = useCountries();
+type FilterKey = 'country' | 'degree' | 'language' | 'topic' | 'price';
+
+function FilterButton({ label, value, onPress, onClear }: { label: string; value?: string | null; onPress: () => void; onClear?: () => void }) {
+  const on = !!value;
   return (
-    <View style={{ gap: 8 }}>
-      <SearchBar value={f.search} onChange={(search) => set({ ...f, search })} placeholder="ابحث عن تخصص: طب أسنان، هندسة، Computer…" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        <Chip label="كل الدول" active={!f.country} onPress={() => set({ ...f, country: null })} />
-        {countries.map((c) => <Chip key={c} label={countryLabel(c) || c} active={f.country === c} onPress={() => set({ ...f, country: f.country === c ? null : c })} />)}
-      </ScrollView>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {DEGREES.map((d) => <Chip key={d} label={d} active={f.degree === d} onPress={() => set({ ...f, degree: f.degree === d ? null : d })} />)}
-        <View style={s.div} />
-        {LANGUAGES.map((l) => <Chip key={l} label={l} active={f.language === l} onPress={() => set({ ...f, language: f.language === l ? null : l })} />)}
-      </ScrollView>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        <Chip label="⭐ عليها منحة" active={!!f.scholarshipOnly} onPress={() => set({ ...f, scholarshipOnly: !f.scholarshipOnly })} />
-        <View style={s.div} />
-        {PRICE_CAPS.map((p) => <Chip key={p} label={`حتى ${money(p)}`} active={f.maxPrice === p} onPress={() => set({ ...f, maxPrice: f.maxPrice === p ? null : p })} />)}
-      </ScrollView>
+    <Tap onPress={onPress} style={[s.fbtn, on && { backgroundColor: colors.brand, borderColor: colors.brand }]}>
+      <T w="medium" size={13} color={on ? '#fff' : colors.text} numberOfLines={1} style={{ maxWidth: 150 }}>{value || label}</T>
+      {on && onClear ? (
+        <Tap onPress={onClear} hitSlop={8} haptic={false}><Icon name="close-circle" size={16} color="#fff" /></Tap>
+      ) : <Icon name="chevron-down" size={15} color={on ? '#fff' : colors.muted} />}
+    </Tap>
+  );
+}
+
+function OptionList({ options, value, onPick }: { options: { key: string; label: string; hint?: string }[]; value: string | null; onPick: (k: string | null) => void }) {
+  return (
+    <View>
+      <Tap onPress={() => onPick(null)} style={s.opt}><T size={15} color={colors.muted} style={{ flex: 1 }}>الكل</T>{!value ? <Icon name="checkmark" size={20} color={colors.brand} /> : null}</Tap>
+      {options.map((o) => (
+        <Tap key={o.key} onPress={() => onPick(o.key)} style={s.opt}>
+          <T size={15} style={{ flex: 1 }}>{o.label}</T>
+          {o.hint ? <T size={12} color={colors.faint}>{o.hint}</T> : null}
+          {value === o.key ? <Icon name="checkmark" size={20} color={colors.brand} /> : null}
+        </Tap>
+      ))}
     </View>
   );
 }
 
-export const EMPTY_FILTERS: ProgramFilters = { search: '', country: null, degree: null, language: null, maxPrice: null, scholarshipOnly: false };
+function TopicPicker({ onPick }: { onPick: (t: ProgramFilters['topic']) => void }) {
+  const { data = [], isLoading } = useTaxonomy();
+  const [q, setQ] = useState('');
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    const rows = t ? data.filter((x) => (x.name_ar || '').includes(q.trim()) || (x.name_en || '').toLowerCase().includes(t)) : data.filter((x) => x.kind === 'field');
+    return rows.slice(0, 200);
+  }, [data, q]);
+  return (
+    <View style={{ gap: 8 }}>
+      <SearchBar value={q} onChange={setQ} placeholder="دوّر في التخصصات: أسنان، صيدلة، Computer…" />
+      {isLoading ? <Loading /> : null}
+      {!q ? <T size={12} color={colors.muted}>الأكثر برامج أولاً — اكتب للبحث في كل التخصصات والكليات</T> : null}
+      {list.map((x) => (
+        <Tap key={`${x.kind}-${x.id}`} onPress={() => onPick({ kind: x.kind, id: x.id, label: x.name_ar || x.name_en || '' })} style={s.opt}>
+          <Icon name={x.kind === 'faculty' ? 'business-outline' : 'school-outline'} size={18} color={colors.brand} />
+          <View style={{ flex: 1 }}>
+            <T size={15}>{x.name_ar || x.name_en}</T>
+            {x.kind === 'faculty' ? <T size={11.5} color={colors.muted}>كلية كاملة</T> : x.name_en ? <T size={11.5} color={colors.faint} numberOfLines={1}>{x.name_en}</T> : null}
+          </View>
+          <Badge label={`${x.programs}`} fg={colors.brand} bg={colors.brandSoft} />
+        </Tap>
+      ))}
+    </View>
+  );
+}
+
+export function ProgramFilterBar({ f, set }: { f: ProgramFilters; set: (f: ProgramFilters) => void }) {
+  const { data: countries = [] } = useCountries();
+  const [open, setOpen] = useState<FilterKey | null>(null);
+  const close = () => setOpen(null);
+  const titles: Record<FilterKey, string> = { country: 'الدولة', degree: 'الدرجة', language: 'لغة الدراسة', topic: 'التخصص', price: 'أقصى سعر سنوي' };
+  const any = !!(f.country || f.degree || f.language || f.topic || f.maxPrice || f.scholarshipOnly || f.search);
+  return (
+    <View style={{ gap: 8 }}>
+      <SearchBar value={f.search} onChange={(search) => set({ ...f, search })} placeholder="ابحث باسم البرنامج أو الجامعة" />
+      <View style={s.wrap}>
+        <FilterButton label="التخصص" value={f.topic?.label} onPress={() => setOpen('topic')} onClear={() => set({ ...f, topic: null })} />
+        <FilterButton label="الدرجة" value={f.degree} onPress={() => setOpen('degree')} onClear={() => set({ ...f, degree: null })} />
+        <FilterButton label="اللغة" value={f.language} onPress={() => setOpen('language')} onClear={() => set({ ...f, language: null })} />
+        <FilterButton label="الدولة" value={f.country ? countryLabel(f.country) || f.country : null} onPress={() => setOpen('country')} onClear={() => set({ ...f, country: null })} />
+        <FilterButton label="السعر" value={f.maxPrice ? `حتى ${money(f.maxPrice)}` : null} onPress={() => setOpen('price')} onClear={() => set({ ...f, maxPrice: null })} />
+        <Tap onPress={() => set({ ...f, scholarshipOnly: !f.scholarshipOnly })} style={[s.fbtn, f.scholarshipOnly && { backgroundColor: colors.gold, borderColor: colors.gold }]}>
+          <T w="medium" size={13} color={f.scholarshipOnly ? '#fff' : colors.text}>⭐ منحة</T>
+        </Tap>
+        {any ? <Tap onPress={() => set({ ...EMPTY_FILTERS })} style={[s.fbtn, { borderStyle: 'dashed' }]}><T w="medium" size={13} color={colors.danger}>مسح الكل</T></Tap> : null}
+      </View>
+      <Sheet visible={!!open} onClose={close} title={open ? titles[open] : ''}>
+        {open === 'topic' ? <TopicPicker onPick={(t) => { set({ ...f, topic: t }); close(); }} /> : null}
+        {open === 'degree' ? <OptionList options={DEGREES.map((d) => ({ key: d, label: d }))} value={f.degree} onPick={(k) => { set({ ...f, degree: k }); close(); }} /> : null}
+        {open === 'language' ? <OptionList options={LANGUAGES.map((d) => ({ key: d, label: d }))} value={f.language} onPick={(k) => { set({ ...f, language: k }); close(); }} /> : null}
+        {open === 'country' ? <OptionList options={countries.map((c) => ({ key: c, label: countryLabel(c) || c }))} value={f.country} onPick={(k) => { set({ ...f, country: k }); close(); }} /> : null}
+        {open === 'price' ? <OptionList options={PRICE_CAPS.map((p) => ({ key: String(p), label: `حتى ${money(p)} سنوياً` }))} value={f.maxPrice ? String(f.maxPrice) : null} onPick={(k) => { set({ ...f, maxPrice: k ? Number(k) : null }); close(); }} /> : null}
+      </Sheet>
+    </View>
+  );
+}
+
+export const EMPTY_FILTERS: ProgramFilters = { search: '', country: null, degree: null, language: null, maxPrice: null, scholarshipOnly: false, topic: null };
 
 const s = StyleSheet.create({
   card: { flexDirection: 'row', gap: 12, padding: 12, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, alignItems: 'flex-start' },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
-  div: { width: 1, backgroundColor: colors.border, marginHorizontal: 2 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  fbtn: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 34, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });

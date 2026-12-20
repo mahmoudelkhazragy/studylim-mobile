@@ -50,17 +50,16 @@ export function useConversationMeta(conversationId: string) {
   });
 }
 
-export function useAssignConversation(conversationId: string, leadId?: string | null) {
+export function useAssignConversation(conversationId: string, _leadId?: string | null) {
   const done = useInvalidateConversation(conversationId);
   const qc = useQueryClient();
   return useMutation({
-    /** Owner of the conversation = owner of its lead (kept in sync by a DB trigger too). */
+    /** Server-side rules (same as the website's permissions): staff can claim an unowned chat and hand over their own. */
     mutationFn: async (userId: string | null) => {
-      const { error } = await supabase.from('inbox_conversations').update({ assignee_id: userId }).eq('id', conversationId);
-      if (error) throw error;
-      if (leadId) await supabase.from('leads').update({ assigned_to: userId }).eq('id', leadId);
+      const { error } = await supabase.rpc('inbox_assign_conversation', { _conversation_id: conversationId, _assignee: userId });
+      if (error) throw new Error(error.message);
     },
-    onSuccess: () => { done(); qc.invalidateQueries({ queryKey: ['leads'] }); qc.invalidateQueries({ queryKey: ['lead'] }); },
+    onSuccess: () => { done(); qc.invalidateQueries({ queryKey: ['leads'] }); qc.invalidateQueries({ queryKey: ['lead'] }); qc.invalidateQueries({ queryKey: ['unread-total'] }); },
   });
 }
 

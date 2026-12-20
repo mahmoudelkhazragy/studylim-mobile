@@ -1,0 +1,63 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from './supabase';
+
+export const SITE = 'https://studylim.com';
+export const WHATSAPP = '905555535385';
+export const waLink = (text: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+export const applyUrl = (programId?: string, universityId?: string | null) =>
+  `${SITE}/ar/apply${programId ? `?program=${programId}&university=${universityId || ''}` : ''}`;
+
+export interface Article { id: string; title: string; slug: string; excerpt: string | null; cover_image_url: string | null; category: string | null; published_at: string | null; reading_time_minutes: number | null; author_name: string | null }
+
+export function useArticles(limit = 50) {
+  return useQuery({
+    queryKey: ['articles', limit],
+    staleTime: 30 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('articles')
+        .select('id, title, slug, excerpt, cover_image_url, category, published_at, reading_time_minutes, author_name')
+        .eq('is_published', true).order('published_at', { ascending: false, nullsFirst: false }).limit(limit);
+      if (error) throw error;
+      return (data || []) as Article[];
+    },
+  });
+}
+
+export function useArticle(slug: string) {
+  return useQuery({
+    queryKey: ['article', slug],
+    staleTime: 30 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('articles')
+        .select('id, title, slug, excerpt, content, cover_image_url, category, published_at, reading_time_minutes, author_name, faqs')
+        .eq('slug', slug).eq('is_published', true).maybeSingle();
+      if (error) throw error;
+      return data as (Article & { content: string | null; faqs: { question?: string; answer?: string; q?: string; a?: string }[] | null }) | null;
+    },
+  });
+}
+
+export interface FeaturedUni { id: string; name: string; city: string | null; country: string | null; logo_url: string | null; min_price: number | null; majors_count: number | null; discount_percentage: number | null }
+
+export function useFeaturedUniversities() {
+  return useQuery({
+    queryKey: ['featured-unis'],
+    staleTime: 60 * 60_000,
+    queryFn: async () => {
+      const { data } = await supabase.from('universities').select('id, name, city, country, logo_url, min_price, majors_count, discount_percentage')
+        .order('is_featured', { ascending: false }).order('majors_count', { ascending: false, nullsFirst: false }).limit(12);
+      return (data || []) as FeaturedUni[];
+    },
+  });
+}
+
+/** HTML page for an article, styled like the app (RTL, app font sizes, light/dark). */
+export function articleHtml(title: string, body: string, dark: boolean) {
+  const bg = dark ? '#0E1515' : '#FFFFFF', fg = dark ? '#E8F0EF' : '#0F2424', mut = dark ? '#9AB0AF' : '#647676', link = dark ? '#3FA3A0' : '#1D5A5A', line = dark ? '#263434' : '#E2E8E8';
+  return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;padding:16px 18px 48px;background:${bg};color:${fg};font-family:-apple-system,'Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;font-size:17px;line-height:1.85;word-wrap:break-word}
+h1{font-size:24px;line-height:1.45;margin:4px 0 14px}h2{font-size:20px;margin:26px 0 8px}h3{font-size:18px;margin:20px 0 6px}
+a{color:${link}}img{max-width:100%;height:auto;border-radius:12px}table{width:100%;border-collapse:collapse;font-size:15px;display:block;overflow-x:auto}
+td,th{border:1px solid ${line};padding:8px}blockquote{margin:12px 0;padding:8px 14px;border-inline-start:4px solid ${link};color:${mut}}ul,ol{padding-inline-start:22px}</style></head>
+<body><h1>${title.replace(/</g, '&lt;')}</h1>${body}</body></html>`;
+}
