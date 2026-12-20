@@ -1,7 +1,8 @@
 import { Appearance } from 'react-native';
+import { readPrefs } from './prefs';
 
-// The palette is picked once at launch from the system setting (light / dark).
-// Styles are built at module load, so a change of system theme applies on the next app start.
+// The palette is picked once at launch from the user's choice (light / dark / follow the device).
+// Styles are built at module load, so changing it reloads the app (instant, no restart by hand).
 const light = {
   isDark: false,
   brand: '#1D5A5A',
@@ -62,7 +63,9 @@ const dark: typeof light = {
   chip: '#223030',
 };
 
-export const colors = Appearance.getColorScheme() === 'dark' ? dark : light;
+export const themePref = readPrefs().theme || 'system';
+if (themePref !== 'system') { try { Appearance.setColorScheme(themePref); } catch { /* web */ } }
+export const colors = (themePref === 'system' ? Appearance.getColorScheme() === 'dark' : themePref === 'dark') ? dark : light;
 
 export const fonts = {
   regular: 'IBMPlexSansArabic_400Regular',

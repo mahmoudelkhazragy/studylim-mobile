@@ -18,7 +18,7 @@ import { DaySeparator, MessageBubble } from '@/components/MessageBubble';
 import { Avatar, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { contactName, stageOf } from '@/lib/crm';
-import { dayKey, dayLabel, digitsOnly } from '@/lib/format';
+import { dayKey, dayLabel, digitsOnly, realPhone } from '@/lib/format';
 import { useCannedResponses, useConversation, useConversationActions, useMarkRead, useMessages, useSendMessage, type Message } from '@/lib/queries';
 import { colors, fonts, radius } from '@/lib/theme';
 
@@ -61,7 +61,7 @@ export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
 
   const c = conv.data;
   const name = c ? contactName(c) : '';
-  const phone = digitsOnly(c?.inbox_contacts?.phone);
+  const phone = realPhone(c?.inbox_contacts?.phone);
   const stage = c?.leads?.status ? stageOf(c.leads.status) : null;
   const disconnected = !!c?.whatsapp_connections?.status && c.whatsapp_connections.status !== 'connected';
 

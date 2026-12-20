@@ -1,14 +1,16 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { UniLogo } from '@/components/Programs';
 import { Cover } from '@/components/Visual';
 import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { money, programLine, programUrl, useProgram } from '@/lib/catalog';
 import { useAuth } from '@/lib/auth';
-import { applyUrl, waLink } from '@/lib/public';
+import { waLink } from '@/lib/public';
+import { toggleCompare, toggleSaved, useSaved } from '@/lib/saved';
 import { colors } from '@/lib/theme';
+import { loc, t, tv } from '@/lib/i18n';
 
 function Fact({ icon, label, value }: { icon: IconName; label: string; value?: string | null }) {
   if (!value) return null;
@@ -26,8 +28,9 @@ export default function ProgramDetail() {
   const { data: p, isLoading } = useProgram(id);
   const { role, session } = useAuth();
   const staff = !!session && role === 'staff';
+  const saved = useSaved();
   if (isLoading) return <Loading />;
-  if (!p) return <Empty icon="school-outline" title="البرنامج غير موجود" />;
+  if (!p) return <Empty icon="school-outline" title={t('البرنامج غير موجود')} />;
 
   const url = programUrl(p);
   const text = `${programLine(p)}${url ? `\n🔗 ${url}` : ''}`;
@@ -36,7 +39,12 @@ export default function ProgramDetail() {
 
   return (
     <>
-      <Stack.Screen options={{ title: p.name }} />
+      <Stack.Screen options={{ title: loc(p, 'name'), headerRight: () => (
+        <View style={{ flexDirection: 'row', gap: 16 }}>
+          <Tap onPress={() => { if (!toggleCompare(p.id)) Alert.alert(t('المقارنة'), t('تقدر تقارن 3 برامج بس. شيل برنامج الأول.')); }} hitSlop={8}><Icon name={saved.compare.includes(p.id) ? 'git-compare' : 'git-compare-outline'} size={22} color={colors.brand} /></Tap>
+          <Tap onPress={() => toggleSaved('programs', p.id)} hitSlop={8}><Icon name={saved.programs.includes(p.id) ? 'heart' : 'heart-outline'} size={23} color={saved.programs.includes(p.id) ? colors.danger : colors.brand} /></Tap>
+        </View>
+      ) }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <Cover uri={p.universities?.cover_image_url} seed={p.universities?.id || p.id} style={{ height: 170 }} overlay />
         <View style={{ padding: 16, gap: 14, marginTop: -40 }}>
@@ -44,19 +52,19 @@ export default function ProgramDetail() {
           <Tap onPress={() => p.universities?.id && router.push(`/university/${p.universities.id}`)} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <UniLogo url={p.universities?.logo_url} size={56} />
             <View style={{ flex: 1 }}>
-              <T w="bold" size={18}>{p.name}</T>
-              {p.name_en ? <T size={13} color={colors.muted} style={{ writingDirection: 'ltr', textAlign: 'right' }}>{p.name_en}</T> : null}
-              <T size={13.5} color={colors.brand} w="medium">{p.universities?.name}{p.universities?.city ? ` · ${p.universities.city}` : ''}</T>
+              <T w="bold" size={18}>{loc(p, 'name')}</T>
+              {p.name_en && p.name_en !== loc(p, 'name') ? <T size={13} color={colors.muted} style={{ writingDirection: 'ltr', textAlign: 'right' }}>{p.name_en}</T> : null}
+              <T size={13.5} color={colors.brand} w="medium">{loc(p.universities, 'name')}{p.universities?.city ? ` · ${tv(p.universities.city)}` : ''}</T>
             </View>
           </Tap>
           <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-            {p.degree ? <Badge label={p.degree} fg={colors.brand} bg={colors.brandSoft} /> : null}
-            {p.language ? <Badge label={p.language} fg="#2F6F9F" bg={colors.infoSoft} /> : null}
-            {p.has_scholarship && p.scholarship_percentage ? <Badge label={`منحة ${p.scholarship_percentage}%`} fg={colors.warning} bg={colors.warningSoft} /> : null}
+            {p.degree ? <Badge label={tv(p.degree)} fg={colors.brand} bg={colors.brandSoft} /> : null}
+            {p.language ? <Badge label={tv(p.language)} fg="#2F6F9F" bg={colors.infoSoft} /> : null}
+            {p.has_scholarship && p.scholarship_percentage ? <Badge label={t('منحة {0}%', p.scholarship_percentage)} fg={colors.warning} bg={colors.warningSoft} /> : null}
           </View>
           <View style={s.price}>
             <View style={{ flex: 1 }}>
-              <T size={12} color={colors.muted}>الرسوم السنوية</T>
+              <T size={12} color={colors.muted}>{t('الرسوم السنوية')}</T>
               <T w="bold" size={24} color={colors.brand}>{money(p.discounted_price || p.price, p.price_currency)}</T>
             </View>
             {discounted ? <T size={14} color={colors.faint} style={{ textDecorationLine: 'line-through' }}>{money(p.price, p.price_currency)}</T> : null}
@@ -64,28 +72,28 @@ export default function ProgramDetail() {
         </Card>
 
         <Card style={{ paddingVertical: 4 }}>
-          <Fact icon="time-outline" label="مدة الدراسة" value={p.duration ? `${p.duration} سنوات` : null} />
-          <Fact icon="cash-outline" label="السعر عند الدفع كاش" value={p.cash_price ? money(p.cash_price, p.price_currency) : null} />
-          <Fact icon="wallet-outline" label="رسوم التأمين (العربون)" value={p.deposit_fee ? money(p.deposit_fee, p.price_currency) : null} />
-          <Fact icon="language-outline" label="السنة التحضيرية" value={p.prep_school_fee ? money(p.prep_school_fee, p.price_currency) : null} />
-          <Fact icon="library-outline" label="الكلية" value={p.faculty} />
-          <Fact icon="calendar-outline" label="نظام الرسوم" value={p.tuition_term} />
+          <Fact icon="time-outline" label={t('مدة الدراسة')} value={p.duration ? t('{0} سنوات', p.duration) : null} />
+          <Fact icon="cash-outline" label={t('السعر عند الدفع كاش')} value={p.cash_price ? money(p.cash_price, p.price_currency) : null} />
+          <Fact icon="wallet-outline" label={t('رسوم التأمين (العربون)')} value={p.deposit_fee ? money(p.deposit_fee, p.price_currency) : null} />
+          <Fact icon="language-outline" label={t('السنة التحضيرية')} value={p.prep_school_fee ? money(p.prep_school_fee, p.price_currency) : null} />
+          <Fact icon="library-outline" label={t('الكلية')} value={p.faculty} />
+          <Fact icon="calendar-outline" label={t('نظام الرسوم')} value={p.tuition_term} />
         </Card>
 
-        {p.requirements ? <View><SectionTitle>شروط القبول</SectionTitle><Card><T size={14} selectable>{p.requirements}</T></Card></View> : null}
-        {p.description ? <View><SectionTitle>عن البرنامج</SectionTitle><Card><T size={14} selectable numberOfLines={14}>{p.description}</T></Card></View> : null}
+        {p.requirements ? <View><SectionTitle>{t('شروط القبول')}</SectionTitle><Card><T size={14} selectable>{p.requirements}</T></Card></View> : null}
+        {loc(p, 'description') ? <View><SectionTitle>{t('عن البرنامج')}</SectionTitle><Card><T size={14} selectable numberOfLines={14}>{loc(p, 'description')}</T></Card></View> : null}
 
         {!staff ? (
           <View style={{ gap: 10 }}>
-            <Button title="قدّم على البرنامج ده" icon="document-text" onPress={() => router.push({ pathname: '/webview', params: { url: applyUrl(p.id, p.universities?.id), title: 'التقديم' } })} />
-            <Button title="اسأل مستشار على واتساب" icon="logo-whatsapp" variant="soft" onPress={() => Linking.openURL(waLink(`السلام عليكم، عايز أعرف تفاصيل برنامج ${p.name} في ${p.universities?.name || ''}`))} />
+            <Button title={t('قدّم على البرنامج ده')} icon="document-text" onPress={() => router.push({ pathname: '/apply', params: { program: p.id } })} />
+            <Button title={t('اسأل مستشار على واتساب')} icon="logo-whatsapp" variant="soft" onPress={() => Linking.openURL(waLink(t('السلام عليكم، عايز أعرف تفاصيل برنامج {0} في {1}', loc(p, 'name'), loc(p.universities, 'name'))))} />
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button title="نسخ" icon="copy-outline" variant="soft" onPress={copy} style={{ flex: 1 }} />
-          <Button title="مشاركة" icon="share-social-outline" onPress={() => Share.share({ message: text })} style={{ flex: 1 }} />
+          <Button title={t('نسخ')} icon="copy-outline" variant="soft" onPress={copy} style={{ flex: 1 }} />
+          <Button title={t('مشاركة')} icon="share-social-outline" onPress={() => Share.share({ message: text })} style={{ flex: 1 }} />
         </View>
-        {url ? <Button title="فتح صفحة البرنامج على الموقع" icon="open-outline" variant="ghost" onPress={() => Linking.openURL(url)} /> : null}
+        {url ? <Button title={t('فتح صفحة البرنامج على الموقع')} icon="open-outline" variant="ghost" onPress={() => Linking.openURL(url)} /> : null}
         </View>
       </ScrollView>
     </>

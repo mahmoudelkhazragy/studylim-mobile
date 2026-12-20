@@ -1,0 +1,11 @@
+# Sends screen/logic changes to installed apps without a new build (EAS Update).
+# Run it from expo.dev → Workflows, or: npx eas-cli workflow:run ota-update.yml
+name: OTA update
+
+jobs:
+  publish:
+    name: Publish update to production
+    type: update
+    params:
+      branch: production
+      message: 'Update from main'

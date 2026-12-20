@@ -1,3 +1,4 @@
+import { tv } from './i18n';
 import { colors } from './theme';
 
 export type LeadStatus = 'new' | 'contacted' | 'interested' | 'not_responding' | 'qualified' | 'converted' | 'lost';
@@ -32,7 +33,7 @@ const COUNTRY_AR: Record<string, string> = {
   oman: 'عُمان', bahrain: 'البحرين', uae: 'الإمارات', sudan: 'السودان', algeria: 'الجزائر', morocco: 'المغرب', tunisia: 'تونس',
   somalia: 'الصومال', iran: 'إيران', afghanistan: 'أفغانستان', malaysia: 'ماليزيا',
 };
-export const countryLabel = (c?: string | null) => (c ? COUNTRY_AR[c.toLowerCase().trim()] || c : '');
+export const countryLabel = (c?: string | null) => (c ? tv(COUNTRY_AR[c.toLowerCase().trim()] || c) : '');
 
 /** Same rules as the website: lead name, then a real contact name, then the phone. */
 export function contactName(conv: { leads?: { name?: string | null } | null; inbox_contacts?: { name?: string | null; phone?: string | null } | null }): string {

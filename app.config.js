@@ -2,6 +2,10 @@
 const fs = require('fs');
 const path = require('path');
 
+// Filled from expo.dev → project → Overview (ID) and the account name.
+const EAS_PROJECT_ID = '';
+const EAS_OWNER = '';
+
 module.exports = ({ config }) => {
   const raw = process.env.GOOGLE_SERVICES_JSON;
   let pushEnabled = false;
@@ -11,8 +15,12 @@ module.exports = ({ config }) => {
     config.android = { ...config.android, googleServicesFile: './google-services.json' };
     pushEnabled = true;
   }
+  // EAS project (expo.dev). The id is public; set it here once the project exists.
+  const projectId = process.env.EAS_PROJECT_ID || EAS_PROJECT_ID;
   return {
     ...config,
-    extra: { ...(config.extra || {}), androidPushEnabled: pushEnabled },
+    ...(EAS_OWNER ? { owner: EAS_OWNER } : {}),
+    updates: { ...(config.updates || {}), enabled: !!projectId, ...(projectId ? { url: `https://u.expo.dev/${projectId}`, checkAutomatically: 'ON_LOAD' } : {}) },
+    extra: { ...(config.extra || {}), androidPushEnabled: pushEnabled, ...(projectId ? { eas: { projectId } } : {}) },
   };
 };

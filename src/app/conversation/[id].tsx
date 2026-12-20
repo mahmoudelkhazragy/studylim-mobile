@@ -9,7 +9,7 @@ import {
   useAddConversationNote, useAssignConversation, useConversationMeta, useConversationNotes, useSetConversationFields,
   useStaffName, useSwitchableConnections, useSwitchConnection, useToggleConversationBot,
 } from '@/lib/crmQueries';
-import { dateShort, digitsOnly, timeOnly } from '@/lib/format';
+import { dateShort, digitsOnly, realPhone, timeOnly } from '@/lib/format';
 import { useConversation } from '@/lib/queries';
 import { colors, fonts, radius } from '@/lib/theme';
 
@@ -43,7 +43,7 @@ export default function ConversationInfo() {
   if (!c) return <Empty icon="chatbubbles-outline" title="المحادثة غير موجودة" />;
 
   const name = contactName(c);
-  const phone = digitsOnly(c.inbox_contacts?.phone);
+  const phone = realPhone(c.inbox_contacts?.phone);
   const tags = meta.data?.tags || [];
   const botOn = (meta.data?.metadata as { auto_reply_enabled?: boolean } | undefined)?.auto_reply_enabled === true;
   const conn = c.whatsapp_connections;
@@ -61,7 +61,7 @@ export default function ConversationInfo() {
       <Card style={{ alignItems: 'center', gap: 6 }}>
         <Avatar name={name} size={64} />
         <T w="bold" size={18}>{name}</T>
-        {phone ? <T size={13.5} color={colors.muted} style={{ writingDirection: 'ltr' }}>+{phone}</T> : null}
+        {phone ? <T size={13.5} color={colors.muted} style={{ writingDirection: 'ltr' }}>+{phone}</T> : <T size={13} color={colors.faint}>عميل واتساب بدون رقم ظاهر</T>}
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {c.leads?.status ? <Badge label={stageOf(c.leads.status).label} fg={stageOf(c.leads.status).fg} bg={stageOf(c.leads.status).bg} /> : null}
           <Badge label={c.status === 'resolved' ? 'تم الحل' : 'مفتوحة'} fg={c.status === 'resolved' ? colors.success : colors.brand} bg={c.status === 'resolved' ? colors.successSoft : colors.brandSoft} />

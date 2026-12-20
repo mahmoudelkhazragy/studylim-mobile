@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { type MutateOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useAuth } from './auth';
 import { signUrls, supabase } from './supabase';
@@ -235,12 +235,13 @@ export function useMarkRead(conversationId: string) {
 }
 
 /** Same flow as the website: save the message, then hand it to the WhatsApp bridge. */
-export function useSendMessage(conversationId: string) {
-  const qc = useQueryClient();
-  const { userId } = useAuth();
-  const key = ['messages', conversationId];
-  return useMutation({
-    mutationFn: async ({ text, isPrivate }: { text: string; isPrivate: boolean }) => {
+export interface SendTextVars { conversationId: string; userId: string | null; text: string; isPrivate: boolean }
+
+/**
+ * Sends a text message. Used as the default for the 'send-text' mutation, so a message written
+ * offline is kept (even if the app is closed) and sent as soon as the connection is back.
+ */
+export async function sendText({ conversationId, userId, text, isPrivate }: SendTextVars) {
       const { data: conv } = await supabase.from('inbox_conversations')
         .select('id, inbox_contacts(phone), inbox_channels(channel_type)').eq('id', conversationId).single();
       const c = conv as unknown as { inbox_contacts: { phone: string | null } | null; inbox_channels: { channel_type: string | null } | null } | null;
@@ -271,7 +272,15 @@ export function useSendMessage(conversationId: string) {
       }
       const waId = r?.normalized_message_id || r?.key?.id || tmp;
       await supabase.from('inbox_messages').update({ status: 'sent', external_id: waId, metadata: { tmp_external_id: tmp, evolution_message_id: waId, sent_at: new Date().toISOString() } }).eq('id', id);
-    },
+    }
+
+export function useSendMessage(conversationId: string) {
+  const qc = useQueryClient();
+  const { userId } = useAuth();
+  const key = ['messages', conversationId];
+  const m = useMutation<void, Error, SendTextVars>({
+    mutationKey: ['send-text'],
+    mutationFn: sendText,
     onMutate: ({ text, isPrivate }) => {
       const optimistic: Message = {
         id: `opt-${Date.now()}`, conversation_id: conversationId, sender_type: 'agent', content: text, content_type: 'text',
@@ -281,6 +290,8 @@ export function useSendMessage(conversationId: string) {
     },
     onError: () => qc.invalidateQueries({ queryKey: key }),
   });
+  // The conversation and sender travel with the message, so a send queued offline can finish after a restart.
+  return { ...m, mutate: (v: { text: string; isPrivate: boolean }, opts?: MutateOptions<void, Error, SendTextVars>) => m.mutate({ ...v, conversationId, userId }, opts) };
 }
 
 export function useConversationActions(conversationId: string) {

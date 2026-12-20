@@ -1,0 +1,17 @@
+# Android App Bundle for Google Play (internal testing track). Manual run only.
+name: Android to Google Play
+
+jobs:
+  build:
+    name: Build Android
+    type: build
+    params:
+      platform: android
+      profile: production
+  submit:
+    name: Submit to Google Play (internal)
+    needs: [build]
+    type: submit
+    params:
+      build_id: ${{ needs.build.outputs.build_id }}
+      profile: production

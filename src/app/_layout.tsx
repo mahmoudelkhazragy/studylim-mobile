@@ -1,3 +1,4 @@
+import '@/lib/i18n';
 import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold, useFonts } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
@@ -7,9 +8,11 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import * as Notifications from 'expo-notifications';
 import { Platform, View } from 'react-native';
 import { AppLockProvider } from '@/components/AppLock';
-import { Icon, T } from '@/components/ui';
+import { Icon, T, Tap } from '@/components/ui';
+import { reportError } from '@/lib/errors';
 import { registerPush, routeFromData } from '@/lib/push';
-import { Stack } from 'expo-router';
+import { sendText, type SendTextVars } from '@/lib/queries';
+import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +21,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { colors, fonts } from '@/lib/theme';
+import { hasChosenLanguage, lang, setLanguage, t } from '@/lib/i18n';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -25,6 +29,8 @@ const queryClient = new QueryClient({
   // gcTime must outlive the persisted cache so screens open instantly (and offline) with the last data.
   defaultOptions: { queries: { staleTime: 30_000, gcTime: 24 * 3600_000, retry: 1, refetchOnWindowFocus: true, networkMode: 'offlineFirst' } },
 });
+// Messages written offline survive an app restart and go out when the connection returns.
+queryClient.setMutationDefaults(['send-text'], { mutationFn: (v: SendTextVars) => sendText(v), retry: 2 });
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'studylim.cache.v1', throttleTime: 2000 });
 // Only lists the staff browse a lot; never mutations.
 const PERSIST = new Set(['conversations', 'messages', 'conversation', 'leads', 'lead', 'lead-counts', 'tasks', 'deals', 'staff', 'canned', 'catalog-countries', 'universities', 'notifications', 'unread-total', 'articles', 'featured-unis', 'catalog-taxonomy', 'scholarships', 'catalog-counts']);
@@ -40,7 +46,7 @@ function OfflineBanner() {
   return (
     <View style={{ position: 'absolute', bottom: 90, alignSelf: 'center', flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#24303A', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 }}>
       <Icon name="cloud-offline-outline" size={16} color="#fff" />
-      <T size={13} color="#fff">بدون إنترنت — بتشوف آخر بيانات محفوظة</T>
+      <T size={13} color="#fff">{t('بدون إنترنت — بتشوف آخر بيانات محفوظة')}</T>
     </View>
   );
 }
@@ -71,6 +77,13 @@ function Navigator() {
     if (lastResponse && role === 'staff') routeFromData(lastResponse.notification.request.content.data as Record<string, unknown>);
   }, [lastResponse, role]);
 
+  useEffect(() => {
+    if (!ready || !fontsLoaded) return;
+    // The team works in Arabic; visitors pick their language once on first launch.
+    if (session && role === 'staff' && lang !== 'ar') { setLanguage('ar'); return; }
+    if (!session && !hasChosenLanguage()) setTimeout(() => router.push({ pathname: '/language', params: { welcome: '1' } }), 50);
+  }, [ready, fontsLoaded, session, role]);
+
   if (!ready || !fontsLoaded) return null;
 
   const signedIn = !!session;
@@ -91,15 +104,15 @@ function Navigator() {
       <Stack.Protected guard={isStaff}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[id]" options={{ title: '' }} />
-        <Stack.Screen name="lead/[id]" options={{ title: 'العميل' }} />
-        <Stack.Screen name="lead/new" options={{ title: 'عميل جديد', presentation: 'modal' }} />
-        <Stack.Screen name="conversation/[id]" options={{ title: 'تفاصيل المحادثة' }} />
-        <Stack.Screen name="offer/[conversationId]" options={{ title: 'عرض برامج' }} />
-        <Stack.Screen name="deal/[id]" options={{ title: 'الصفقة' }} />
-        <Stack.Screen name="notifications" options={{ title: 'الإشعارات' }} />
-        <Stack.Screen name="convert/[leadId]" options={{ title: 'تحويل لطلب' }} />
-        <Stack.Screen name="stats" options={{ title: 'أدائي' }} />
-        <Stack.Screen name="team" options={{ title: 'متابعة الفريق' }} />
+        <Stack.Screen name="lead/[id]" options={{ title: t('العميل') }} />
+        <Stack.Screen name="lead/new" options={{ title: t('عميل جديد'), presentation: 'modal' }} />
+        <Stack.Screen name="conversation/[id]" options={{ title: t('تفاصيل المحادثة') }} />
+        <Stack.Screen name="offer/[conversationId]" options={{ title: t('عرض برامج') }} />
+        <Stack.Screen name="deal/[id]" options={{ title: t('الصفقة') }} />
+        <Stack.Screen name="notifications" options={{ title: t('الإشعارات') }} />
+        <Stack.Screen name="convert/[leadId]" options={{ title: t('تحويل لطلب') }} />
+        <Stack.Screen name="stats" options={{ title: t('أدائي') }} />
+        <Stack.Screen name="team" options={{ title: t('متابعة الفريق') }} />
       </Stack.Protected>
       <Stack.Protected guard={isAgent}>
         <Stack.Screen name="agent" options={{ headerShown: false }} />
@@ -111,11 +124,32 @@ function Navigator() {
         <Stack.Screen name="login" options={{ headerShown: false, presentation: 'modal' }} />
       </Stack.Protected>
       {/* Shared by everyone */}
-      <Stack.Screen name="program/[id]" options={{ title: 'البرنامج' }} />
-      <Stack.Screen name="university/[id]" options={{ title: 'الجامعة' }} />
+      <Stack.Screen name="program/[id]" options={{ title: t('البرنامج') }} />
+      <Stack.Screen name="university/[id]" options={{ title: t('الجامعة') }} />
       <Stack.Screen name="article/[slug]" options={{ title: '' }} />
       <Stack.Screen name="webview" options={{ title: 'StudyLim' }} />
+      <Stack.Screen name="scholarship/[id]" options={{ title: t('المنحة') }} />
+      <Stack.Screen name="apply" options={{ title: t('التقديم') }} />
+      <Stack.Screen name="contact" options={{ title: t('تواصل معنا') }} />
+      <Stack.Screen name="about" options={{ title: t('من نحن') }} />
+      <Stack.Screen name="language" options={{ title: t('اللغة'), gestureEnabled: true }} />
+      <Stack.Screen name="saved" options={{ title: t('محفوظاتي') }} />
+      <Stack.Screen name="compare" options={{ title: t('مقارنة البرامج') }} />
+      <Stack.Screen name="search" options={{ title: t('بحث') }} />
     </Stack>
+  );
+}
+
+/** Shown instead of a blank screen if something crashes; the visitor can retry without restarting. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => { reportError(error, 'boundary'); }, [error]);
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12, backgroundColor: colors.bg }}>
+      <Icon name="alert-circle-outline" size={48} color={colors.warning} />
+      <T w="bold" size={18} style={{ textAlign: 'center' }}>{t('حصلت مشكلة غير متوقعة')}</T>
+      <T size={14} color={colors.muted} style={{ textAlign: 'center' }}>{t('سجلنا المشكلة عشان نصلحها. جرّب تاني.')}</T>
+      <Tap onPress={retry} style={{ backgroundColor: colors.brand, paddingHorizontal: 24, height: 46, borderRadius: 23, justifyContent: 'center' }}><T w="semibold" color="#fff">{t('حاول تاني')}</T></Tap>
+    </View>
   );
 }
 
@@ -126,7 +160,8 @@ export default function RootLayout() {
         <KeyboardProvider>
         <PersistQueryClientProvider
           client={queryClient}
-          persistOptions={{ persister, maxAge: 24 * 3600_000, buster: 'v1', dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' && PERSIST.has(String(q.queryKey[0])) } }}
+          persistOptions={{ persister, maxAge: 24 * 3600_000, buster: 'v1', dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' && PERSIST.has(String(q.queryKey[0])), shouldDehydrateMutation: (m) => m.state.isPaused && m.options.mutationKey?.[0] === 'send-text' } }}
+          onSuccess={() => { queryClient.resumePausedMutations().then(() => queryClient.invalidateQueries({ queryKey: ['messages'] })); }}
         >
           <AuthProvider>
             <AppLockProvider>

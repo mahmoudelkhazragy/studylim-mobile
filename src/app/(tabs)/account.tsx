@@ -2,14 +2,17 @@ import * as Application from 'expo-application';
 import * as WebBrowser from 'expo-web-browser';
 import { router } from 'expo-router';
 import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { Avatar, Card, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
+import { Avatar, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
+import { reloadApp } from '@/lib/i18n';
+import { writePrefs } from '@/lib/prefs';
+import { recentErrors } from '@/lib/errors';
 import { useAuth } from '@/lib/auth';
 import { useUnreadNotifications } from '@/lib/crmQueries';
 import { useAppLock } from '@/components/AppLock';
 import { requestNotificationPermission } from '@/lib/push';
 import { Switch } from 'react-native';
 import { supabase } from '@/lib/supabase';
-import { colors } from '@/lib/theme';
+import { colors, themePref } from '@/lib/theme';
 
 function Item({ icon, label, onPress, danger, badge }: { icon: IconName; label: string; onPress: () => void; danger?: boolean; badge?: number }) {
   return (
@@ -74,12 +77,23 @@ export default function Account() {
         <Card style={{ paddingVertical: 2 }}>
           <Item icon="desktop-outline" label="فتح لوحة التحكم على الموقع" onPress={() => open('https://studylim.com/admin')} />
           <Item icon="logo-whatsapp" label="دعم StudyLim على واتساب" onPress={() => Linking.openURL('https://wa.me/905555535385')} />
+          <Item icon="bug-outline" label="سجل الأعطال" onPress={async () => {
+            const list = await recentErrors();
+            Alert.alert('سجل الأعطال', list.length ? list.slice(0, 5).map((e) => `${e.at.slice(0, 16).replace('T', ' ')} · ${e.where}\n${e.message}`).join('\n\n') : 'مفيش أعطال مسجلة على الجهاز ده 👌');
+          }} />
         </Card>
       </View>
 
       <View>
         <SectionTitle>الأمان والتنبيهات</SectionTitle>
         <Card style={{ paddingVertical: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }}>
+            <Icon name="contrast-outline" size={21} color={colors.brand} />
+            <T size={15.5} style={{ flex: 1 }}>المظهر</T>
+            {(['light', 'dark', 'system'] as const).map((v) => (
+              <Chip key={v} label={v === 'light' ? 'فاتح' : v === 'dark' ? 'غامق' : 'تلقائي'} active={themePref === v} onPress={() => { if (v !== themePref) { writePrefs({ theme: v }); reloadApp(); } }} />
+            ))}
+          </View>
           <View style={s.item}>
             <Icon name="finger-print" size={21} color={colors.brand} />
             <View style={{ flex: 1 }}>

@@ -4,7 +4,7 @@ import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Badge, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
 import { countryLabel, LEAD_STAGES, PRIORITY, sourceLabel, stageOf } from '@/lib/crm';
-import { dateShort, digitsOnly } from '@/lib/format';
+import { dateShort, digitsOnly, realPhone } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { dealStage, DEAL_STAGES, useAssignLead, useDeals, useStaffName, type Deal } from '@/lib/crmQueries';
 import { useLeadCounts, useLeads, type Lead, type LeadOwner } from '@/lib/queries';
@@ -22,10 +22,10 @@ function ClaimButton({ id }: { id: string }) {
 }
 
 const Row = memo(function Row({ l, owner }: { l: Lead; owner: string | null }) {
-  const name = (l.full_name || l.name || '').trim() || (l.phone ? `+${digitsOnly(l.phone)}` : 'بدون اسم');
+  const name = (l.full_name || l.name || '').trim() || (realPhone(l.phone) ? `+${realPhone(l.phone)}` : 'عميل واتساب');
   const st = stageOf(l.status);
   const pr = l.priority ? PRIORITY[l.priority] : null;
-  const wa = digitsOnly(l.whatsapp || l.phone);
+  const wa = realPhone(l.whatsapp) || realPhone(l.phone);
   const meta = [countryLabel(l.country), sourceLabel(l.source), dateShort(l.created_at)].filter(Boolean).join(' · ');
   return (
     <Tap onPress={() => router.push(`/lead/${l.id}`)} style={s.row}>

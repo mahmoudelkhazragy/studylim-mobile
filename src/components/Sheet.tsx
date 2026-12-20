@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius } from '@/lib/theme';
 import { useStaff } from '@/lib/crmQueries';
 import { Avatar, Icon, Loading, T, Tap, type IconName } from './ui';
+import { t } from '@/lib/i18n';
 
 /** Bottom sheet that never hides behind the system navigation bar. */
 export function Sheet({ visible, onClose, title, children, scroll = true }: { visible: boolean; onClose: () => void; title?: string; children: ReactNode; scroll?: boolean }) {
@@ -48,7 +49,7 @@ export function ActionSheet({ visible, onClose, title, actions }: { visible: boo
   );
 }
 
-export function StaffPicker({ visible, onClose, onPick, current, title = 'اختر الموظف', allowNone }: { visible: boolean; onClose: () => void; onPick: (id: string | null) => void; current?: string | null; title?: string; allowNone?: boolean }) {
+export function StaffPicker({ visible, onClose, onPick, current, title = t('اختر الموظف'), allowNone }: { visible: boolean; onClose: () => void; onPick: (id: string | null) => void; current?: string | null; title?: string; allowNone?: boolean }) {
   const { data = [], isLoading } = useStaff();
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
@@ -56,7 +57,7 @@ export function StaffPicker({ visible, onClose, onPick, current, title = 'اخت
       {allowNone ? (
         <Tap onPress={() => { onClose(); onPick(null); }} style={s.action}>
           <View style={[s.actionIcon, { backgroundColor: colors.bg }]}><Icon name="person-remove-outline" size={20} color={colors.muted} /></View>
-          <T w="medium" size={15} style={{ flex: 1 }}>بدون مسؤول</T>
+          <T w="medium" size={15} style={{ flex: 1 }}>{t('بدون مسؤول')}</T>
         </Tap>
       ) : null}
       {data.map((m) => (

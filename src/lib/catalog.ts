@@ -1,8 +1,11 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { isRTL, lang, loc, locCols, t, tv } from './i18n';
 import { supabase } from './supabase';
 
 export interface Program {
   id: string;
+  university_id?: string | null;
+  description_en?: string | null;
   name: string;
   name_en: string | null;
   degree: string | null;
@@ -28,6 +31,11 @@ export interface Program {
 
 export interface University {
   id: string;
+  features?: unknown;
+  accreditations?: unknown;
+  students_count?: number | null;
+  website_url?: string | null;
+  description_en?: string | null;
   name: string;
   name_en: string | null;
   country: string;
@@ -61,8 +69,10 @@ export const DEGREES = ['بكالوريوس', 'دبلوم', 'ماجستير مع
 export const LANGUAGES = ['تركي', 'إنجليزي', '30% إنجليزي', 'عربي'];
 export const PRICE_CAPS = [2000, 3000, 5000, 8000, 12000];
 
-const PROGRAM_SELECT = 'id, name, name_en, degree, language, duration, price, discounted_price, cash_price, price_currency, tuition_term, has_scholarship, scholarship_percentage, faculty, country, city_en, description, requirements, deposit_fee, prep_school_fee, slug, universities!majors_university_id_fkey(id, name, name_en, city, country, logo_url, slug, cover_image_url)';
+const PROGRAM_SELECT = `id, name, name_en${locCols('name', 'description')}, description_en, degree, language, duration, price, discounted_price, cash_price, price_currency, tuition_term, has_scholarship, scholarship_percentage, faculty, country, city_en, description, requirements, deposit_fee, prep_school_fee, slug, university_id, universities!majors_university_id_fkey(id, name, name_en${locCols('name')}, city, country, logo_url, slug, cover_image_url)`;
 const PAGE = 30;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UNI_COLS = `id, name, name_en${locCols('name', 'description')}, description_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description, cover_image_url, features, accreditations, students_count, website_url`;
 const clean = (s: string) => s.replace(/[%,()*\\]/g, ' ').trim();
 
 export function useCountries() {
@@ -129,7 +139,8 @@ export function useProgram(id: string) {
   return useQuery({
     queryKey: ['program', id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('majors').select(PROGRAM_SELECT).eq('id', id).maybeSingle();
+      // Links from the website carry the slug instead of the id.
+      const { data, error } = await supabase.from('majors').select(PROGRAM_SELECT).eq(UUID.test(id) ? 'id' : 'slug', id).limit(1).maybeSingle();
       if (error) throw error;
       return data as unknown as Program | null;
     },
@@ -141,14 +152,14 @@ export function useUniversities(search: string, country: string | null) {
     queryKey: ['universities', search, country],
     staleTime: 10 * 60_000,
     queryFn: async () => {
-      let q = supabase.from('universities').select('id, name, name_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description, cover_image_url')
+      let q = supabase.from('universities').select(UNI_COLS)
         .order('is_featured', { ascending: false }).order('name').limit(200);
       const term = clean(search);
       if (term) q = q.or(`name.ilike.%${term}%,name_en.ilike.%${term}%,city.ilike.%${term}%`);
       if (country) q = q.eq('country', country);
       const { data, error } = await q;
       if (error) throw error;
-      return (data || []) as University[];
+      return (data || []) as unknown as University[];
     },
   });
 }
@@ -157,8 +168,8 @@ export function useUniversity(id: string) {
   return useQuery({
     queryKey: ['university', id],
     queryFn: async () => {
-      const { data } = await supabase.from('universities').select('id, name, name_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description, cover_image_url').eq('id', id).maybeSingle();
-      return data as University | null;
+      const { data } = await supabase.from('universities').select(UNI_COLS).eq(UUID.test(id) ? 'id' : 'slug', id).limit(1).maybeSingle();
+      return data as unknown as University | null;
     },
   });
 }
@@ -166,21 +177,91 @@ export function useUniversity(id: string) {
 export interface Scholarship {
   id: string; title: string; country: string; discount_percentage: number; deadline: string | null; degree: string | null; language: string | null;
   original_price: number | null; discounted_price: number | null; currency: string | null; short_description: string | null; badge_text: string | null; card_image_url?: string | null;
-  universities: { name: string; cover_image_url?: string | null } | null;
+  universities: { id?: string; name: string; name_en?: string | null; cover_image_url?: string | null; logo_url?: string | null } | null;
+  university_id?: string | null;
 }
+
+export const SCH_COLS = `id, title, title_en${locCols('title')}, country, discount_percentage, deadline, degree, language, original_price, discounted_price, currency, short_description, badge_text, card_image_url, university_id, universities(id, name, name_en${locCols('name')}, cover_image_url, logo_url)`;
 
 export function useScholarships(search: string) {
   return useQuery({
     queryKey: ['scholarships', search],
     staleTime: 10 * 60_000,
     queryFn: async () => {
-      let q = supabase.from('scholarships').select('id, title, country, discount_percentage, deadline, degree, language, original_price, discounted_price, currency, short_description, badge_text, card_image_url, universities(name, cover_image_url)')
+      let q = supabase.from('scholarships').select(SCH_COLS)
         .eq('is_active', true).order('priority', { ascending: false }).limit(200);
       const term = clean(search);
       if (term) q = q.or(`title.ilike.%${term}%,country.ilike.%${term}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data || []) as unknown as Scholarship[];
+    },
+  });
+}
+
+export function useProgramsByIds(ids: string[]) {
+  return useQuery({
+    queryKey: ['programs-by-id', ids],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('majors').select(PROGRAM_SELECT).in('id', ids);
+      if (error) throw error;
+      const rows = (data || []) as unknown as Program[];
+      return ids.map((id) => rows.find((r) => r.id === id)).filter(Boolean) as Program[];
+    },
+  });
+}
+
+export function useUniversitiesByIds(ids: string[]) {
+  return useQuery({
+    queryKey: ['unis-by-id', ids],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('universities').select(UNI_COLS).in('id', ids);
+      if (error) throw error;
+      return (data || []) as unknown as University[];
+    },
+  });
+}
+
+export interface ScholarshipDetail extends Scholarship {
+  description: string | null; requirements: string | null; long_description: string | null; documents_required: unknown; notes: string | null;
+  intake: string | null; start_date: string | null; seats_available: number | null; scholarship_type: string | null; city: string | null; program_id: string | null;
+  majors_covered: string[] | null;
+}
+
+export function useScholarship(id: string) {
+  return useQuery({
+    queryKey: ['scholarship', id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('scholarships')
+        .select(`${SCH_COLS}, description, description_en${locCols('description', 'requirements')}, requirements, requirements_en, long_description, documents_required, notes, intake, start_date, seats_available, scholarship_type, city, program_id, majors_covered`)
+        .eq(UUID.test(id) ? 'id' : 'slug', id).limit(1).maybeSingle();
+      if (error) throw error;
+      return data as unknown as ScholarshipDetail | null;
+    },
+  });
+}
+
+export function useUniversityScholarships(universityId?: string | null) {
+  return useQuery({
+    queryKey: ['uni-scholarships', universityId],
+    enabled: !!universityId,
+    queryFn: async () => {
+      const { data } = await supabase.from('scholarships').select(SCH_COLS).eq('is_active', true).eq('university_id', universityId as string).order('priority', { ascending: false });
+      return (data || []) as unknown as Scholarship[];
+    },
+  });
+}
+
+export function useGallery(universityId?: string | null) {
+  return useQuery({
+    queryKey: ['uni-gallery', universityId],
+    enabled: !!universityId,
+    staleTime: 3600_000,
+    queryFn: async () => {
+      const { data } = await supabase.from('university_gallery').select('id, image_url, alt_text, alt_text_en').eq('university_id', universityId as string).order('sort_order');
+      return (data || []) as { id: string; image_url: string; alt_text: string | null; alt_text_en: string | null }[];
     },
   });
 }
@@ -196,40 +277,44 @@ export function money(n: number | null | undefined, cur?: string | null) {
 
 export const effectivePrice = (p: Program) => p.discounted_price || p.price;
 
+const yrs = (n: number) => t('{0} سنوات', n);
+const uniName = (p: Program) => loc(p.universities, 'name');
+const cityOf = (p: Program) => tv(p.universities?.city);
+
 export function programLine(p: Program) {
-  const uni = p.universities?.name || '';
   const price = effectivePrice(p);
-  const before = p.discounted_price && p.price && p.discounted_price < p.price ? ` (بدل ${money(p.price, p.price_currency)})` : '';
-  return `🎓 ${p.name}${p.degree ? ` — ${p.degree}` : ''}\n🏛 ${uni}${p.universities?.city ? ` · ${p.universities.city}` : ''}\n🗣 ${p.language || '—'}${p.duration ? ` · ${p.duration} سنوات` : ''}\n💰 ${money(price, p.price_currency)} سنوياً${before}${p.has_scholarship && p.scholarship_percentage ? `\n⭐ منحة ${p.scholarship_percentage}%` : ''}`;
+  const before = p.discounted_price && p.price && p.discounted_price < p.price ? ` (${t('بدل {0}', money(p.price, p.price_currency))})` : '';
+  return `🎓 ${loc(p, 'name')}${p.degree ? ` — ${tv(p.degree)}` : ''}\n🏛 ${uniName(p)}${cityOf(p) ? ` · ${cityOf(p)}` : ''}\n🗣 ${tv(p.language) || '—'}${p.duration ? ` · ${yrs(p.duration)}` : ''}\n💰 ${money(price, p.price_currency)} ${t('سنوياً')}${before}${p.has_scholarship && p.scholarship_percentage ? `\n⭐ ${t('منحة {0}%', p.scholarship_percentage)}` : ''}`;
 }
 
 export function scholarshipLine(x: Scholarship) {
-  return `⭐ ${x.title}\n🏛 ${[x.universities?.name, x.country].filter(Boolean).join(' · ')}\n🎓 ${[x.degree, x.language].filter(Boolean).join(' · ') || '—'}\n💰 خصم ${x.discount_percentage}%${x.discounted_price ? ` — ${money(x.discounted_price, x.currency)} بدل ${money(x.original_price, x.currency)}` : ''}${x.deadline ? `\n⏳ آخر موعد: ${x.deadline.slice(0, 10)}` : ''}`;
+  return `⭐ ${loc(x, 'title')}\n🏛 ${[loc(x.universities, 'name'), tv(x.country)].filter(Boolean).join(' · ')}\n🎓 ${[tv(x.degree), tv(x.language)].filter(Boolean).join(' · ') || '—'}\n💰 ${t('خصم {0}%', x.discount_percentage)}${x.discounted_price ? ` — ${money(x.discounted_price, x.currency)} ${t('بدل {0}', money(x.original_price, x.currency))}` : ''}${x.deadline ? `\n⏳ ${t('آخر موعد: {0}', x.deadline.slice(0, 10))}` : ''}`;
 }
 
 export function offerText(programs: Program[], studentName?: string, scholarships: Scholarship[] = []) {
-  const head = `📋 عرض ${programs.length ? 'البرامج الدراسية' : 'المنح الدراسية'} من StudyLim${studentName ? `\nمُعد خصيصاً لـ: ${studentName}` : ''}`;
+  const head = `📋 ${programs.length ? t('عرض البرامج الدراسية') : t('عرض المنح الدراسية')} — StudyLim${studentName ? `\n${t('مُعد خصيصاً لـ: {0}', studentName)}` : ''}`;
   const body = programs.map((p, i) => `${i + 1}) ${programLine(p)}`).join('\n\n');
-  const sch = scholarships.length ? `${programs.length ? '\n\n— المنح المتاحة —\n\n' : ''}${scholarships.map((x, i) => `${i + 1}) ${scholarshipLine(x)}`).join('\n\n')}` : '';
-  return `${head}\n\n${body}${sch}\n\nالأسعار سنوية وقابلة للتغيير حسب سياسة الجامعة. للتسجيل أو أي استفسار رد على الرسالة دي 🌟`;
+  const sch = scholarships.length ? `${programs.length ? `\n\n— ${t('المنح المتاحة')} —\n\n` : ''}${scholarships.map((x, i) => `${i + 1}) ${scholarshipLine(x)}`).join('\n\n')}` : '';
+  return `${head}\n\n${body}${sch}\n\n${t('الأسعار سنوية وقابلة للتغيير حسب سياسة الجامعة. للتسجيل أو أي استفسار رد على الرسالة دي 🌟')}`;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
-/** Branded A4 HTML for expo-print → PDF. */
+/** Branded A4 HTML for expo-print → PDF, in the app language. */
 export function offerHtml(programs: Program[], studentName?: string, scholarships: Scholarship[] = []) {
   const rows = programs.map((p, i) => {
     const price = effectivePrice(p);
     const old = p.discounted_price && p.price && p.discounted_price < p.price ? `<s>${money(p.price, p.price_currency)}</s>` : '';
-    return `<tr><td class="n">${i + 1}</td><td><b>${esc(p.name)}</b><div class="m">${esc(p.universities?.name || '')}${p.universities?.city ? ` · ${esc(p.universities.city)}` : ''}</div></td>
-      <td>${esc(p.degree || '—')}</td><td>${esc(p.language || '—')}</td><td>${p.duration ? `${p.duration} سنوات` : '—'}</td>
-      <td class="p">${old}<b>${money(price, p.price_currency)}</b>${p.has_scholarship && p.scholarship_percentage ? `<div class="s">منحة ${p.scholarship_percentage}%</div>` : ''}</td></tr>`;
+    return `<tr><td class="n">${i + 1}</td><td><b>${esc(loc(p, 'name'))}</b><div class="m">${esc(uniName(p))}${cityOf(p) ? ` · ${esc(cityOf(p))}` : ''}</div></td>
+      <td>${esc(tv(p.degree) || '—')}</td><td>${esc(tv(p.language) || '—')}</td><td>${p.duration ? esc(yrs(p.duration)) : '—'}</td>
+      <td class="p">${old}<b>${money(price, p.price_currency)}</b>${p.has_scholarship && p.scholarship_percentage ? `<div class="s">${esc(t('منحة {0}%', p.scholarship_percentage))}</div>` : ''}</td></tr>`;
   }).join('');
-  const schRows = scholarships.map((x, i) => `<tr><td class="n">${i + 1}</td><td><b>${esc(x.title)}</b><div class="m">${esc([x.universities?.name, x.country].filter(Boolean).join(' · '))}</div></td>
-      <td>${esc(x.degree || '—')}</td><td>${esc(x.language || '—')}</td><td>${x.deadline ? esc(x.deadline.slice(0, 10)) : '—'}</td>
-      <td class="p"><div class="s">خصم ${x.discount_percentage}%</div>${x.discounted_price ? `${x.original_price ? `<s>${money(x.original_price, x.currency)}</s>` : ''}<b>${money(x.discounted_price, x.currency)}</b>` : ''}</td></tr>`).join('');
+  const schRows = scholarships.map((x, i) => `<tr><td class="n">${i + 1}</td><td><b>${esc(loc(x, 'title'))}</b><div class="m">${esc([loc(x.universities, 'name'), tv(x.country)].filter(Boolean).join(' · '))}</div></td>
+      <td>${esc(tv(x.degree) || '—')}</td><td>${esc(tv(x.language) || '—')}</td><td>${x.deadline ? esc(x.deadline.slice(0, 10)) : '—'}</td>
+      <td class="p"><div class="s">${esc(t('خصم {0}%', x.discount_percentage))}</div>${x.discounted_price ? `${x.original_price ? `<s>${money(x.original_price, x.currency)}</s>` : ''}<b>${money(x.discounted_price, x.currency)}</b>` : ''}</td></tr>`).join('');
   const date = new Date().toISOString().slice(0, 10);
-  return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
+  const th = (k: string) => `<th>${esc(t(k))}</th>`;
+  return `<!doctype html><html dir="${isRTL ? 'rtl' : 'ltr'}" lang="${lang}"><head><meta charset="utf-8"><style>
     @page { size: A4; margin: 16mm 12mm; }
     body { font-family: -apple-system, 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color:#0F2424; font-size: 11pt; }
     .head { display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid #1D5A5A; padding-bottom: 10px; margin-bottom: 14px; }
@@ -237,23 +322,23 @@ export function offerHtml(programs: Program[], studentName?: string, scholarship
     .brand small { display:block; font-size: 9pt; color:#C8A24A; letter-spacing: 3px; }
     h1 { font-size: 15pt; margin: 0 0 4px; } .sub { color:#647676; font-size: 10pt; }
     table { width:100%; border-collapse: collapse; margin-top: 10px; }
-    th { background:#1D5A5A; color:#fff; font-weight:600; padding:8px 6px; font-size: 9.5pt; text-align:right; }
+    th { background:#1D5A5A; color:#fff; font-weight:600; padding:8px 6px; font-size: 9.5pt; text-align:start; }
     td { padding:8px 6px; border-bottom:1px solid #E2E8E8; vertical-align: top; font-size: 10pt; }
     tr:nth-child(even) td { background:#F4F7F7; }
     .n { color:#93A3A3; width: 18px; } .m { color:#647676; font-size: 9pt; margin-top: 2px; }
     .p b { color:#1D5A5A; font-size: 11pt; } .p s { color:#93A3A3; display:block; font-size: 9pt; } .s { color:#C77700; font-size: 9pt; font-weight:600; }
     .foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid #E2E8E8; color:#647676; font-size: 9pt; line-height: 1.7; }
   </style></head><body>
-    <div class="head"><div><h1>${programs.length ? 'عرض البرامج الدراسية' : 'عرض المنح الدراسية'}</h1><div class="sub">${studentName ? `مُعد لـ: ${esc(studentName)} · ` : ''}${date}</div></div>
+    <div class="head"><div><h1>${esc(programs.length ? t('عرض البرامج الدراسية') : t('عرض المنح الدراسية'))}</h1><div class="sub">${studentName ? `${esc(t('مُعد لـ: {0}', studentName))} · ` : ''}${date}</div></div>
       <div class="brand">STUDYLIM<small>STUDY ABROAD</small></div></div>
-    ${programs.length ? `<table><thead><tr><th></th><th>البرنامج والجامعة</th><th>الدرجة</th><th>اللغة</th><th>المدة</th><th>الرسوم السنوية</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
-    ${scholarships.length ? `<h2 style="font-size:13pt;margin:18px 0 0;color:#1D5A5A">المنح الدراسية</h2><table><thead><tr><th></th><th>المنحة والجامعة</th><th>الدرجة</th><th>اللغة</th><th>آخر موعد</th><th>الخصم والرسوم</th></tr></thead><tbody>${schRows}</tbody></table>` : ''}
-    <div class="foot">الأسعار سنوية بالدولار ما لم يُذكر غير ذلك، وقد تتغير حسب سياسة الجامعة وقت التسجيل.<br/>
-      StudyLim — studylim.com · واتساب: +90 555 553 53 85 · info@studylim.com</div>
+    ${programs.length ? `<table><thead><tr><th></th>${th('البرنامج والجامعة')}${th('الدرجة')}${th('اللغة')}${th('المدة')}${th('الرسوم السنوية')}</tr></thead><tbody>${rows}</tbody></table>` : ''}
+    ${scholarships.length ? `<h2 style="font-size:13pt;margin:18px 0 0;color:#1D5A5A">${esc(t('المنح الدراسية'))}</h2><table><thead><tr><th></th>${th('المنحة والجامعة')}${th('الدرجة')}${th('اللغة')}${th('آخر موعد')}${th('الخصم والرسوم')}</tr></thead><tbody>${schRows}</tbody></table>` : ''}
+    <div class="foot">${esc(t('الأسعار سنوية بالدولار ما لم يُذكر غير ذلك، وقد تتغير حسب سياسة الجامعة وقت التسجيل.'))}<br/>
+      StudyLim — studylim.com · WhatsApp: +90 555 553 53 85 · info@studylim.com</div>
   </body></html>`;
 }
 
 const COUNTRY_SLUG: Record<string, string> = { 'تركيا': 'turkey', 'شمال قبرص': 'north-cyprus', 'قبرص': 'north-cyprus', 'ماليزيا': 'malaysia' };
 const countrySlug = (c?: string | null) => (c ? COUNTRY_SLUG[c] || c.toLowerCase().replace(/\s+/g, '-') : 'turkey');
-export const programUrl = (p: Program) => (p.slug ? `https://studylim.com/ar/programs/${countrySlug(p.universities?.country || p.country)}/${p.slug}` : null);
-export const universityUrl = (u: { slug: string | null; country: string | null }) => (u.slug ? `https://studylim.com/ar/universities/${countrySlug(u.country)}/${u.slug}` : null);
+export const programUrl = (p: Program) => (p.slug ? `https://studylim.com/${lang}/programs/${countrySlug(p.universities?.country || p.country)}/${p.slug}` : null);
+export const universityUrl = (u: { slug: string | null; country: string | null }) => (u.slug ? `https://studylim.com/${lang}/universities/${countrySlug(u.country)}/${u.slug}` : null);

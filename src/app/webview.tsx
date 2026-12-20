@@ -6,13 +6,17 @@ import { WebView } from 'react-native-webview';
 import { Icon, Tap } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/lib/theme';
+import { lang } from '@/lib/i18n';
+import { APP_CHROME } from '@/lib/webchrome';
 
 const ALLOWED = /^https:\/\/(www\.)?studylim\.com(\/|$)/;
 const STORAGE_KEY = 'sb-ozipyhqaehqwobeorqjd-auth-token';
 
+
+
 /** A page of studylim.com inside the app. `session=1` signs the page in with the app's account (agents portal). */
 export default function WebPage() {
-  const { url, title, session } = useLocalSearchParams<{ url: string; title?: string; session?: string }>();
+  const { url, title, session, chrome } = useLocalSearchParams<{ url: string; title?: string; session?: string; chrome?: string }>();
   const ref = useRef<React.ComponentRef<typeof WebView>>(null);
   const [inject, setInject] = useState<string | null>(session === '1' ? null : '');
   const [loading, setLoading] = useState(true);
@@ -21,11 +25,11 @@ export default function WebPage() {
     if (session !== '1') return;
     supabase.auth.getSession().then(({ data }) => {
       const s = data.session ? JSON.stringify(data.session) : '';
-      setInject(`try{localStorage.setItem('language','ar');${s ? `localStorage.setItem('${STORAGE_KEY}', ${JSON.stringify(s)});` : ''}}catch(e){};true;`);
+      setInject(`try{localStorage.setItem('language','${lang}');${s ? `localStorage.setItem('${STORAGE_KEY}', ${JSON.stringify(s)});` : ''}}catch(e){};true;`);
     });
   }, [session]);
 
-  const start = url && ALLOWED.test(url) ? url : 'https://studylim.com/ar';
+  const start = url && ALLOWED.test(url) ? url : `https://studylim.com/${lang}`;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen options={{
@@ -41,7 +45,8 @@ export default function WebPage() {
         <WebView
           ref={ref}
           source={{ uri: start }}
-          injectedJavaScriptBeforeContentLoaded={inject || "try{localStorage.setItem('language','ar')}catch(e){};true;"}
+          injectedJavaScriptBeforeContentLoaded={inject || `try{localStorage.setItem('language','${lang}')}catch(e){};true;`}
+          injectedJavaScript={chrome === '0' ? undefined : APP_CHROME}
           onLoadEnd={() => setLoading(false)}
           sharedCookiesEnabled
           allowsBackForwardNavigationGestures

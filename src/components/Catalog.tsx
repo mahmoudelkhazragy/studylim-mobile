@@ -18,13 +18,14 @@ import { useConversations } from '@/lib/queries';
 import { countryLabel } from '@/lib/crm';
 import { dateShort } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
+import { loc, t, tv } from '@/lib/i18n';
 
 export type Seg = 'programs' | 'universities' | 'scholarships';
 
 interface Basket { programs: Program[]; scholarships: Scholarship[] }
 
 /** Programs / universities / scholarships browser. Staff can pick items and send them as a PDF; everyone can share. */
-export function Catalog({ staff, initialSeg, initialTopic }: { staff: boolean; initialSeg?: Seg; initialTopic?: ProgramFilters['topic'] }) {
+export function Catalog({ staff, initialSeg, initialTopic, initialSearch }: { staff: boolean; initialSeg?: Seg; initialTopic?: ProgramFilters['topic']; initialSearch?: string }) {
   const [seg, setSeg] = useState<Seg>(initialSeg || 'programs');
   const [basket, setBasket] = useState<Basket>({ programs: [], scholarships: [] });
   const [picking, setPicking] = useState(false);
@@ -34,17 +35,17 @@ export function Catalog({ staff, initialSeg, initialTopic }: { staff: boolean; i
   return (
     <View style={{ flex: 1 }}>
       <View style={s.seg}>
-        {([['programs', 'البرامج'], ['universities', 'الجامعات'], ['scholarships', 'المنح']] as [Seg, string][]).map(([k, l]) => (
+        {([['programs', t('البرامج')], ['universities', t('الجامعات')], ['scholarships', t('المنح')]] as [Seg, string][]).map(([k, l]) => (
           <Tap key={k} onPress={() => setSeg(k)} style={[s.segBtn, seg === k && s.segOn]}>
             <T w="semibold" size={14} color={seg === k ? colors.brand : colors.muted}>{l}</T>
           </Tap>
         ))}
       </View>
-      {seg === 'programs' ? <ProgramsList initialTopic={initialTopic} picking={picking} basket={basket} toggle={togglePrograms} onStartPick={(p) => { setPicking(true); togglePrograms(p); }} />
+      {seg === 'programs' ? <ProgramsList initialTopic={initialTopic} initialSearch={initialSearch} picking={picking} basket={basket} toggle={togglePrograms} onStartPick={(p) => { setPicking(true); togglePrograms(p); }} />
         : seg === 'universities' ? <UniversitiesList /> : <ScholarshipsList picking={picking} basket={basket} toggle={toggleSch} onStartPick={(x) => { setPicking(true); toggleSch(x); }} />}
       {seg !== 'universities' ? (
         picking ? <BasketBar staff={staff} basket={basket} count={count} onDone={() => { setPicking(false); setBasket({ programs: [], scholarships: [] }); }} />
-          : <Tap onPress={() => setPicking(true)} style={s.pickFab}><Icon name="document-text-outline" size={20} color="#fff" /><T w="semibold" size={13.5} color="#fff">عرض PDF</T></Tap>
+          : <Tap onPress={() => setPicking(true)} style={s.pickFab}><Icon name="document-text-outline" size={20} color="#fff" /><T w="semibold" size={13.5} color="#fff">{t('عرض PDF')}</T></Tap>
       ) : null}
     </View>
   );
@@ -59,30 +60,30 @@ function BasketBar({ staff, basket, count, onDone }: { staff: boolean; basket: B
     setBusy('share');
     try {
       const uri = await pdf();
-      if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'عرض StudyLim', UTI: 'com.adobe.pdf' });
-      else Alert.alert('المشاركة غير متاحة على الجهاز ده');
-    } catch (e) { Alert.alert('تعذر تجهيز الـ PDF', e instanceof Error ? e.message : ''); } finally { setBusy(null); }
+      if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: t('عرض StudyLim'), UTI: 'com.adobe.pdf' });
+      else Alert.alert(t('المشاركة غير متاحة على الجهاز ده'));
+    } catch (e) { Alert.alert(t('تعذر تجهيز الـ PDF'), e instanceof Error ? e.message : ''); } finally { setBusy(null); }
   };
   const sendTo = async (conversationId: string, phone: string, name: string) => {
     setPickConv(false);
     setBusy('send');
     try {
       const uri = await pdf(name);
-      await sendMedia(conversationId, phone, { uri, name: basket.programs.length ? 'StudyLim-Programs.pdf' : 'StudyLim-Scholarships.pdf', mime: 'application/pdf', kind: 'document' }, `${basket.programs.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة'} لـ ${name} 📄`);
+      await sendMedia(conversationId, phone, { uri, name: basket.programs.length ? 'StudyLim-Programs.pdf' : 'StudyLim-Scholarships.pdf', mime: 'application/pdf', kind: 'document' }, t('{0} لـ {1} 📄', basket.programs.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة', name));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-      Alert.alert('اتبعت', `العرض وصل لمحادثة ${name}.`);
+      Alert.alert(t('اتبعت'), t('العرض وصل لمحادثة {0}.', name));
       onDone();
-    } catch (e) { Alert.alert('لم يُرسل العرض', e instanceof Error ? e.message : ''); } finally { setBusy(null); }
+    } catch (e) { Alert.alert(t('لم يُرسل العرض'), e instanceof Error ? e.message : ''); } finally { setBusy(null); }
   };
   return (
     <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <T w="semibold" size={14} style={{ flex: 1 }}>{count ? `${[basket.programs.length ? `${basket.programs.length} برنامج` : '', basket.scholarships.length ? `${basket.scholarships.length} منحة` : ''].filter(Boolean).join(' + ')} في العرض` : 'اختار برامج أو منح للعرض'}</T>
-        <Tap onPress={onDone} hitSlop={8}><T w="semibold" color={colors.danger}>إلغاء</T></Tap>
+        <T w="semibold" size={14} style={{ flex: 1 }}>{count ? t('{0} في العرض', [basket.programs.length ? t('{0} برنامج', basket.programs.length) : '', basket.scholarships.length ? t('{0} منحة', basket.scholarships.length) : ''].filter(Boolean).join(' + ')) : t('اختار برامج أو منح للعرض')}</T>
+        <Tap onPress={onDone} hitSlop={8}><T w="semibold" color={colors.danger}>{t('إلغاء')}</T></Tap>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button title="مشاركة PDF" icon="share-outline" variant="soft" disabled={!count || !!busy} loading={busy === 'share'} onPress={share} style={{ flex: 1, height: 44 }} />
-        {staff ? <Button title="إرسال لعميل" icon="logo-whatsapp" disabled={!count || !!busy} loading={busy === 'send'} onPress={() => setPickConv(true)} style={{ flex: 1, height: 44 }} /> : null}
+        <Button title={t('مشاركة PDF')} icon="share-outline" variant="soft" disabled={!count || !!busy} loading={busy === 'share'} onPress={share} style={{ flex: 1, height: 44 }} />
+        {staff ? <Button title={t('إرسال لعميل')} icon="logo-whatsapp" disabled={!count || !!busy} loading={busy === 'send'} onPress={() => setPickConv(true)} style={{ flex: 1, height: 44 }} /> : null}
       </View>
       {staff ? <ConversationPicker visible={pickConv} onClose={() => setPickConv(false)} onPick={sendTo} /> : null}
     </View>
@@ -94,8 +95,8 @@ function ConversationPicker({ visible, onClose, onPick }: { visible: boolean; on
   const conv = useConversations('all', 'students', useDeferredValue(q));
   const rows = useMemo(() => conv.data?.pages.flat().slice(0, 40) ?? [], [conv.data]);
   return (
-    <Sheet visible={visible} onClose={onClose} title="إرسال العرض لـ">
-      <SearchBar value={q} onChange={setQ} placeholder="ابحث باسم الطالب أو رقمه" />
+    <Sheet visible={visible} onClose={onClose} title={t('إرسال العرض لـ')}>
+      <SearchBar value={q} onChange={setQ} placeholder={t('ابحث باسم الطالب أو رقمه')} />
       {conv.isLoading ? <Loading /> : null}
       {rows.map((c) => {
         const name = contactName(c);
@@ -105,7 +106,7 @@ function ConversationPicker({ visible, onClose, onPick }: { visible: boolean; on
             <Avatar name={name} size={40} />
             <View style={{ flex: 1 }}>
               <T w="medium" size={15} numberOfLines={1}>{name}</T>
-              <T size={12} color={colors.muted} numberOfLines={1}>{c.last_message_preview || (phone ? `+${phone}` : 'بدون رقم')}</T>
+              <T size={12} color={colors.muted} numberOfLines={1}>{c.last_message_preview || (phone ? `+${phone}` : t('بدون رقم'))}</T>
             </View>
           </Tap>
         );
@@ -116,8 +117,8 @@ function ConversationPicker({ visible, onClose, onPick }: { visible: boolean; on
 
 type PickProps<T> = { picking: boolean; basket: Basket; toggle: (x: T) => void; onStartPick: (x: T) => void };
 
-function ProgramsList({ picking, basket, toggle, onStartPick, initialTopic }: PickProps<Program> & { initialTopic?: ProgramFilters['topic'] }) {
-  const [f, setF] = useState<ProgramFilters>({ ...EMPTY_FILTERS, topic: initialTopic || null });
+function ProgramsList({ picking, basket, toggle, onStartPick, initialTopic, initialSearch }: PickProps<Program> & { initialTopic?: ProgramFilters['topic']; initialSearch?: string }) {
+  const [f, setF] = useState<ProgramFilters>({ ...EMPTY_FILTERS, topic: initialTopic || null, search: initialSearch || '' });
   const deferred = useDeferredValue(f);
   const q = usePrograms(deferred);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
@@ -134,7 +135,7 @@ function ProgramsList({ picking, basket, toggle, onStartPick, initialTopic }: Pi
           onEndReachedThreshold={0.6}
           refreshControl={<RefreshControl refreshing={q.isRefetching && !q.isFetchingNextPage} onRefresh={() => { q.refetch(); }} tintColor={colors.brand} colors={[colors.brand]} />}
           ListFooterComponent={q.isFetchingNextPage ? <Loading /> : <View style={{ height: 110 }} />}
-          ListEmptyComponent={<Empty icon="school-outline" title={q.isError ? 'تعذر تحميل البرامج' : 'لا توجد برامج بهذه المواصفات'} />}
+          ListEmptyComponent={<Empty icon="school-outline" title={q.isError ? t('تعذر تحميل البرامج') : t('لا توجد برامج بهذه المواصفات')} />}
           keyboardDismissMode="on-drag"
         />
       )}
@@ -150,14 +151,14 @@ function UniRow({ u }: { u: University }) {
       </Cover>
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 }}>
       <View style={{ flex: 1, gap: 2 }}>
-        <T w="semibold" size={15} numberOfLines={2}>{u.name}</T>
-        <T size={12.5} color={colors.muted} numberOfLines={1}>{[u.city, countryLabel(u.country) || u.country].filter(Boolean).join(' · ')}</T>
+        <T w="semibold" size={15} numberOfLines={2}>{loc(u, 'name')}</T>
+        <T size={12.5} color={colors.muted} numberOfLines={1}>{[tv(u.city), countryLabel(u.country) || u.country].filter(Boolean).join(' · ')}</T>
         <View style={{ flexDirection: 'row', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>
-          {u.majors_count ? <Badge label={`${u.majors_count} برنامج`} fg={colors.brand} bg={colors.brandSoft} /> : null}
-          {u.discount_percentage ? <Badge label={`خصم ${u.discount_percentage}%`} fg={colors.warning} bg={colors.warningSoft} /> : null}
+          {u.majors_count ? <Badge label={t('{0} برنامج', u.majors_count)} fg={colors.brand} bg={colors.brandSoft} /> : null}
+          {u.discount_percentage ? <Badge label={t('خصم {0}%', u.discount_percentage)} fg={colors.warning} bg={colors.warningSoft} /> : null}
         </View>
       </View>
-      {u.min_price ? <View style={{ alignItems: 'flex-end' }}><T size={11} color={colors.muted}>يبدأ من</T><T w="bold" color={colors.brand}>{money(u.min_price)}</T></View> : null}
+      {u.min_price ? <View style={{ alignItems: 'flex-end' }}><T size={11} color={colors.muted}>{t('يبدأ من')}</T><T w="bold" color={colors.brand}>{money(u.min_price)}</T></View> : null}
       </View>
     </Tap>
   );
@@ -172,9 +173,9 @@ function UniversitiesList() {
   return (
     <>
       <View style={s.head}>
-        <SearchBar value={search} onChange={setSearch} placeholder="ابحث باسم الجامعة أو المدينة" />
+        <SearchBar value={search} onChange={setSearch} placeholder={t('ابحث باسم الجامعة أو المدينة')} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 8 }}>
-          <Chip label="الكل" active={!country} onPress={() => setCountry(null)} />
+          <Chip label={t('الكل')} active={!country} onPress={() => setCountry(null)} />
           {countries.map((c) => <Chip key={c} label={countryLabel(c) || c} active={country === c} onPress={() => setCountry(country === c ? null : c)} />)}
         </ScrollView>
       </View>
@@ -183,7 +184,7 @@ function UniversitiesList() {
           data={q.data || []}
           keyExtractor={(u) => u.id}
           renderItem={({ item }) => <View style={s.item}><UniRow u={item} /></View>}
-          ListEmptyComponent={<Empty icon="business-outline" title="لا توجد جامعات" />}
+          ListEmptyComponent={<Empty icon="business-outline" title={t('لا توجد جامعات')} />}
           ListFooterComponent={<View style={{ height: 110 }} />}
           keyboardDismissMode="on-drag"
         />
@@ -198,15 +199,15 @@ function ScholarshipRow({ x, selected, onPress, onLongPress }: { x: Scholarship;
       {x.card_image_url || x.universities?.cover_image_url ? <Cover uri={x.card_image_url || x.universities?.cover_image_url} seed={x.id} icon="ribbon" style={{ height: 110, marginHorizontal: -12, marginTop: -12, marginBottom: 4 }} overlay /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {selected !== undefined ? <Icon name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={selected ? colors.brand : colors.faint} /> : null}
-        <T w="semibold" size={15} style={{ flex: 1 }} numberOfLines={2}>{x.title}</T>
+        <T w="semibold" size={15} style={{ flex: 1 }} numberOfLines={2}>{loc(x, 'title')}</T>
         <Badge label={`${x.discount_percentage}%`} fg="#fff" bg={colors.gold} />
       </View>
-      <T size={12.5} color={colors.muted}>{[x.universities?.name, countryLabel(x.country) || x.country, x.degree, x.language].filter(Boolean).join(' · ')}</T>
+      <T size={12.5} color={colors.muted}>{[loc(x.universities, 'name'), countryLabel(x.country) || x.country, tv(x.degree), tv(x.language)].filter(Boolean).join(' · ')}</T>
       {x.short_description ? <T size={13.5} numberOfLines={3}>{x.short_description}</T> : null}
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         {x.discounted_price ? <T w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)}</T> : null}
         {x.original_price ? <T size={12} color={colors.faint} style={{ textDecorationLine: 'line-through' }}>{money(x.original_price, x.currency)}</T> : null}
-        {x.deadline ? <T size={12} color={colors.danger} style={{ marginStart: 'auto' }}>آخر موعد {dateShort(x.deadline)}</T> : null}
+        {x.deadline ? <T size={12} color={colors.danger} style={{ marginStart: 'auto' }}>{t('آخر موعد')}{' '}{dateShort(x.deadline)}</T> : null}
       </View>
     </Tap>
   );
@@ -218,14 +219,14 @@ function ScholarshipsList({ picking, basket, toggle, onStartPick }: PickProps<Sc
   const q = useScholarships(deferred);
   return (
     <>
-      <View style={s.head}><SearchBar value={search} onChange={setSearch} placeholder="ابحث في المنح" /></View>
+      <View style={s.head}><SearchBar value={search} onChange={setSearch} placeholder={t('ابحث في المنح')} /></View>
       {q.isLoading ? <Loading /> : (
         <FlashList
           data={q.data || []}
           keyExtractor={(x) => x.id}
-          renderItem={({ item }) => <View style={s.item}><ScholarshipRow x={item} selected={picking ? basket.scholarships.some((y) => y.id === item.id) : undefined} onPress={() => (picking ? toggle(item) : onStartPick(item))} onLongPress={() => onStartPick(item)} /></View>}
+          renderItem={({ item }) => <View style={s.item}><ScholarshipRow x={item} selected={picking ? basket.scholarships.some((y) => y.id === item.id) : undefined} onPress={() => (picking ? toggle(item) : router.push(`/scholarship/${item.id}`))} onLongPress={() => onStartPick(item)} /></View>}
           extraData={basket}
-          ListEmptyComponent={<Empty icon="ribbon-outline" title="لا توجد منح فعالة" />}
+          ListEmptyComponent={<Empty icon="ribbon-outline" title={t('لا توجد منح فعالة')} />}
           ListFooterComponent={<View style={{ height: 110 }} />}
         />
       )}

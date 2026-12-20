@@ -6,6 +6,7 @@ import { Sheet } from './Sheet';
 import { countryLabel } from '@/lib/crm';
 import { colors, radius } from '@/lib/theme';
 import { Badge, Icon, Loading, SearchBar, T, Tap } from './ui';
+import { lang, loc, t, tv } from '@/lib/i18n';
 
 export function UniLogo({ url, size = 44 }: { url?: string | null; size?: number }) {
   return (
@@ -22,13 +23,13 @@ export const ProgramCard = memo(function ProgramCard({ p, selected, onPress, onL
     <Tap onPress={onPress} onLongPress={onLongPress} style={[s.card, selected && { borderColor: colors.brand, backgroundColor: colors.selected }]}>
       <UniLogo url={p.universities?.logo_url} />
       <View style={{ flex: 1, gap: 2 }}>
-        <T w="semibold" size={15} numberOfLines={2}>{p.name}</T>
-        <T size={12.5} color={colors.muted} numberOfLines={1}>{p.universities?.name}{p.universities?.city ? ` · ${p.universities.city}` : ''}</T>
+        <T w="semibold" size={15} numberOfLines={2}>{loc(p, 'name')}</T>
+        <T size={12.5} color={colors.muted} numberOfLines={1}>{loc(p.universities, 'name')}{p.universities?.city ? ` · ${tv(p.universities.city)}` : ''}</T>
         <View style={s.meta}>
-          {p.degree ? <Badge label={p.degree} fg={colors.brand} bg={colors.brandSoft} /> : null}
-          {p.language ? <Badge label={p.language} fg="#2F6F9F" bg={colors.infoSoft} /> : null}
-          {p.duration ? <Badge label={`${p.duration} سنوات`} fg={colors.muted} bg={colors.bg} /> : null}
-          {p.has_scholarship && p.scholarship_percentage ? <Badge label={`منحة ${p.scholarship_percentage}%`} fg={colors.warning} bg={colors.warningSoft} /> : null}
+          {p.degree ? <Badge label={tv(p.degree)} fg={colors.brand} bg={colors.brandSoft} /> : null}
+          {p.language ? <Badge label={tv(p.language)} fg="#2F6F9F" bg={colors.infoSoft} /> : null}
+          {p.duration ? <Badge label={t('{0} سنوات', p.duration)} fg={colors.muted} bg={colors.bg} /> : null}
+          {p.has_scholarship && p.scholarship_percentage ? <Badge label={t('منحة {0}%', p.scholarship_percentage)} fg={colors.warning} bg={colors.warningSoft} /> : null}
         </View>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 2, minWidth: 64 }}>
@@ -59,7 +60,7 @@ function FilterButton({ label, value, onPress, onClear }: { label: string; value
 function OptionList({ options, value, onPick }: { options: { key: string; label: string; hint?: string }[]; value: string | null; onPick: (k: string | null) => void }) {
   return (
     <View>
-      <Tap onPress={() => onPick(null)} style={s.opt}><T size={15} color={colors.muted} style={{ flex: 1 }}>الكل</T>{!value ? <Icon name="checkmark" size={20} color={colors.brand} /> : null}</Tap>
+      <Tap onPress={() => onPick(null)} style={s.opt}><T size={15} color={colors.muted} style={{ flex: 1 }}>{t('الكل')}</T>{!value ? <Icon name="checkmark" size={20} color={colors.brand} /> : null}</Tap>
       {options.map((o) => (
         <Tap key={o.key} onPress={() => onPick(o.key)} style={s.opt}>
           <T size={15} style={{ flex: 1 }}>{o.label}</T>
@@ -81,15 +82,15 @@ function TopicPicker({ onPick }: { onPick: (t: ProgramFilters['topic']) => void 
   }, [data, q]);
   return (
     <View style={{ gap: 8 }}>
-      <SearchBar value={q} onChange={setQ} placeholder="دوّر في التخصصات: أسنان، صيدلة، Computer…" />
+      <SearchBar value={q} onChange={setQ} placeholder={t('دوّر في التخصصات: أسنان، صيدلة، Computer…')} />
       {isLoading ? <Loading /> : null}
-      {!q ? <T size={12} color={colors.muted}>الأكثر برامج أولاً — اكتب للبحث في كل التخصصات والكليات</T> : null}
+      {!q ? <T size={12} color={colors.muted}>{t('الأكثر برامج أولاً — اكتب للبحث في كل التخصصات والكليات')}</T> : null}
       {list.map((x) => (
-        <Tap key={`${x.kind}-${x.id}`} onPress={() => onPick({ kind: x.kind, id: x.id, label: x.name_ar || x.name_en || '' })} style={s.opt}>
+        <Tap key={`${x.kind}-${x.id}`} onPress={() => onPick({ kind: x.kind, id: x.id, label: (lang === 'ar' ? x.name_ar : x.name_en) || x.name_ar || x.name_en || '' })} style={s.opt}>
           <Icon name={x.kind === 'faculty' ? 'business-outline' : 'school-outline'} size={18} color={colors.brand} />
           <View style={{ flex: 1 }}>
-            <T size={15}>{x.name_ar || x.name_en}</T>
-            {x.kind === 'faculty' ? <T size={11.5} color={colors.muted}>كلية كاملة</T> : x.name_en ? <T size={11.5} color={colors.faint} numberOfLines={1}>{x.name_en}</T> : null}
+            <T size={15}>{(lang === 'ar' ? x.name_ar : x.name_en) || x.name_ar || x.name_en}</T>
+            {x.kind === 'faculty' ? <T size={11.5} color={colors.muted}>{t('كلية كاملة')}</T> : x.name_en ? <T size={11.5} color={colors.faint} numberOfLines={1}>{x.name_en}</T> : null}
           </View>
           <Badge label={`${x.programs}`} fg={colors.brand} bg={colors.brandSoft} />
         </Tap>
@@ -102,28 +103,28 @@ export function ProgramFilterBar({ f, set }: { f: ProgramFilters; set: (f: Progr
   const { data: countries = [] } = useCountries();
   const [open, setOpen] = useState<FilterKey | null>(null);
   const close = () => setOpen(null);
-  const titles: Record<FilterKey, string> = { country: 'الدولة', degree: 'الدرجة', language: 'لغة الدراسة', topic: 'التخصص', price: 'أقصى سعر سنوي' };
+  const titles: Record<FilterKey, string> = { country: t('الدولة'), degree: t('الدرجة'), language: t('لغة الدراسة'), topic: t('التخصص'), price: t('أقصى سعر سنوي') };
   const any = !!(f.country || f.degree || f.language || f.topic || f.maxPrice || f.scholarshipOnly || f.search);
   return (
     <View style={{ gap: 8 }}>
-      <SearchBar value={f.search} onChange={(search) => set({ ...f, search })} placeholder="ابحث باسم البرنامج أو الجامعة" />
+      <SearchBar value={f.search} onChange={(search) => set({ ...f, search })} placeholder={t('ابحث باسم البرنامج أو الجامعة')} />
       <View style={s.wrap}>
-        <FilterButton label="التخصص" value={f.topic?.label} onPress={() => setOpen('topic')} onClear={() => set({ ...f, topic: null })} />
-        <FilterButton label="الدرجة" value={f.degree} onPress={() => setOpen('degree')} onClear={() => set({ ...f, degree: null })} />
-        <FilterButton label="اللغة" value={f.language} onPress={() => setOpen('language')} onClear={() => set({ ...f, language: null })} />
-        <FilterButton label="الدولة" value={f.country ? countryLabel(f.country) || f.country : null} onPress={() => setOpen('country')} onClear={() => set({ ...f, country: null })} />
-        <FilterButton label="السعر" value={f.maxPrice ? `حتى ${money(f.maxPrice)}` : null} onPress={() => setOpen('price')} onClear={() => set({ ...f, maxPrice: null })} />
+        <FilterButton label={t('التخصص')} value={f.topic?.label} onPress={() => setOpen('topic')} onClear={() => set({ ...f, topic: null })} />
+        <FilterButton label={t('الدرجة')} value={tv(f.degree)} onPress={() => setOpen('degree')} onClear={() => set({ ...f, degree: null })} />
+        <FilterButton label={t('اللغة')} value={tv(f.language)} onPress={() => setOpen('language')} onClear={() => set({ ...f, language: null })} />
+        <FilterButton label={t('الدولة')} value={f.country ? countryLabel(f.country) || f.country : null} onPress={() => setOpen('country')} onClear={() => set({ ...f, country: null })} />
+        <FilterButton label={t('السعر')} value={f.maxPrice ? t('حتى {0}', money(f.maxPrice)) : null} onPress={() => setOpen('price')} onClear={() => set({ ...f, maxPrice: null })} />
         <Tap onPress={() => set({ ...f, scholarshipOnly: !f.scholarshipOnly })} style={[s.fbtn, f.scholarshipOnly && { backgroundColor: colors.gold, borderColor: colors.gold }]}>
-          <T w="medium" size={13} color={f.scholarshipOnly ? '#fff' : colors.text}>⭐ منحة</T>
+          <T w="medium" size={13} color={f.scholarshipOnly ? '#fff' : colors.text}>{t('⭐ منحة')}</T>
         </Tap>
-        {any ? <Tap onPress={() => set({ ...EMPTY_FILTERS })} style={[s.fbtn, { borderStyle: 'dashed' }]}><T w="medium" size={13} color={colors.danger}>مسح الكل</T></Tap> : null}
+        {any ? <Tap onPress={() => set({ ...EMPTY_FILTERS })} style={[s.fbtn, { borderStyle: 'dashed' }]}><T w="medium" size={13} color={colors.danger}>{t('مسح الكل')}</T></Tap> : null}
       </View>
       <Sheet visible={!!open} onClose={close} title={open ? titles[open] : ''}>
         {open === 'topic' ? <TopicPicker onPick={(t) => { set({ ...f, topic: t }); close(); }} /> : null}
-        {open === 'degree' ? <OptionList options={DEGREES.map((d) => ({ key: d, label: d }))} value={f.degree} onPick={(k) => { set({ ...f, degree: k }); close(); }} /> : null}
-        {open === 'language' ? <OptionList options={LANGUAGES.map((d) => ({ key: d, label: d }))} value={f.language} onPick={(k) => { set({ ...f, language: k }); close(); }} /> : null}
+        {open === 'degree' ? <OptionList options={DEGREES.map((d) => ({ key: d, label: tv(d) }))} value={f.degree} onPick={(k) => { set({ ...f, degree: k }); close(); }} /> : null}
+        {open === 'language' ? <OptionList options={LANGUAGES.map((d) => ({ key: d, label: tv(d) }))} value={f.language} onPick={(k) => { set({ ...f, language: k }); close(); }} /> : null}
         {open === 'country' ? <OptionList options={countries.map((c) => ({ key: c, label: countryLabel(c) || c }))} value={f.country} onPick={(k) => { set({ ...f, country: k }); close(); }} /> : null}
-        {open === 'price' ? <OptionList options={PRICE_CAPS.map((p) => ({ key: String(p), label: `حتى ${money(p)} سنوياً` }))} value={f.maxPrice ? String(f.maxPrice) : null} onPick={(k) => { set({ ...f, maxPrice: k ? Number(k) : null }); close(); }} /> : null}
+        {open === 'price' ? <OptionList options={PRICE_CAPS.map((p) => ({ key: String(p), label: t('حتى {0} سنوياً', money(p)) }))} value={f.maxPrice ? String(f.maxPrice) : null} onPick={(k) => { set({ ...f, maxPrice: k ? Number(k) : null }); close(); }} /> : null}
       </Sheet>
     </View>
   );

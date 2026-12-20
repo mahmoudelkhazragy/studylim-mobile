@@ -3,19 +3,33 @@
     "name": "StudyLim",
     "slug": "studylim",
     "scheme": "studylim",
-    "version": "1.3.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F4F7F7",
     "ios": {
       "bundleIdentifier": "com.studylim.app",
-      "supportsTablet": false,
+      "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleDevelopmentRegion": "ar"
+        "CFBundleDevelopmentRegion": "ar",
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": [
+          "ar",
+          "en",
+          "tr",
+          "ru",
+          "fa",
+          "tk",
+          "uz"
+        ]
       },
-      "buildNumber": "4"
+      "buildNumber": "5",
+      "associatedDomains": [
+        "applinks:studylim.com",
+        "applinks:www.studylim.com"
+      ]
     },
     "android": {
       "package": "com.studylim.app",
@@ -27,7 +41,27 @@
       },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 4
+      "versionCode": 5,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "studylim.com"
+            },
+            {
+              "scheme": "https",
+              "host": "www.studylim.com"
+            }
+          ]
+        }
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -39,7 +73,7 @@
         "expo-localization",
         {
           "supportsRTL": true,
-          "forcesRTL": true
+          "forcesRTL": false
         }
       ],
       "expo-image",
@@ -72,6 +106,12 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0
     }
   }
 }

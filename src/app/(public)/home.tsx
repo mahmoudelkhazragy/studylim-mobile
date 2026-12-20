@@ -7,8 +7,9 @@ import { Cover, StatPill } from '@/components/Visual';
 import { Badge, Icon, T, Tap, type IconName } from '@/components/ui';
 import { money, useScholarships, useTaxonomy } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
-import { applyUrl, articleImage, useArticles, useCatalogCounts, useFeaturedUniversities, waLink } from '@/lib/public';
+import { articleImage, useArticles, useCatalogCounts, useFeaturedUniversities, waLink } from '@/lib/public';
 import { colors, radius } from '@/lib/theme';
+import { chevron, isAr, loc, t, tv } from '@/lib/i18n';
 
 const FIELD_ICON: [RegExp, IconName][] = [
   [/أسنان/, 'happy-outline'], [/طب|تمريض|صحة|صيدل|علاج/, 'medkit-outline'], [/هندس|حاسوب|برمج|معلومات|ذكاء/, 'hardware-chip-outline'],
@@ -21,7 +22,7 @@ function Header({ title, onAll }: { title: string; onAll?: () => void }) {
   return (
     <View style={s.head}>
       <T w="bold" size={18} style={{ flex: 1 }}>{title}</T>
-      {onAll ? <Tap onPress={onAll} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><T size={13.5} w="semibold" color={colors.brand}>عرض الكل</T><Icon name="chevron-back" size={15} color={colors.brand} /></Tap> : null}
+      {onAll ? <Tap onPress={onAll} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><T size={13.5} w="semibold" color={colors.brand}>{t('عرض الكل')}</T><Icon name={chevron} size={15} color={colors.brand} /></Tap> : null}
     </View>
   );
 }
@@ -45,18 +46,18 @@ export default function Home() {
       <Cover uri={heroImg} seed="hero" style={[s.hero, { paddingTop: insets.top + 18 }]}>
         <LinearGradient colors={['rgba(13,46,46,0.55)', 'rgba(13,46,46,0.92)']} style={StyleSheet.absoluteFill} />
         <View style={{ gap: 8 }}>
-          <Badge label="وكيل معتمد للجامعات التركية منذ 2014" fg="#fff" bg="rgba(255,255,255,0.18)" />
-          <T w="bold" size={27} color="#fff" style={{ lineHeight: 40 }}>مستقبلك الجامعي يبدأ هنا</T>
-          <T size={14.5} color="rgba(255,255,255,0.9)">ادرس في تركيا وشمال قبرص في جامعات معتمدة، ومستشار StudyLim معاك من اختيار التخصص لحد التسجيل.</T>
-          <Tap onPress={() => openCatalog()} style={s.search}>
+          <Badge label={t('وكيل معتمد للجامعات التركية منذ 2014')} fg="#fff" bg="rgba(255,255,255,0.18)" />
+          <T w="bold" size={27} color="#fff" style={{ lineHeight: 40 }}>{t('مستقبلك الجامعي يبدأ هنا')}</T>
+          <T size={14.5} color="rgba(255,255,255,0.9)">{t('ادرس في تركيا وشمال قبرص في جامعات معتمدة، ومستشار StudyLim معاك من اختيار التخصص لحد التسجيل.')}</T>
+          <Tap onPress={() => router.push('/search')} style={s.search}>
             <Icon name="search" size={19} color={colors.brand} />
-            <T size={14.5} color={colors.faint} style={{ flex: 1 }}>دوّر على تخصص أو جامعة…</T>
+            <T size={14.5} color={colors.faint} style={{ flex: 1 }}>{t('دوّر على تخصص أو جامعة…')}</T>
             <View style={s.searchBtn}><Icon name="options-outline" size={18} color="#fff" /></View>
           </Tap>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-            <StatPill value={fmt(counts?.programs)} label="برنامج" />
-            <StatPill value={fmt(counts?.universities)} label="جامعة" />
-            <StatPill value={fmt(counts?.scholarships)} label="منحة متاحة" />
+            <StatPill value={fmt(counts?.programs)} label={t('برنامج')} />
+            <StatPill value={fmt(counts?.universities)} label={t('جامعة')} />
+            <StatPill value={fmt(counts?.scholarships)} label={t('منحة متاحة')} />
           </View>
         </View>
       </Cover>
@@ -64,10 +65,10 @@ export default function Home() {
       {/* Quick actions */}
       <View style={s.actions}>
         {([
-          ['sparkles', 'المساعد الذكي', () => router.push('/assistant'), colors.brand],
-          ['logo-whatsapp', 'استشارة مجانية', () => Linking.openURL(waLink('السلام عليكم، عايز استشارة عن الدراسة في الخارج')), colors.whatsapp],
-          ['document-text', 'قدّم الآن', () => router.push({ pathname: '/webview', params: { url: applyUrl(), title: 'التقديم' } }), colors.info],
-          ['navigate-circle', 'تتبع طلبك', () => router.push('/track'), colors.gold],
+          ['sparkles', t('المساعد الذكي'), () => router.push('/assistant'), colors.brand],
+          ['logo-whatsapp', t('استشارة مجانية'), () => Linking.openURL(waLink(t('السلام عليكم، عايز استشارة عن الدراسة في الخارج'))), colors.whatsapp],
+          ['document-text', t('قدّم الآن'), () => router.push('/apply'), colors.info],
+          ['navigate-circle', t('تتبع طلبك'), () => router.push('/track'), colors.gold],
         ] as [IconName, string, () => void, string][]).map(([icon, label, onPress, tone]) => (
           <Tap key={label} onPress={onPress} style={s.action}>
             <View style={[s.actionIcon, { backgroundColor: `${tone}1F` }]}><Icon name={icon} size={24} color={tone} /></View>
@@ -79,13 +80,13 @@ export default function Home() {
       {/* Fields */}
       {fields.length ? (
         <View style={s.section}>
-          <Header title="تخصصات مطلوبة" onAll={() => openCatalog()} />
+          <Header title={t('تخصصات مطلوبة')} onAll={() => openCatalog()} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
             {fields.map((f) => (
-              <Tap key={f.id} onPress={() => openCatalog({ topicKind: f.kind, topicId: f.id, topicLabel: f.name_ar || '' })} style={s.field}>
+              <Tap key={f.id} onPress={() => openCatalog({ topicKind: f.kind, topicId: f.id, topicLabel: (isAr ? f.name_ar : f.name_en) || f.name_ar || '' })} style={s.field}>
                 <View style={s.fieldIcon}><Icon name={iconFor(f.name_ar || '')} size={24} color={colors.brand} /></View>
-                <T w="semibold" size={13} numberOfLines={2} style={{ textAlign: 'center' }}>{f.name_ar}</T>
-                <T size={11.5} color={colors.muted}>{f.programs} برنامج</T>
+                <T w="semibold" size={13} numberOfLines={2} style={{ textAlign: 'center' }}>{(isAr ? f.name_ar : f.name_en) || f.name_ar}</T>
+                <T size={11.5} color={colors.muted}>{f.programs}{' '}{t('برنامج')}</T>
               </Tap>
             ))}
           </ScrollView>
@@ -94,20 +95,20 @@ export default function Home() {
 
       {/* Universities */}
       <View style={s.section}>
-        <Header title="جامعات مميزة" onAll={() => openCatalog({ seg: 'universities' })} />
+        <Header title={t('جامعات مميزة')} onAll={() => openCatalog({ seg: 'universities' })} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }}>
           {(unis.data || []).map((u) => (
             <Tap key={u.id} onPress={() => router.push(`/university/${u.id}`)} style={s.uni}>
               <Cover uri={u.cover_image_url} seed={u.id} style={s.uniCover} overlay>
-                {u.discount_percentage ? <Badge label={`خصم ${u.discount_percentage}%`} fg="#fff" bg={colors.gold} style={{ position: 'absolute', top: 10, start: 10 }} /> : null}
+                {u.discount_percentage ? <Badge label={t('خصم {0}%', u.discount_percentage)} fg="#fff" bg={colors.gold} style={{ position: 'absolute', top: 10, start: 10 }} /> : null}
               </Cover>
               <View style={s.uniLogo}><UniLogo url={u.logo_url} size={48} /></View>
               <View style={{ padding: 12, paddingTop: 28, gap: 2 }}>
-                <T w="bold" size={15} numberOfLines={1}>{u.name}</T>
-                <T size={12.5} color={colors.muted} numberOfLines={1}>{[u.city, countryLabel(u.country) || u.country].filter(Boolean).join(' · ')}</T>
+                <T w="bold" size={15} numberOfLines={1}>{loc(u, 'name')}</T>
+                <T size={12.5} color={colors.muted} numberOfLines={1}>{[tv(u.city), countryLabel(u.country) || u.country].filter(Boolean).join(' · ')}</T>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-                  {u.min_price ? <T size={13} w="bold" color={colors.brand}>من {money(u.min_price)}</T> : <View />}
-                  {u.majors_count ? <T size={12} color={colors.muted}>{u.majors_count} برنامج</T> : null}
+                  {u.min_price ? <T size={13} w="bold" color={colors.brand}>{t('من')}{' '}{money(u.min_price)}</T> : <View />}
+                  {u.majors_count ? <T size={12} color={colors.muted}>{u.majors_count}{' '}{t('برنامج')}</T> : null}
                 </View>
               </View>
             </Tap>
@@ -120,26 +121,26 @@ export default function Home() {
         <LinearGradient colors={[colors.brand, '#2F7F7B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: radius.xl }]} />
         <View style={s.promoIcon}><Icon name="sparkles" size={26} color={colors.brand} /></View>
         <View style={{ flex: 1, gap: 2 }}>
-          <T w="bold" size={16} color="#fff">محتار تختار إيه؟</T>
-          <T size={13} color="rgba(255,255,255,0.88)">اسأل المساعد الذكي عن التكاليف والتخصصات والقبول — بيرد في ثواني.</T>
+          <T w="bold" size={16} color="#fff">{t('محتار تختار إيه؟')}</T>
+          <T size={13} color="rgba(255,255,255,0.88)">{t('اسأل المساعد الذكي عن التكاليف والتخصصات والقبول — بيرد في ثواني.')}</T>
         </View>
-        <Icon name="chevron-back" size={20} color="#fff" />
+        <Icon name={chevron} size={20} color="#fff" />
       </Tap>
 
       {/* Scholarships */}
       {sch.data?.length ? (
         <View style={s.section}>
-          <Header title="منح متاحة الآن" onAll={() => openCatalog({ seg: 'scholarships' })} />
+          <Header title={t('منح متاحة الآن')} onAll={() => openCatalog({ seg: 'scholarships' })} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }}>
             {sch.data.slice(0, 8).map((x) => (
-              <Tap key={x.id} onPress={() => Linking.openURL(waLink(`عايز أعرف تفاصيل ${x.title}`))} style={s.sch}>
+              <Tap key={x.id} onPress={() => router.push(`/scholarship/${x.id}`)} style={s.sch}>
                 <Cover uri={x.card_image_url || x.universities?.cover_image_url} seed={x.id} icon="ribbon" style={s.schCover} overlay>
-                  <View style={s.schPct}><T w="bold" size={20} color="#fff" style={{ lineHeight: 24 }}>{x.discount_percentage}%</T><T size={11} color="#fff">خصم</T></View>
+                  <View style={s.schPct}><T w="bold" size={20} color="#fff" style={{ lineHeight: 24 }}>{x.discount_percentage}%</T><T size={11} color="#fff">{t('خصم')}</T></View>
                 </Cover>
                 <View style={{ padding: 12, gap: 2 }}>
-                  <T w="semibold" size={14} numberOfLines={2}>{x.title}</T>
-                  <T size={12} color={colors.muted} numberOfLines={1}>{[x.universities?.name, x.degree].filter(Boolean).join(' · ')}</T>
-                  {x.discounted_price ? <T size={13} w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)} سنوياً</T> : null}
+                  <T w="semibold" size={14} numberOfLines={2}>{loc(x, 'title')}</T>
+                  <T size={12} color={colors.muted} numberOfLines={1}>{[loc(x.universities, 'name'), tv(x.degree)].filter(Boolean).join(' · ')}</T>
+                  {x.discounted_price ? <T size={13} w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)}{' '}{t('سنوياً')}</T> : null}
                 </View>
               </Tap>
             ))}
@@ -150,13 +151,13 @@ export default function Home() {
       {/* Articles */}
       {arts.data?.length ? (
         <View style={[s.section, { paddingHorizontal: 16 }]}>
-          <View style={[s.head, { paddingHorizontal: 0 }]}><T w="bold" size={18} style={{ flex: 1 }}>دليلك للدراسة بالخارج</T><Tap onPress={() => router.push('/articles')} hitSlop={8}><T size={13.5} w="semibold" color={colors.brand}>كل المقالات</T></Tap></View>
+          <View style={[s.head, { paddingHorizontal: 0 }]}><T w="bold" size={18} style={{ flex: 1 }}>{t('دليلك للدراسة بالخارج')}</T><Tap onPress={() => router.push('/articles')} hitSlop={8}><T size={13.5} w="semibold" color={colors.brand}>{t('كل المقالات')}</T></Tap></View>
           {arts.data[0] ? (
             <Tap onPress={() => router.push(`/article/${arts.data[0].slug}`)} style={s.artBig}>
               <Cover uri={articleImage(arts.data[0])} seed={arts.data[0].id} icon="newspaper" label={arts.data[0].category} style={{ height: 170 }} />
               <View style={{ padding: 14, gap: 4 }}>
-                <T w="bold" size={16}>{arts.data[0].title}</T>
-                {arts.data[0].excerpt ? <T size={13} color={colors.muted} numberOfLines={2}>{arts.data[0].excerpt}</T> : null}
+                <T w="bold" size={16}>{loc(arts.data[0], 'title')}</T>
+                {loc(arts.data[0], 'excerpt') ? <T size={13} color={colors.muted} numberOfLines={2}>{loc(arts.data[0], 'excerpt')}</T> : null}
               </View>
             </Tap>
           ) : null}
@@ -164,8 +165,8 @@ export default function Home() {
             <Tap key={a.id} onPress={() => router.push(`/article/${a.slug}`)} style={s.art}>
               <Cover uri={articleImage(a)} seed={a.id} icon="newspaper" style={s.artImg} />
               <View style={{ flex: 1, gap: 2 }}>
-                <T w="semibold" size={14} numberOfLines={2}>{a.title}</T>
-                {a.reading_time_minutes ? <T size={12} color={colors.muted}>{a.reading_time_minutes} دقائق قراءة</T> : null}
+                <T w="semibold" size={14} numberOfLines={2}>{loc(a, 'title')}</T>
+                {a.reading_time_minutes ? <T size={12} color={colors.muted}>{a.reading_time_minutes}{' '}{t('دقائق قراءة')}</T> : null}
               </View>
             </Tap>
           ))}
@@ -175,9 +176,9 @@ export default function Home() {
       {/* Trust + contact */}
       <View style={[s.trust, { marginBottom: insets.bottom ? 0 : 8 }]}>
         <Icon name="shield-checkmark" size={28} color={colors.brand} />
-        <T w="bold" size={16} style={{ textAlign: 'center' }}>وكيل معتمد لجامعات بيروني، أطلس، بيكنت، إسطنبول آيدن وجيليشيم</T>
-        <T size={13} color={colors.muted} style={{ textAlign: 'center' }}>خدمتنا للطالب مجانية: الاختيار، التقديم، القبول، والتسجيل.</T>
-        <Tap onPress={() => Linking.openURL(waLink('السلام عليكم، عايز أبدأ التقديم'))} style={s.cta}><Icon name="logo-whatsapp" size={20} color="#fff" /><T w="semibold" color="#fff">ابدأ مع مستشار الآن</T></Tap>
+        <T w="bold" size={16} style={{ textAlign: 'center' }}>{t('وكيل معتمد لجامعات بيروني، أطلس، بيكنت، إسطنبول آيدن وجيليشيم')}</T>
+        <T size={13} color={colors.muted} style={{ textAlign: 'center' }}>{t('خدمتنا للطالب مجانية: الاختيار، التقديم، القبول، والتسجيل.')}</T>
+        <Tap onPress={() => Linking.openURL(waLink(t('السلام عليكم، عايز أبدأ التقديم')))} style={s.cta}><Icon name="logo-whatsapp" size={20} color="#fff" /><T w="semibold" color="#fff">{t('ابدأ مع مستشار الآن')}</T></Tap>
       </View>
     </ScrollView>
   );

@@ -16,7 +16,7 @@ import { countryLabel, LEAD_STAGES, PRIORITY, sourceLabel, stageOf } from '@/lib
 import {
   dealStage, useAddActivity, useAssignLead, useLeadActivities, useLeadDeals, useLeadTasks, useStaffName, useUpdateLead,
 } from '@/lib/crmQueries';
-import { dateShort, digitsOnly, relativeDue, timeOnly } from '@/lib/format';
+import { dateShort, digitsOnly, realPhone, relativeDue, timeOnly } from '@/lib/format';
 import { useCompleteTask, useLead, useLeadConversation, useUpdateLeadStatus } from '@/lib/queries';
 import { colors, fonts, radius } from '@/lib/theme';
 
@@ -94,8 +94,8 @@ export default function LeadDetail() {
   if (!l) return <Empty icon="person-outline" title="العميل غير موجود أو ليس لديك صلاحية" />;
 
   const name = (l.full_name || l.name || '').trim() || 'بدون اسم';
-  const phone = digitsOnly(l.phone);
-  const wa = digitsOnly(l.whatsapp) || phone;
+  const phone = realPhone(l.phone);
+  const wa = realPhone(l.whatsapp) || phone;
   const st = stageOf(l.status);
   const pr = l.priority ? PRIORITY[l.priority] : null;
   const mine = l.assigned_to === userId;

@@ -125,7 +125,7 @@ export function SectionTitle({ children, style }: { children: ReactNode; style?:
 const s = StyleSheet.create({
   chip: { paddingHorizontal: 14, height: 34, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 12, height: 44, borderWidth: 1, borderColor: colors.border },
-  searchInput: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 0, textAlign: 'right' },
+  searchInput: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 0, textAlign: 'auto' },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: radius.md, paddingHorizontal: 18 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
 });

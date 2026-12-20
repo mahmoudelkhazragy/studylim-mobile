@@ -1,0 +1,17 @@
+# iPhone / iPad build, then upload to TestFlight. Manual run only (expo.dev → Workflows).
+name: iOS to TestFlight
+
+jobs:
+  build:
+    name: Build iOS
+    type: build
+    params:
+      platform: ios
+      profile: production
+  submit:
+    name: Submit to TestFlight
+    needs: [build]
+    type: submit
+    params:
+      build_id: ${{ needs.build.outputs.build_id }}
+      profile: production

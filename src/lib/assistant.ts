@@ -1,3 +1,4 @@
+import { lang } from './i18n';
 import { fetch as expoFetch } from 'expo/fetch';
 import { Platform } from 'react-native';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './supabase';
@@ -12,7 +13,7 @@ export async function askAssistant(message: string, history: ChatMsg[], sessionI
   const resp = await f(CHAT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${SUPABASE_ANON_KEY}`, apikey: SUPABASE_ANON_KEY, 'x-source': 'mobile_app' },
-    body: JSON.stringify({ message, language: 'ar', sessionId, channel: 'website', conversationHistory: history.slice(-12), pageContext: { url: '/mobile-app' } }),
+    body: JSON.stringify({ message, language: lang, sessionId, channel: 'website', conversationHistory: history.slice(-12), pageContext: { url: '/mobile-app' } }),
     signal,
   });
   if (!resp.ok) {
