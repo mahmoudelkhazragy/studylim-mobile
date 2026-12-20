@@ -5,7 +5,7 @@ import { ActionSheetIOS, Alert, FlatList, Linking, Modal, Platform, StyleSheet, 
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DaySeparator, MessageBubble } from '@/components/MessageBubble';
-import { Avatar, Badge, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
+import { Avatar, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { contactName, stageOf } from '@/lib/crm';
 import { dayKey, dayLabel, digitsOnly } from '@/lib/format';
@@ -135,6 +135,13 @@ export default function Chat() {
           />
         )}
 
+        {c && !c.assignee_id ? (
+          <View style={s.claim}>
+            <Icon name="person-add-outline" size={18} color={colors.warning} />
+            <T size={13.5} color={colors.text} style={{ flex: 1 }}>المحادثة بدون مسؤول</T>
+            <Tap onPress={() => assignToMe.mutate()} style={s.claimBtn}><T w="semibold" size={13} color="#fff" style={{ lineHeight: 18 }}>استلمها</T></Tap>
+          </View>
+        ) : null}
         <View style={[s.composer, { paddingBottom: Math.max(insets.bottom, 8) }, note && { backgroundColor: colors.note }]}>
           {note ? <T size={12} w="semibold" color={colors.warning} style={{ marginHorizontal: 6 }}>ملاحظة داخلية — لن تصل للطالب</T> : null}
           <View style={s.row}>
@@ -161,12 +168,6 @@ export default function Chat() {
         onClose={() => setCanned(false)}
         onPick={(content) => { setCanned(false); setText(content); setTimeout(() => inputRef.current?.focus(), 250); }}
       />
-      {c && !c.assignee_id ? (
-        <View style={[s.claim, { bottom: 84 + insets.bottom }]}>
-          <Badge label="المحادثة بدون مسؤول" fg={colors.warning} bg={colors.warningSoft} />
-          <Tap onPress={() => assignToMe.mutate()} style={s.claimBtn}><T w="semibold" size={13} color="#fff" style={{ lineHeight: 18 }}>استلمها</T></Tap>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -214,6 +215,6 @@ const s = StyleSheet.create({
   input: { flex: 1, minHeight: 44, maxHeight: 130, backgroundColor: colors.bg, borderRadius: 22, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: fonts.regular, fontSize: 16, color: colors.text, textAlign: 'right' },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
   canned: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  claim: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, elevation: 4 },
+  claim: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.warningSoft, paddingHorizontal: 14, paddingVertical: 8 },
   claimBtn: { backgroundColor: colors.brand, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill },
 });

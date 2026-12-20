@@ -15,7 +15,7 @@ function InfoRow({ icon, label, value, onPress }: { icon: IconName; label: strin
       <Icon name={icon} size={19} color={colors.muted} />
       <View style={{ flex: 1 }}>
         <T size={12} color={colors.muted} style={{ lineHeight: 16 }}>{label}</T>
-        <T size={15} selectable>{value}</T>
+        <T size={15} selectable style={/^[+\w]/.test(value) ? { writingDirection: 'ltr', textAlign: 'left' } : undefined}>{value}</T>
       </View>
       {onPress ? <Icon name="chevron-back" size={18} color={colors.faint} /> : null}
     </Tap>
