@@ -1,0 +1,70 @@
+name: Android build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Generate native project
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Version code
+        run: |
+          CODE=$(( ( $(date -u +%s) - 1704067200 ) / 60 ))
+          echo "VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          sed -i -E "s/versionCode [0-9]+/versionCode $CODE/" android/app/build.gradle
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          NODE_ENV: production
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/StudyLim-staff-${VERSION_CODE}.apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studylim-staff-apk
+          path: out/*.apk
+          retention-days: 30
+
+      - name: Publish to the "staff-latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete staff-latest --yes --cleanup-tag || true
+          gh release create staff-latest out/*.apk --prerelease --target "${{ github.sha }}" \
+            --title "StudyLim staff app (${VERSION_CODE})" --notes "Android build of ${{ github.sha }}."
