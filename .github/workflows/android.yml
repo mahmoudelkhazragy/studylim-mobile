@@ -1,9 +1,11 @@
 name: Android build
 
+# Manual builds only (or a version tag like v1.2.0): pushing code never starts a build,
+# so Actions minutes are spent once per batch of changes, not on every commit.
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: write
