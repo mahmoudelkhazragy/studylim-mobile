@@ -3,8 +3,10 @@ const fs = require('fs');
 const path = require('path');
 
 // Filled from expo.dev → project → Overview (ID) and the account name.
-const EAS_PROJECT_ID = '';
-const EAS_OWNER = '';
+const EAS_PROJECT_ID = '35b5dd41-26b8-4488-822a-df871c9cd161';
+const EAS_OWNER = 'mahmoudelkhazragys-team';
+// The EAS project's slug (expo.dev requires the app config to match it).
+const EAS_SLUG = 'mahmoud-elkhazragy';
 
 module.exports = ({ config }) => {
   const raw = process.env.GOOGLE_SERVICES_JSON;
@@ -20,6 +22,7 @@ module.exports = ({ config }) => {
   return {
     ...config,
     ...(EAS_OWNER ? { owner: EAS_OWNER } : {}),
+    ...(projectId && EAS_SLUG ? { slug: EAS_SLUG } : {}),
     updates: { ...(config.updates || {}), enabled: !!projectId, ...(projectId ? { url: `https://u.expo.dev/${projectId}`, checkAutomatically: 'ON_LOAD' } : {}) },
     extra: { ...(config.extra || {}), androidPushEnabled: pushEnabled, ...(projectId ? { eas: { projectId } } : {}) },
   };
