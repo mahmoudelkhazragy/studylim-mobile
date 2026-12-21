@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'update | android-apk | android-store | ios-simulator | ios-store | ios-submit | fetch-apk | status'
+        description: 'update | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | fetch-apk | status'
         required: true
         default: update
       message:
@@ -50,6 +50,27 @@ jobs:
             android-apk)   npx eas-cli@latest build --platform android --profile preview --non-interactive --no-wait ;;
             android-store) npx eas-cli@latest build --platform android --profile production --non-interactive --no-wait ;;
             ios-simulator) npx eas-cli@latest build --platform ios --profile simulator --non-interactive --no-wait ;;
+            ios-credentials)
+              # One-time: EAS creates the distribution certificate, provisioning profile and push key on the
+              # Apple team only in interactive mode. Run it under a pseudo-terminal and accept the defaults.
+              need_asc; sudo apt-get install -y -qq expect >/dev/null
+              cat > "$RUNNER_TEMP/creds.exp" <<'EXP'
+              set timeout 900
+              log_user 1
+              spawn npx eas-cli@latest build --platform ios --profile production --no-wait
+              expect {
+                -re {Apple ID:} { puts "\n::error::EAS asked for an Apple ID login (API key not used)"; exit 2 }
+                -re {[Pp]assword} { puts "\n::error::EAS asked for a password"; exit 2 }
+                -re {\(Y/n\)} { send "Y\r"; exp_continue }
+                -re {\(y/N\)} { send "\r"; exp_continue }
+                -re {\?[^\n]*›} { send "\r"; exp_continue }
+                -re {Build details:} { exp_continue }
+                eof
+              }
+              catch wait result
+              exit [lindex $result 3]
+              EXP
+              expect "$RUNNER_TEMP/creds.exp" ;;
             ios-store)     need_asc; npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait ;;
             ios-submit)    need_asc; npx eas-cli@latest submit --platform ios --profile production --latest --non-interactive ;;
             status)        npx eas-cli@latest build:list --limit 6 --non-interactive ;;
