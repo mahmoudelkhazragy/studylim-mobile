@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "StudyLim",
+  "NSPhotoLibraryUsageDescription": "Pasportyňyzy, resminamalaryňyzy we suratyňyzy arza bilen ýüklemek üçin StudyLim suratlaryňyza girmeli.",
+  "NSCameraUsageDescription": "StudyLim resminamalaryňyzy surata düşürip arza bilen ýüklemek üçin kamerany ulanýar.",
+  "NSMicrophoneUsageDescription": "StudyLim mikrofony diňe söhbetdeşlikde sesli hat ýazanyňyzda ulanýar.",
+  "NSFaceIDUsageDescription": "StudyLim topar agzalarynyň talyp maglumatlaryna girişini goramak üçin Face ID ulanýar."
+}

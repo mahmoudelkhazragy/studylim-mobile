@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "StudyLim",
+  "NSPhotoLibraryUsageDescription": "StudyLim нужен доступ к фото, чтобы вы могли загрузить паспорт, аттестат и фотографию к заявке.",
+  "NSCameraUsageDescription": "StudyLim использует камеру, чтобы вы могли сфотографировать документы для заявки.",
+  "NSMicrophoneUsageDescription": "StudyLim использует микрофон только при записи голосового сообщения в чате.",
+  "NSFaceIDUsageDescription": "StudyLim использует Face ID для защиты доступа сотрудников к данным студентов."
+}

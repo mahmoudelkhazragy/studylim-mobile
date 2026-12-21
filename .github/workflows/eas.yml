@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'update | android-apk | android-store | ios-store | fetch-apk'
+        description: 'update | android-apk | android-store | ios-simulator | ios-store | ios-submit | fetch-apk | status'
         required: true
         default: update
       message:
@@ -35,13 +35,24 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON_APP }}
           GH_TOKEN: ${{ github.token }}
+          # iOS signing without a Mac: App Store Connect API key (Users and Access → Integrations → Keys).
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: 6PMY527LP2
+          EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
         run: |
+          if [ -n "$ASC_API_KEY_P8" ]; then printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"; export EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8"; fi
+          need_asc() { test -n "$ASC_API_KEY_P8" && test -n "$EXPO_ASC_KEY_ID" && test -n "$EXPO_ASC_ISSUER_ID" || { echo "::error::Add ASC_API_KEY_P8, ASC_KEY_ID and ASC_ISSUER_ID repository secrets first"; exit 1; }; }
           test -n "$EXPO_TOKEN" || { echo "::error::Add the EXPO_TOKEN repository secret first"; exit 1; }
           case "${{ github.event.inputs.task }}" in
             update)        npx eas-cli@latest update --channel production --message "${{ github.event.inputs.message }}" --non-interactive ;;
             android-apk)   npx eas-cli@latest build --platform android --profile preview --non-interactive --no-wait ;;
             android-store) npx eas-cli@latest build --platform android --profile production --non-interactive --no-wait ;;
-            ios-store)     npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --auto-submit ;;
+            ios-simulator) npx eas-cli@latest build --platform ios --profile simulator --non-interactive --no-wait ;;
+            ios-store)     need_asc; npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait ;;
+            ios-submit)    need_asc; npx eas-cli@latest submit --platform ios --profile production --latest --non-interactive ;;
+            status)        npx eas-cli@latest build:list --limit 6 --non-interactive ;;
             fetch-apk)
               # Wait for the newest Android build on Expo, then publish its APK as the "expo-latest" release.
               for i in $(seq 1 60); do

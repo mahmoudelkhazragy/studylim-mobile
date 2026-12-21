@@ -91,8 +91,10 @@ export default function Me() {
           <Item icon="trash-outline" label={t('طلب حذف الحساب')} danger onPress={() => Alert.alert(t('حذف الحساب'), t('هيتم حذف حسابك وبياناتك خلال أيام. متأكد؟'), [
             { text: t('إلغاء'), style: 'cancel' },
             { text: t('حذف'), style: 'destructive', onPress: async () => {
-              const { error } = await supabase.rpc('request_my_account_deletion', { _reason: 'from mobile app' });
-              Alert.alert(error ? t('تعذر إرسال الطلب') : t('تم استلام الطلب'), error ? error.message : t('هيتحذف الحساب خلال أيام، وتقدر تلغي الطلب بتسجيل الدخول.'));
+              const { data, error } = await supabase.rpc('request_my_account_deletion', { _reason: 'from mobile app' });
+              const pending = (data as { status?: string } | null)?.status === 'pending';
+              Alert.alert(error ? t('تعذر إرسال الطلب') : t('تم استلام الطلب'), error ? error.message : pending ? t('هيتحذف الحساب وبياناته خلال أيام. لو غيّرت رأيك كلّمنا على واتساب.') : t('الإدارة هتراجع الطلب وتتواصل معاك قبل حذف الحساب.'));
+              if (pending) await supabase.auth.signOut().catch(() => {});
             } },
           ])} />
         </Card>

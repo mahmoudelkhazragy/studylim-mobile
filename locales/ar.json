@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "StudyLim",
+  "NSPhotoLibraryUsageDescription": "يحتاج StudyLim للوصول إلى صورك لترفع جواز السفر والشهادات والصورة الشخصية مع طلبك.",
+  "NSCameraUsageDescription": "يستخدم StudyLim الكاميرا لتصوير مستنداتك ورفعها مع طلبك.",
+  "NSMicrophoneUsageDescription": "يستخدم StudyLim الميكروفون فقط عند تسجيل رسالة صوتية في محادثة.",
+  "NSFaceIDUsageDescription": "يستخدم StudyLim بصمة الوجه لحماية دخول فريق العمل إلى بيانات الطلاب."
+}

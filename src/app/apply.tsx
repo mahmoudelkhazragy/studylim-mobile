@@ -1,8 +1,9 @@
 import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { ActionSheetIOS, ActivityIndicator, Alert, Linking, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { EMPTY_FILTERS, UniLogo } from '@/components/Programs';
 import { Turnstile } from '@/components/Turnstile';
 import { Button, Card, Chip, Icon, SearchBar, T, Tap, type IconName } from '@/components/ui';
@@ -52,6 +53,48 @@ function ProgramPill({ p, onRemove }: { p: Program; onRemove: () => void }) {
   );
 }
 
+type Picked = { uri: string; name: string; mimeType?: string | null; size?: number | null };
+
+/** Let the student choose: photo library, camera, or a file (PDF) from Files. */
+function chooseSource(): Promise<'library' | 'camera' | 'files' | null> {
+  return new Promise((resolve) => {
+    const opts = [t('صورة من الألبوم'), t('تصوير بالكاميرا'), t('ملف PDF أو من الملفات'), t('إلغاء')];
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions({ options: opts, cancelButtonIndex: 3 }, (i) => resolve((['library', 'camera', 'files', null] as const)[i] ?? null));
+    } else {
+      Alert.alert(t('ارفع المستند'), undefined, [
+        { text: opts[0], onPress: () => resolve('library') },
+        { text: opts[1], onPress: () => resolve('camera') },
+        { text: opts[2], onPress: () => resolve('files') },
+        { text: opts[3], style: 'cancel', onPress: () => resolve(null) },
+      ], { cancelable: true, onDismiss: () => resolve(null) });
+    }
+  });
+}
+
+async function pickFile(): Promise<Picked | null> {
+  const src = Platform.OS === 'web' ? 'files' : await chooseSource();
+  if (!src) return null;
+  if (src === 'files') {
+    const r = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'], copyToCacheDirectory: true, multiple: false });
+    return r.canceled || !r.assets?.[0] ? null : r.assets[0];
+  }
+  const perm = src === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!perm.granted) {
+    Alert.alert(t('محتاجين إذن'), src === 'camera' ? t('اسمح للتطبيق باستخدام الكاميرا من الإعدادات عشان تصوّر المستند.') : t('اسمح للتطبيق بالوصول للصور من الإعدادات عشان تختار المستند.'), [
+      { text: t('إلغاء'), style: 'cancel' }, { text: t('الإعدادات'), onPress: () => Linking.openSettings() },
+    ]);
+    return null;
+  }
+  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8, allowsEditing: false };
+  const r = src === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+  if (r.canceled || !r.assets?.[0]) return null;
+  const a = r.assets[0];
+  const m = a.mimeType && /png|webp/.test(a.mimeType) ? a.mimeType : 'image/jpeg';
+  const ext = m === 'image/png' ? 'png' : m === 'image/webp' ? 'webp' : 'jpg';
+  return { uri: a.uri, name: `photo-${Date.now()}.${ext}`, mimeType: m, size: a.fileSize ?? null };
+}
+
 export default function Apply() {
   const params = useLocalSearchParams<{ program?: string; university?: string }>();
   const first = useProgram(params.program || '');
@@ -81,6 +124,8 @@ export default function Apply() {
   const [docs, setDocs] = useState<Partial<Record<DocKey, { id: string; path: string; name: string }>>>({});
   const [uploading, setUploading] = useState<DocKey | null>(null);
   const [busy, setBusy] = useState(false);
+  // Blocks a second tap before React re-renders the button as busy (no duplicate leads or submits).
+  const lock = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   // The server couldn't take applications right now: hand the student to WhatsApp with what they filled in.
@@ -102,8 +147,10 @@ export default function Apply() {
     if (name.trim().length < 3) { setError(t('اكتب اسمك بالكامل زي الجواز')); return; }
     if (phone.replace(/\D/g, '').length < 8) { setError(t('اكتب رقم واتساب صحيح بكود الدولة')); return; }
     if (type === 'transfer' && !fromUni.trim()) { setError(t('اكتب اسم جامعتك الحالية')); return; }
+    if (lock.current) return;
+    if (ids) { setStep(2); return; } // already created: going back and forward must not create a second application
     if (!token) { setError(t('استنى ثانية لحد ما التحقق يخلص')); return; }
-    setBusy(true);
+    lock.current = true; setBusy(true);
     try {
       const p0 = programs[0];
       const res = await fetch(`${SUPABASE_URL}/functions/v1/apply-wizard-capture`, {
@@ -142,15 +189,14 @@ export default function Apply() {
       setStep(2);
     } catch {
       setError(t('تعذر الإرسال، تأكد من الإنترنت وحاول تاني.'));
-    } finally { setBusy(false); }
+    } finally { lock.current = false; setBusy(false); }
   };
 
   const upload = async (key: DocKey) => {
     if (!ids) return;
     setError(null);
-    const r = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'], copyToCacheDirectory: true, multiple: false });
-    if (r.canceled || !r.assets?.[0]) return;
-    const a = r.assets[0];
+    const a = await pickFile();
+    if (!a) return;
     const ext = (a.name.split('.').pop() || '').toLowerCase().replace('jpeg', 'jpg');
     const mime = a.mimeType || (ext === 'pdf' ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext}`);
     if (!TYPES.includes(mime) || !['pdf', 'jpg', 'png', 'webp'].includes(ext)) { setError(t('الملف لازم يكون PDF أو صورة (JPG / PNG).')); return; }
@@ -183,10 +229,11 @@ export default function Apply() {
     if (!ids) return;
     const missing = docList.filter((d) => d.required && !docs[d.key]);
     if (missing.length) { setError(t('ارفع المستندات المطلوبة: {0}', missing.map((d) => t(d.label)).join('، '))); return; }
-    setBusy(true); setError(null);
-    const { error: e } = await supabase.rpc('rpc_apply_wizard_submit', { p_lead_id: ids.lead, p_deal_id: ids.deal });
-    setBusy(false);
-    if (e) { setError(t('تعذر إرسال الطلب، حاول تاني.')); return; }
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError(null);
+    const { error: e } = await supabase.rpc('rpc_apply_wizard_submit', { p_lead_id: ids.lead, p_deal_id: ids.deal }).then((r) => r, () => ({ error: new Error('network') }));
+    lock.current = false; setBusy(false);
+    if (e) { setError(t('تعذر إرسال الطلب، تأكد من الإنترنت وحاول تاني.')); return; }
     setDone(true);
   };
 

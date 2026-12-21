@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "StudyLim",
+  "NSPhotoLibraryUsageDescription": "StudyLim needs access to your photos so you can upload your passport, certificates and personal photo with your application.",
+  "NSCameraUsageDescription": "StudyLim uses the camera so you can photograph your documents and upload them with your application.",
+  "NSMicrophoneUsageDescription": "StudyLim uses the microphone only when you record a voice message in a conversation.",
+  "NSFaceIDUsageDescription": "StudyLim uses Face ID to protect team members' access to student data."
+}

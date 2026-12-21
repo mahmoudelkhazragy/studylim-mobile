@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "StudyLim",
+  "NSPhotoLibraryUsageDescription": "StudyLim, pasaportunuzu, diplomalarınızı ve fotoğrafınızı başvurunuzla yükleyebilmeniz için fotoğraflarınıza erişmek ister.",
+  "NSCameraUsageDescription": "StudyLim, belgelerinizi fotoğraflayıp başvurunuzla yükleyebilmeniz için kamerayı kullanır.",
+  "NSMicrophoneUsageDescription": "StudyLim mikrofonu yalnızca bir sohbette sesli mesaj kaydettiğinizde kullanır.",
+  "NSFaceIDUsageDescription": "StudyLim, ekip üyelerinin öğrenci verilerine erişimini korumak için Face ID kullanır."
+}

@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "StudyLim",
+  "NSPhotoLibraryUsageDescription": "StudyLim برای بارگذاری پاسپورت، مدارک و عکس شما همراه درخواست، به عکس‌ها دسترسی نیاز دارد.",
+  "NSCameraUsageDescription": "StudyLim از دوربین برای عکس گرفتن از مدارک و بارگذاری آن‌ها همراه درخواست استفاده می‌کند.",
+  "NSMicrophoneUsageDescription": "StudyLim فقط هنگام ضبط پیام صوتی در گفتگو از میکروفون استفاده می‌کند.",
+  "NSFaceIDUsageDescription": "StudyLim برای محافظت از دسترسی اعضای تیم به اطلاعات دانشجویان از Face ID استفاده می‌کند."
+}
