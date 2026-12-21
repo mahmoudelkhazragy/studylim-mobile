@@ -113,8 +113,23 @@ await step('age rating (all none)', async () => {
   // Overrides are not questions: leave them alone (Apple rejects setting both versions).
   for (const k of Object.keys(attrs)) if (/override/i.test(k)) delete attrs[k];
   delete attrs.kidsAgeBand;
-  await api('PATCH', `/v1/ageRatingDeclarations/${d.id}`, { data: { type: 'ageRatingDeclarations', id: d.id, attributes: attrs } });
-  return `${Object.keys(attrs).length} answers`;
+  // Apple adds questions over time; answer each one it asks for: content levels NONE, yes/no questions false.
+  const level = /weapon|violence|horror|profan|sexual|alcohol|gambling|mature|medical|contest/i;
+  for (let i = 0; i < 6; i++) {
+    try {
+      await api('PATCH', `/v1/ageRatingDeclarations/${d.id}`, { data: { type: 'ageRatingDeclarations', id: d.id, attributes: attrs } });
+      return `${Object.keys(attrs).length} answers`;
+    } catch (e) {
+      const msg = String(e.message);
+      const missing = [...msg.matchAll(/value for the attribute '([A-Za-z]+)'/g)].map((m) => m[1]);
+      const badType = [...msg.matchAll(/'([A-Za-z]+)'[^"]*(?:invalid|not a valid|must be)/gi)].map((m) => m[1]);
+      if (!missing.length && !badType.length) throw e;
+      for (const k of missing) attrs[k] = level.test(k) ? 'NONE' : false;
+      for (const k of badType) attrs[k] = typeof attrs[k] === 'boolean' ? 'NONE' : false;
+      console.log('age rating retry with', missing.concat(badType).join(', '));
+    }
+  }
+  throw new Error('age rating still incomplete');
 });
 const infoLocs = (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data;
 for (const [loc, x] of Object.entries(L)) {
