@@ -1,7 +1,8 @@
+import type React from 'react';
 import { Image } from 'expo-image';
-import { memo, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { DEGREES, LANGUAGES, money, PRICE_CAPS, useCountries, useTaxonomy, type Program, type ProgramFilters } from '@/lib/catalog';
+import { memo, useMemo, useRef, useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { DEGREES, LANGUAGES, money, PRICE_CAPS, useCountries, useTaxonomy, useUniversities, type Program, type ProgramFilters, type TopicOption, type University } from '@/lib/catalog';
 import { Sheet } from './Sheet';
 import { countryLabel } from '@/lib/crm';
 import { colors, radius } from '@/lib/theme';
@@ -77,7 +78,7 @@ function TopicPicker({ onPick }: { onPick: (t: ProgramFilters['topic']) => void 
   const [q, setQ] = useState('');
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
-    const rows = t ? data.filter((x) => (x.name_ar || '').includes(q.trim()) || (x.name_en || '').toLowerCase().includes(t)) : data.filter((x) => x.kind === 'field');
+    const rows = t ? data.filter((x) => (x.name_ar || '').includes(q.trim()) || (x.name_en || '').toLowerCase().includes(t) || x.label.toLowerCase().includes(t)) : data.filter((x) => x.kind === 'field');
     return rows.slice(0, 200);
   }, [data, q]);
   return (
@@ -86,11 +87,11 @@ function TopicPicker({ onPick }: { onPick: (t: ProgramFilters['topic']) => void 
       {isLoading ? <Loading /> : null}
       {!q ? <T size={12} color={colors.muted}>{t('الأكثر برامج أولاً — اكتب للبحث في كل التخصصات والكليات')}</T> : null}
       {list.map((x) => (
-        <Tap key={`${x.kind}-${x.id}`} onPress={() => onPick({ kind: x.kind, id: x.id, label: (lang === 'ar' ? x.name_ar : x.name_en) || x.name_ar || x.name_en || '' })} style={s.opt}>
+        <Tap key={`${x.kind}-${x.id}`} onPress={() => onPick({ kind: x.kind, id: x.id, label: x.label })} style={s.opt}>
           <Icon name={x.kind === 'faculty' ? 'business-outline' : 'school-outline'} size={18} color={colors.brand} />
           <View style={{ flex: 1 }}>
-            <T size={15}>{(lang === 'ar' ? x.name_ar : x.name_en) || x.name_ar || x.name_en}</T>
-            {x.kind === 'faculty' ? <T size={11.5} color={colors.muted}>{t('كلية كاملة')}</T> : x.name_en ? <T size={11.5} color={colors.faint} numberOfLines={1}>{x.name_en}</T> : null}
+            <T size={15}>{x.label}</T>
+            {x.kind === 'faculty' ? <T size={11.5} color={colors.muted}>{t('كلية كاملة')}</T> : x.name_en && x.name_en !== x.label ? <T size={11.5} color={colors.faint} numberOfLines={1}>{x.name_en}</T> : null}
           </View>
           <Badge label={`${x.programs}`} fg={colors.brand} bg={colors.brandSoft} />
         </Tap>
@@ -104,11 +105,52 @@ export function ProgramFilterBar({ f, set }: { f: ProgramFilters; set: (f: Progr
   const [open, setOpen] = useState<FilterKey | null>(null);
   const close = () => setOpen(null);
   const titles: Record<FilterKey, string> = { country: t('الدولة'), degree: t('الدرجة'), language: t('لغة الدراسة'), topic: t('التخصص'), price: t('أقصى سعر سنوي') };
-  const any = !!(f.country || f.degree || f.language || f.topic || f.maxPrice || f.scholarshipOnly || f.search);
+  const any = !!(f.country || f.degree || f.language || f.topic || f.maxPrice || f.scholarshipOnly || f.search || f.universityId);
+  const [focused, setFocused] = useState(false);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const tax = useTaxonomy();
+  const unis = useUniversities('', null);
+  const term = f.search.trim().toLowerCase();
+  // Live suggestions while typing: specialisations and universities you can pick as filters.
+  const sugg = useMemo(() => {
+    if (!focused || term.length < 2) return { topics: [] as TopicOption[], unis: [] as University[] };
+    const has = (v?: string | null) => !!v && v.toLowerCase().includes(term);
+    return {
+      topics: (tax.data || []).filter((x) => has(x.label) || has(x.name_ar) || has(x.name_en)).slice(0, 5),
+      unis: (unis.data || []).filter((u) => has(loc(u, 'name')) || has(u.name) || has(u.name_en) || has(u.city)).slice(0, 4),
+    };
+  }, [focused, term, tax.data, unis.data]);
+  const pickTopic = (x: TopicOption) => { set({ ...f, topic: { kind: x.kind, id: x.id, label: x.label }, search: '' }); inputRef.current?.blur(); setFocused(false); };
+  const pickUni = (u: University) => { set({ ...f, universityId: u.id, universityLabel: loc(u, 'name'), search: '' }); inputRef.current?.blur(); setFocused(false); };
+  const showSugg = sugg.topics.length > 0 || sugg.unis.length > 0;
   return (
     <View style={{ gap: 8 }}>
-      <SearchBar value={f.search} onChange={(search) => set({ ...f, search })} placeholder={t('ابحث باسم البرنامج أو الجامعة')} />
+      <SearchBar value={f.search} onChange={(search) => set({ ...f, search })} placeholder={t('ابحث عن تخصص أو جامعة…')} inputRef={inputRef}
+        onFocus={() => setFocused(true)} onBlur={() => setTimeout(() => setFocused(false), 150)} onSubmit={() => setFocused(false)} />
+      {showSugg ? (
+        <View style={s.sugg}>
+          {sugg.topics.map((x) => (
+            <Tap key={`${x.kind}-${x.id}`} onPress={() => pickTopic(x)} style={s.suggRow}>
+              <Icon name={x.kind === 'faculty' ? 'library-outline' : 'school-outline'} size={18} color={colors.brand} />
+              <T size={14.5} style={{ flex: 1 }} numberOfLines={1}>{x.label}</T>
+              <T size={12} color={colors.muted}>{t('{0} برنامج', x.programs)}</T>
+            </Tap>
+          ))}
+          {sugg.unis.map((u) => (
+            <Tap key={u.id} onPress={() => pickUni(u)} style={s.suggRow}>
+              <Icon name="business-outline" size={18} color={colors.info} />
+              <T size={14.5} style={{ flex: 1 }} numberOfLines={1}>{loc(u, 'name')}</T>
+              <T size={12} color={colors.muted}>{tv(u.city)}</T>
+            </Tap>
+          ))}
+          <Tap onPress={() => { inputRef.current?.blur(); setFocused(false); }} style={[s.suggRow, { borderBottomWidth: 0 }]}>
+            <Icon name="search" size={18} color={colors.muted} />
+            <T size={14} color={colors.muted} style={{ flex: 1 }} numberOfLines={1}>{t('كل النتائج لـ "{0}"', f.search.trim())}</T>
+          </Tap>
+        </View>
+      ) : null}
       <View style={s.wrap}>
+        {f.universityId ? <FilterButton label={t('الجامعة')} value={f.universityLabel || t('الجامعة')} onPress={() => set({ ...f, universityId: null, universityLabel: null })} onClear={() => set({ ...f, universityId: null, universityLabel: null })} /> : null}
         <FilterButton label={t('التخصص')} value={f.topic?.label} onPress={() => setOpen('topic')} onClear={() => set({ ...f, topic: null })} />
         <FilterButton label={t('الدرجة')} value={tv(f.degree)} onPress={() => setOpen('degree')} onClear={() => set({ ...f, degree: null })} />
         <FilterButton label={t('اللغة')} value={tv(f.language)} onPress={() => setOpen('language')} onClear={() => set({ ...f, language: null })} />
@@ -138,4 +180,6 @@ const s = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fbtn: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 34, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  sugg: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12 },
+  suggRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });

@@ -10,7 +10,9 @@ import { useAuth } from '@/lib/auth';
 import { waLink } from '@/lib/public';
 import { toggleCompare, toggleSaved, useSaved } from '@/lib/saved';
 import { colors } from '@/lib/theme';
-import { loc, t, tv } from '@/lib/i18n';
+import { isAr, loc, noArabic, t, tv } from '@/lib/i18n';
+import { useProgramContent } from '@/lib/content';
+import { FaqList, RichText } from '@/components/RichText';
 
 function Fact({ icon, label, value }: { icon: IconName; label: string; value?: string | null }) {
   if (!value) return null;
@@ -29,6 +31,8 @@ export default function ProgramDetail() {
   const { role, session } = useAuth();
   const staff = !!session && role === 'staff';
   const saved = useSaved();
+  const pc = useProgramContent(p?.id);
+  const c = pc.data;
   if (isLoading) return <Loading />;
   if (!p) return <Empty icon="school-outline" title={t('البرنامج غير موجود')} />;
 
@@ -76,16 +80,28 @@ export default function ProgramDetail() {
           <Fact icon="cash-outline" label={t('السعر عند الدفع كاش')} value={p.cash_price ? money(p.cash_price, p.price_currency) : null} />
           <Fact icon="wallet-outline" label={t('رسوم التأمين (العربون)')} value={p.deposit_fee ? money(p.deposit_fee, p.price_currency) : null} />
           <Fact icon="language-outline" label={t('السنة التحضيرية')} value={p.prep_school_fee ? money(p.prep_school_fee, p.price_currency) : null} />
-          <Fact icon="library-outline" label={t('الكلية')} value={p.faculty} />
+          <Fact icon="library-outline" label={t('الكلية')} value={noArabic(p.faculty)} />
           <Fact icon="calendar-outline" label={t('نظام الرسوم')} value={p.tuition_term} />
         </Card>
 
-        {p.requirements ? <View><SectionTitle>{t('شروط القبول')}</SectionTitle><Card><T size={14} selectable>{p.requirements}</T></Card></View> : null}
-        {loc(p, 'description') ? <View><SectionTitle>{t('عن البرنامج')}</SectionTitle><Card><T size={14} selectable numberOfLines={14}>{loc(p, 'description')}</T></Card></View> : null}
+        {c?.summary ? <T size={14.5} color={colors.muted} style={{ lineHeight: 23 }}>{c.summary}</T> : null}
+        {([
+          [t('عن البرنامج'), c?.about || (isAr ? p.description : '') || ''],
+          [t('ليه تدرس البرنامج ده؟'), c?.why || ''],
+          [t('هتدرس إيه'), c?.study || ''],
+          [t('شروط القبول'), c?.admission || (isAr ? p.requirements : '') || ''],
+          [t('المستندات المطلوبة'), c?.documents || ''],
+          [t('الرسوم والدفع'), c?.fees || ''],
+          [t('مجالات العمل بعد التخرج'), c?.careers || ''],
+          [t('ملاحظات مهمة'), c?.notes || ''],
+        ] as [string, string][]).filter(([, v]) => v).map(([title, body]) => (
+          <View key={title}><SectionTitle>{title}</SectionTitle><Card><RichText text={body} fold={600} /></Card></View>
+        ))}
+        {c?.faqs.length ? <View><SectionTitle>{t('الأسئلة الشائعة')}</SectionTitle><Card style={{ paddingVertical: 2 }}><FaqList items={c.faqs} /></Card></View> : null}
 
         {!staff ? (
           <View style={{ gap: 10 }}>
-            <Button title={t('قدّم على البرنامج ده')} icon="document-text" onPress={() => router.push({ pathname: '/apply', params: { program: p.id } })} />
+            <Button title={t('قدّم الآن')} icon="document-text" onPress={() => router.push({ pathname: '/apply', params: { program: p.id } })} />
             <Button title={t('اسأل مستشار على واتساب')} icon="logo-whatsapp" variant="soft" onPress={() => Linking.openURL(waLink(t('السلام عليكم، عايز أعرف تفاصيل برنامج {0} في {1}', loc(p, 'name'), loc(p.universities, 'name'))))} />
           </View>
         ) : null}

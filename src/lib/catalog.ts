@@ -60,6 +60,7 @@ export interface ProgramFilters {
   language: string | null;
   maxPrice: number | null;
   universityId?: string | null;
+  universityLabel?: string | null;
   scholarshipOnly?: boolean;
   /** Specialisation picked from the full list (a field of study or a whole faculty). */
   topic?: { kind: 'field' | 'faculty'; id: string; label: string } | null;
@@ -99,7 +100,9 @@ export function usePrograms(f: ProgramFilters) {
         .order('price', { ascending: true, nullsFirst: false })
         .range(pageParam, pageParam + PAGE - 1);
       const term = clean(f.search);
-      if (term) q = q.or(`name.ilike.%${term}%,name_en.ilike.%${term}%,faculty.ilike.%${term}%,department.ilike.%${term}%`);
+      // Search the Arabic and English names, the app language's name, and the slug (which contains the university).
+      const slugTerm = term.toLowerCase().replace(/\s+/g, '-');
+      if (term) q = q.or(`name.ilike.%${term}%,name_en.ilike.%${term}%,faculty.ilike.%${term}%,department.ilike.%${term}%,slug.ilike.%${slugTerm}%${lang !== 'ar' && lang !== 'en' ? `,name_${lang}.ilike.%${term}%` : ''}`);
       if (f.degree) q = q.eq('degree', f.degree);
       if (f.language) q = q.eq('language', f.language);
       if (f.maxPrice) q = q.lte('price', f.maxPrice);
@@ -120,17 +123,31 @@ export function usePrograms(f: ProgramFilters) {
   });
 }
 
-export interface TopicOption { kind: 'field' | 'faculty'; id: string; name_ar: string | null; name_en: string | null; programs: number }
+export interface TopicOption { kind: 'field' | 'faculty'; id: string; name_ar: string | null; name_en: string | null; programs: number; label: string }
 
 /** Every specialisation and faculty that has programs, with counts (for the picker). */
 export function useTaxonomy() {
   return useQuery({
-    queryKey: ['catalog-taxonomy'],
+    queryKey: ['catalog-taxonomy', lang],
     staleTime: 6 * 3600_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('catalog_taxonomy');
       if (error) throw error;
-      return ((data || []) as TopicOption[]).map((t) => ({ ...t, programs: Number(t.programs) })).sort((a, b) => b.programs - a.programs);
+      // Names in the app language (the RPC returns Arabic and English only).
+      const names = new Map<string, string>();
+      if (lang !== 'ar' && lang !== 'en') {
+        const [f, s] = await Promise.all([
+          supabase.from('faculty_canonical').select(`id, name_${lang}`),
+          supabase.from('fields_of_study').select(`id, name_${lang}`),
+        ]);
+        for (const r of [...(f.data || []), ...(s.data || [])] as unknown as Record<string, string | null>[]) {
+          const v = r[`name_${lang}`];
+          if (r.id && v) names.set(r.id, v);
+        }
+      }
+      return ((data || []) as TopicOption[])
+        .map((x) => ({ ...x, programs: Number(x.programs), label: (lang === 'ar' ? x.name_ar : names.get(x.id) || x.name_en) || x.name_ar || x.name_en || '' }))
+        .sort((a, b) => b.programs - a.programs);
     },
   });
 }

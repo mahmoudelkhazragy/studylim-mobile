@@ -18,7 +18,7 @@ import { useConversations } from '@/lib/queries';
 import { countryLabel } from '@/lib/crm';
 import { dateShort } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
-import { loc, t, tv } from '@/lib/i18n';
+import { loc, noArabic, t, tv } from '@/lib/i18n';
 
 export type Seg = 'programs' | 'universities' | 'scholarships';
 
@@ -203,7 +203,7 @@ function ScholarshipRow({ x, selected, onPress, onLongPress }: { x: Scholarship;
         <Badge label={`${x.discount_percentage}%`} fg="#fff" bg={colors.gold} />
       </View>
       <T size={12.5} color={colors.muted}>{[loc(x.universities, 'name'), countryLabel(x.country) || x.country, tv(x.degree), tv(x.language)].filter(Boolean).join(' · ')}</T>
-      {x.short_description ? <T size={13.5} numberOfLines={3}>{x.short_description}</T> : null}
+      {noArabic(x.short_description) ? <T size={13.5} numberOfLines={3}>{noArabic(x.short_description)}</T> : null}
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         {x.discounted_price ? <T w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)}</T> : null}
         {x.original_price ? <T size={12} color={colors.faint} style={{ textDecorationLine: 'line-through' }}>{money(x.original_price, x.currency)}</T> : null}

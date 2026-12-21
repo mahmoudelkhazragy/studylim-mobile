@@ -6,7 +6,9 @@ import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type I
 import { money, scholarshipLine, useScholarship } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
 import { dateShort } from '@/lib/format';
-import { chevron, lang, loc, t, tv } from '@/lib/i18n';
+import { chevron, isAr, lang, loc, noArabic, t, tv } from '@/lib/i18n';
+import { useScholarshipContent } from '@/lib/content';
+import { FaqList, RichText } from '@/components/RichText';
 import { SITE, waLink } from '@/lib/public';
 import { useAuth } from '@/lib/auth';
 import { colors, radius } from '@/lib/theme';
@@ -33,12 +35,14 @@ export default function ScholarshipDetail() {
   const { data: x, isLoading } = useScholarship(id);
   const { session, role } = useAuth();
   const staff = !!session && role === 'staff';
+  const scq = useScholarshipContent(x?.id);
+  const sc = scq.data;
   if (isLoading) return <Loading />;
   if (!x) return <Empty icon="ribbon-outline" title={t('المنحة غير متاحة')} />;
 
   const title = loc(x, 'title');
-  const desc = loc(x, 'description') || x.long_description || x.short_description;
-  const req = loc(x, 'requirements');
+  const desc = isAr ? (loc(x, 'description') || x.long_description || x.short_description) : (x as unknown as Record<string, string | null>)[`description_${lang}`] || (x as unknown as Record<string, string | null>).description_en || '';
+  const req = isAr ? loc(x, 'requirements') : (x as unknown as Record<string, string | null>)[`requirements_${lang}`] || (x as unknown as Record<string, string | null>).requirements_en || '';
   const docs = docsList(x.documents_required);
   const expired = x.deadline ? new Date(x.deadline).getTime() < Date.now() : false;
 
@@ -64,7 +68,7 @@ export default function ScholarshipDetail() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {x.degree ? <Badge label={tv(x.degree)} fg={colors.brand} bg={colors.brandSoft} /> : null}
               {x.language ? <Badge label={tv(x.language)} fg="#2F6F9F" bg={colors.infoSoft} /> : null}
-              {x.badge_text ? <Badge label={x.badge_text} fg={colors.warning} bg={colors.warningSoft} /> : null}
+              {noArabic(x.badge_text) ? <Badge label={noArabic(x.badge_text)} fg={colors.warning} bg={colors.warningSoft} /> : null}
               {expired ? <Badge label={t('انتهى موعد التقديم')} fg={colors.danger} bg={colors.dangerSoft} /> : null}
             </View>
             {x.discounted_price ? (
@@ -85,7 +89,14 @@ export default function ScholarshipDetail() {
             <Fact icon="people-outline" label={t('المقاعد المتاحة')} value={x.seats_available} />
           </Card>
 
-          {desc ? <View><SectionTitle>{t('عن المنحة')}</SectionTitle><Card><T size={14.5} selectable style={{ lineHeight: 24 }}>{desc}</T></Card></View> : null}
+          {sc?.about || desc ? <View><SectionTitle>{t('عن المنحة')}</SectionTitle><Card><RichText text={sc?.about || desc || ''} fold={700} /></Card></View> : null}
+          {([[t('مميزات المنحة'), sc?.benefits || []], [t('مين يقدر يقدّم'), sc?.eligibility || []], [t('خطوات التقديم'), sc?.steps || []]] as [string, string[]][]).filter(([, v]) => v.length).map(([title, items]) => (
+            <View key={title}>
+              <SectionTitle>{title}</SectionTitle>
+              <Card style={{ gap: 8 }}>{items.map((x, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 }}><Icon name="checkmark-circle" size={18} color={colors.success} /><T size={14} style={{ flex: 1 }}>{x.replace(/<[^>]+>/g, '')}</T></View>)}</Card>
+            </View>
+          ))}
+          {sc?.faqs.length ? <View><SectionTitle>{t('الأسئلة الشائعة')}</SectionTitle><Card style={{ paddingVertical: 2 }}><FaqList items={sc.faqs} /></Card></View> : null}
           {req ? <View><SectionTitle>{t('الشروط')}</SectionTitle><Card><T size={14} selectable>{req}</T></Card></View> : null}
           {docs.length ? (
             <View>
@@ -93,10 +104,10 @@ export default function ScholarshipDetail() {
               <Card style={{ gap: 8 }}>{docs.map((d) => <View key={d} style={{ flexDirection: 'row', gap: 8 }}><Icon name="document-text-outline" size={18} color={colors.brand} /><T size={14} style={{ flex: 1 }}>{d}</T></View>)}</Card>
             </View>
           ) : null}
-          {x.majors_covered?.length ? (
+          {x.majors_covered?.filter((m) => noArabic(m)).length ? (
             <View>
               <SectionTitle>{t('البرامج المشمولة')}</SectionTitle>
-              <Card style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{x.majors_covered.map((m) => <Badge key={m} label={m} fg={colors.text} bg={colors.bg} />)}</Card>
+              <Card style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{x.majors_covered.filter((m) => noArabic(m)).map((m) => <Badge key={m} label={m} fg={colors.text} bg={colors.bg} />)}</Card>
             </View>
           ) : null}
           {x.university_id ? <Button title={t('شوف برامج الجامعة')} icon="school-outline" variant="ghost" onPress={() => router.push(`/university/${x.university_id}`)} /> : null}

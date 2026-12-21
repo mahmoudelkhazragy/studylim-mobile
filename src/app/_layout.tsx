@@ -160,7 +160,7 @@ export default function RootLayout() {
         <KeyboardProvider>
         <PersistQueryClientProvider
           client={queryClient}
-          persistOptions={{ persister, maxAge: 24 * 3600_000, buster: 'v1', dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' && PERSIST.has(String(q.queryKey[0])), shouldDehydrateMutation: (m) => m.state.isPaused && m.options.mutationKey?.[0] === 'send-text' } }}
+          persistOptions={{ persister, maxAge: 24 * 3600_000, buster: `v2-${lang}`, dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' && PERSIST.has(String(q.queryKey[0])), shouldDehydrateMutation: (m) => m.state.isPaused && m.options.mutationKey?.[0] === 'send-text' } }}
           onSuccess={() => { queryClient.resumePausedMutations().then(() => queryClient.invalidateQueries({ queryKey: ['messages'] })); }}
         >
           <AuthProvider>

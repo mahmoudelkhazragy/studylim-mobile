@@ -56,6 +56,9 @@ export function tv(v?: string | null): string {
   return [...new Set(parts.map((x) => x.split(' أو ').map((y) => t(y)).join(' / ')))].join(', ');
 }
 
+/** Hide a value that exists only in Arabic when the app is in another language (e.g. free-text admin fields). */
+export const noArabic = (v?: string | null) => (!v ? '' : isAr || !/[\u0600-\u06FF]/.test(v) ? v : '');
+
 /** A content field in the app language: name_tr → name_en → name. */
 export function loc<T extends object>(row: T | null | undefined, field: string): string {
   if (!row) return '';

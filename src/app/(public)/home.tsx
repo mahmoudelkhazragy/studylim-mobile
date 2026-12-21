@@ -83,9 +83,9 @@ export default function Home() {
           <Header title={t('تخصصات مطلوبة')} onAll={() => openCatalog()} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
             {fields.map((f) => (
-              <Tap key={f.id} onPress={() => openCatalog({ topicKind: f.kind, topicId: f.id, topicLabel: (isAr ? f.name_ar : f.name_en) || f.name_ar || '' })} style={s.field}>
+              <Tap key={f.id} onPress={() => openCatalog({ topicKind: f.kind, topicId: f.id, topicLabel: f.label })} style={s.field}>
                 <View style={s.fieldIcon}><Icon name={iconFor(f.name_ar || '')} size={24} color={colors.brand} /></View>
-                <T w="semibold" size={13} numberOfLines={2} style={{ textAlign: 'center' }}>{(isAr ? f.name_ar : f.name_en) || f.name_ar}</T>
+                <T w="semibold" size={13} numberOfLines={2} style={{ textAlign: 'center' }}>{f.label}</T>
                 <T size={11.5} color={colors.muted}>{f.programs}{' '}{t('برنامج')}</T>
               </Tap>
             ))}

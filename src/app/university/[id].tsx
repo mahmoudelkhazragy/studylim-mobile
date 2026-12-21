@@ -10,6 +10,8 @@ import { Badge, Button, Card, Chip, Empty, Icon, Loading, SearchBar, T, Tap, typ
 import { DEGREES, money, universityUrl, usePrograms, useGallery, useUniversity, useUniversityScholarships } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
 import { isAr, loc, t, tv } from '@/lib/i18n';
+import { useUniversityContent } from '@/lib/content';
+import { FaqList, RichText } from '@/components/RichText';
 import { waLink } from '@/lib/public';
 import { toggleSaved, useSaved } from '@/lib/saved';
 import { useAuth } from '@/lib/auth';
@@ -45,6 +47,8 @@ export default function UniversityDetail() {
   const q = usePrograms({ search: deferred, degree, universityId: id || '00000000-0000-0000-0000-000000000000', country: null, language: null, maxPrice: null });
   const sch = useUniversityScholarships(id || null);
   const gal = useGallery(id || null);
+  const ucq = useUniversityContent(id || null);
+  const uc = ucq.data;
   const saved = useSaved();
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
 
@@ -52,7 +56,7 @@ export default function UniversityDetail() {
   if (!u) return <Empty icon="business-outline" title={t('الجامعة غير موجودة')} />;
   const url = universityUrl(u);
   const name = loc(u, 'name');
-  const desc = loc(u, 'description');
+  const desc = isAr ? loc(u, 'description') : (loc(u, 'description') !== (u as { description?: string | null }).description ? loc(u, 'description') : '');
   const photos = gal.data || [];
   const tabs: [Tab, string][] = [['overview', t('نظرة عامة')], ['programs', t('البرامج')], ['scholarships', t('المنح')], ...(photos.length ? [['photos', t('الصور')] as [Tab, string]] : [])];
   const isSaved = saved.universities.includes(u.id);
@@ -83,7 +87,7 @@ export default function UniversityDetail() {
 
   const overview = (
     <View style={{ paddingHorizontal: 12, gap: 12 }}>
-      {desc ? <Card><T size={14.5} selectable style={{ lineHeight: 24 }}>{desc}</T></Card> : null}
+      {uc?.about || desc ? <Card><RichText text={uc?.about || desc} fold={700} /></Card> : null}
       <Card style={{ paddingVertical: 4 }}>
         <Fact icon="location-outline" label={t('المدينة')} value={[tv(u.city), countryLabel(u.country)].filter(Boolean).join(' · ')} />
         <Fact icon="calendar-outline" label={t('سنة التأسيس')} value={u.established_year} />
@@ -110,6 +114,17 @@ export default function UniversityDetail() {
           {photos.slice(0, 8).map((g) => <Tap key={g.id} onPress={() => setTab('photos')}><Image source={g.image_url} style={{ width: 180, height: 120, borderRadius: radius.md }} contentFit="cover" /></Tap>)}
         </ScrollView>
       ) : null}
+      {([
+        [t('مميزات الجامعة'), uc?.advantages || ''],
+        [t('شروط القبول'), uc?.admission || ''],
+        [t('الرسوم والدفع'), uc?.fees || ''],
+        [t('الحياة الجامعية'), uc?.campus || ''],
+        [t('السكن'), uc?.housing || ''],
+        [t('التصنيف'), uc?.ranking || ''],
+      ] as [string, string][]).filter(([, v]) => v).map(([title, body]) => (
+        <View key={title} style={{ gap: 6 }}><T w="bold" size={16}>{title}</T><Card><RichText text={body} fold={450} /></Card></View>
+      ))}
+      {uc?.faqs.length ? <View style={{ gap: 6 }}><T w="bold" size={16}>{t('الأسئلة الشائعة')}</T><Card style={{ paddingVertical: 2 }}><FaqList items={uc.faqs} /></Card></View> : null}
       <Tap onPress={() => setTab('programs')} style={s.more}>
         <Icon name="school" size={20} color={colors.brand} />
         <T w="semibold" color={colors.brand} style={{ flex: 1 }}>{t('تصفح كل برامج الجامعة')}</T>

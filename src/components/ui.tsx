@@ -1,3 +1,4 @@
+import type React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import type { ComponentProps, ReactNode } from 'react';
@@ -65,7 +66,7 @@ export function UnreadDot({ count }: { count: number }) {
   );
 }
 
-export function SearchBar({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+export function SearchBar({ value, onChange, placeholder, onFocus, onBlur, onSubmit, inputRef }: { value: string; onChange: (v: string) => void; placeholder: string; onFocus?: () => void; onBlur?: () => void; onSubmit?: () => void; inputRef?: React.Ref<React.ComponentRef<typeof TextInput>> }) {
   return (
     <View style={s.search}>
       <Icon name="search" size={18} color={colors.faint} />
@@ -77,6 +78,10 @@ export function SearchBar({ value, onChange, placeholder }: { value: string; onC
         style={[s.searchInput, { fontFamily: fonts.regular }]}
         returnKeyType="search"
         autoCorrect={false}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onSubmitEditing={onSubmit}
+        ref={inputRef}
       />
       {value ? <Tap onPress={() => onChange('')} hitSlop={10}><Icon name="close-circle" size={18} color={colors.faint} /></Tap> : null}
     </View>
