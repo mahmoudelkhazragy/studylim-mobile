@@ -42,7 +42,13 @@ jobs:
           EXPO_APPLE_TEAM_ID: 6PMY527LP2
           EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
         run: |
-          if [ -n "$ASC_API_KEY_P8" ]; then printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"; export EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8"; fi
+          if [ -n "$ASC_API_KEY_P8" ]; then
+            # Rebuild a clean PKCS#8 file whatever line breaks or spaces the pasted secret lost or gained.
+            B64=$(printf '%s' "$ASC_API_KEY_P8" | sed 's/-----[A-Z ]*-----//g' | tr -d ' \r\n\t')
+            { echo '-----BEGIN PRIVATE KEY-----'; printf '%s' "$B64" | fold -w 64; echo; echo '-----END PRIVATE KEY-----'; } > "$RUNNER_TEMP/asc.p8"
+            openssl pkey -in "$RUNNER_TEMP/asc.p8" -noout 2>/dev/null && echo "ASC key: valid PKCS#8 (${#B64} base64 chars)" || echo "::warning::ASC key does not parse as a private key (${#B64} base64 chars)"
+            export EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8"
+          fi
           need_asc() { test -n "$ASC_API_KEY_P8" && test -n "$EXPO_ASC_KEY_ID" && test -n "$EXPO_ASC_ISSUER_ID" || { echo "::error::Add ASC_API_KEY_P8, ASC_KEY_ID and ASC_ISSUER_ID repository secrets first"; exit 1; }; }
           test -n "$EXPO_TOKEN" || { echo "::error::Add the EXPO_TOKEN repository secret first"; exit 1; }
           case "${{ github.event.inputs.task }}" in
