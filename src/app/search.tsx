@@ -7,7 +7,7 @@ import { Cover } from '@/components/Visual';
 import { Empty, Icon, Loading, SearchBar, SectionTitle, T, Tap } from '@/components/ui';
 import { SCH_COLS, UNI_COLS, type Program, type Scholarship, type University } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
-import { chevron, loc, locCols, t, tv } from '@/lib/i18n';
+import { chevron, loc, locCols, t, tv, schTitle } from '@/lib/i18n';
 import { articleImage, type Article } from '@/lib/public';
 import { supabase } from '@/lib/supabase';
 import { colors, radius } from '@/lib/theme';
@@ -75,7 +75,7 @@ export default function Search() {
             {d.scholarships.map((x) => (
               <Tap key={x.id} onPress={() => router.push(`/scholarship/${x.id}`)} style={s.row}>
                 <View style={s.pct}><T w="bold" color="#fff">{x.discount_percentage}%</T></View>
-                <View style={{ flex: 1 }}><T w="semibold" numberOfLines={2}>{loc(x, 'title')}</T><T size={12.5} color={colors.muted}>{loc(x.universities, 'name')}</T></View>
+                <View style={{ flex: 1 }}><T w="semibold" numberOfLines={2}>{schTitle(x)}</T><T size={12.5} color={colors.muted}>{loc(x.universities, 'name')}</T></View>
               </Tap>
             ))}
           </View>

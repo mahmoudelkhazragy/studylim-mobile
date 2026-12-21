@@ -9,12 +9,15 @@ import { money, useScholarships, useTaxonomy } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
 import { articleImage, useArticles, useCatalogCounts, useFeaturedUniversities, waLink } from '@/lib/public';
 import { colors, radius } from '@/lib/theme';
-import { chevron, isAr, loc, t, tv } from '@/lib/i18n';
+import { chevron, isAr, loc, t, tv, schTitle, articleCategory } from '@/lib/i18n';
 
 const FIELD_ICON: [RegExp, IconName][] = [
-  [/أسنان/, 'happy-outline'], [/طب|تمريض|صحة|صيدل|علاج/, 'medkit-outline'], [/هندس|حاسوب|برمج|معلومات|ذكاء/, 'hardware-chip-outline'],
-  [/إدار|أعمال|اقتصاد|محاسب|تسويق|مال/, 'briefcase-outline'], [/عمار|تصميم|فنون|ديكور/, 'color-palette-outline'], [/قانون|حقوق/, 'scale-outline'],
-  [/نفس|اجتماع|تربي|تعليم/, 'people-outline'], [/إعلام|صحاف|اتصال/, 'megaphone-outline'], [/طيران|طيار/, 'airplane-outline'],
+  [/أسنان|dent/i, 'happy-outline'], [/عمار|architect|تصميم|design|فنون|art|ديكور|interior/i, 'color-palette-outline'],
+  [/كهرب|electric|إلكترون|electron/i, 'flash-outline'], [/مدني|civil|إنشاء|construct/i, 'construct-outline'], [/ميكانيك|mechan/i, 'cog-outline'],
+  [/طب|تمريض|صحة|صيدل|علاج|medic|nurs|pharm|health/i, 'medkit-outline'], [/حاسوب|كمبيوتر|برمج|معلومات|ذكاء|comput|software|data/i, 'hardware-chip-outline'],
+  [/إدار|أعمال|اقتصاد|محاسب|تسويق|مال|business|econ|manag|account|market|financ/i, 'briefcase-outline'], [/قانون|حقوق|law/i, 'scale-outline'],
+  [/نفس|اجتماع|تربي|تعليم|psych|soci|educat/i, 'people-outline'], [/إعلام|صحاف|اتصال|media|journal|commun/i, 'megaphone-outline'],
+  [/طيران|طيار|aviat|aero|pilot/i, 'airplane-outline'], [/هندس|engineer/i, 'build-outline'],
 ];
 const iconFor = (name: string): IconName => FIELD_ICON.find(([r]) => r.test(name))?.[1] || 'school-outline';
 
@@ -84,7 +87,7 @@ export default function Home() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
             {fields.map((f) => (
               <Tap key={f.id} onPress={() => openCatalog({ topicKind: f.kind, topicId: f.id, topicLabel: f.label })} style={s.field}>
-                <View style={s.fieldIcon}><Icon name={iconFor(f.name_ar || '')} size={24} color={colors.brand} /></View>
+                <View style={s.fieldIcon}><Icon name={iconFor(`${f.name_ar || ''} ${f.name_en || ''}`)} size={24} color={colors.brand} /></View>
                 <T w="semibold" size={13} numberOfLines={2} style={{ textAlign: 'center' }}>{f.label}</T>
                 <T size={11.5} color={colors.muted}>{f.programs}{' '}{t('برنامج')}</T>
               </Tap>
@@ -138,7 +141,7 @@ export default function Home() {
                   <View style={s.schPct}><T w="bold" size={20} color="#fff" style={{ lineHeight: 24 }}>{x.discount_percentage}%</T><T size={11} color="#fff">{t('خصم')}</T></View>
                 </Cover>
                 <View style={{ padding: 12, gap: 2 }}>
-                  <T w="semibold" size={14} numberOfLines={2}>{loc(x, 'title')}</T>
+                  <T w="semibold" size={14} numberOfLines={2}>{schTitle(x)}</T>
                   <T size={12} color={colors.muted} numberOfLines={1}>{[loc(x.universities, 'name'), tv(x.degree)].filter(Boolean).join(' · ')}</T>
                   {x.discounted_price ? <T size={13} w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)}{' '}{t('سنوياً')}</T> : null}
                 </View>
@@ -154,7 +157,7 @@ export default function Home() {
           <View style={[s.head, { paddingHorizontal: 0 }]}><T w="bold" size={18} style={{ flex: 1 }}>{t('دليلك للدراسة بالخارج')}</T><Tap onPress={() => router.push('/articles')} hitSlop={8}><T size={13.5} w="semibold" color={colors.brand}>{t('كل المقالات')}</T></Tap></View>
           {arts.data[0] ? (
             <Tap onPress={() => router.push(`/article/${arts.data[0].slug}`)} style={s.artBig}>
-              <Cover uri={articleImage(arts.data[0])} seed={arts.data[0].id} icon="newspaper" label={arts.data[0].category} style={{ height: 170 }} />
+              <Cover uri={articleImage(arts.data[0])} seed={arts.data[0].id} icon="newspaper" label={articleCategory(arts.data[0].category)} style={{ height: 170 }} />
               <View style={{ padding: 14, gap: 4 }}>
                 <T w="bold" size={16}>{loc(arts.data[0], 'title')}</T>
                 {loc(arts.data[0], 'excerpt') ? <T size={13} color={colors.muted} numberOfLines={2}>{loc(arts.data[0], 'excerpt')}</T> : null}

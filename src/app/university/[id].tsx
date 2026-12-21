@@ -9,7 +9,7 @@ import { Cover } from '@/components/Visual';
 import { Badge, Button, Card, Chip, Empty, Icon, Loading, SearchBar, T, Tap, type IconName } from '@/components/ui';
 import { DEGREES, money, universityUrl, usePrograms, useGallery, useUniversity, useUniversityScholarships } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
-import { isAr, loc, t, tv } from '@/lib/i18n';
+import { isAr, loc, t, tv, schTitle } from '@/lib/i18n';
 import { useUniversityContent } from '@/lib/content';
 import { FaqList, RichText } from '@/components/RichText';
 import { waLink } from '@/lib/public';
@@ -140,7 +140,7 @@ export default function UniversityDetail() {
         <Tap key={x.id} onPress={() => router.push(`/scholarship/${x.id}`)} style={s.sch}>
           <View style={s.pct}><T w="bold" size={18} color="#fff" style={{ lineHeight: 22 }}>{x.discount_percentage}%</T></View>
           <View style={{ flex: 1, gap: 2 }}>
-            <T w="semibold" size={14.5} numberOfLines={2}>{loc(x, 'title')}</T>
+            <T w="semibold" size={14.5} numberOfLines={2}>{schTitle(x)}</T>
             <T size={12.5} color={colors.muted}>{[tv(x.degree), tv(x.language)].filter(Boolean).join(' · ')}</T>
             {x.discounted_price ? <T size={13} w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)} {t('سنوياً')}</T> : null}
           </View>

@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -18,7 +18,7 @@ import { useConversations } from '@/lib/queries';
 import { countryLabel } from '@/lib/crm';
 import { dateShort } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
-import { loc, noArabic, t, tv } from '@/lib/i18n';
+import { loc, noArabic, t, tv, schTitle } from '@/lib/i18n';
 
 export type Seg = 'programs' | 'universities' | 'scholarships';
 
@@ -32,6 +32,17 @@ export function Catalog({ staff, initialSeg, initialTopic, initialSearch }: { st
   const togglePrograms = (p: Program) => { Haptics.selectionAsync().catch(() => undefined); setBasket((b) => ({ ...b, programs: b.programs.some((x) => x.id === p.id) ? b.programs.filter((x) => x.id !== p.id) : [...b.programs, p] })); };
   const toggleSch = (x: Scholarship) => { Haptics.selectionAsync().catch(() => undefined); setBasket((b) => ({ ...b, scholarships: b.scholarships.some((y) => y.id === x.id) ? b.scholarships.filter((y) => y.id !== x.id) : [...b.scholarships, x] })); };
   const count = basket.programs.length + basket.scholarships.length;
+  // What each list currently shows, so "Select all" can take the visible results (filters/search applied).
+  const [visible, setVisible] = useState<{ programs: Program[]; scholarships: Scholarship[] }>({ programs: [], scholarships: [] });
+  const shown = seg === 'scholarships' ? visible.scholarships : visible.programs;
+  const allOn = shown.length > 0 && shown.slice(0, MAX_PICK).every((x) => (seg === 'scholarships' ? basket.scholarships : basket.programs).some((y) => y.id === x.id));
+  const selectAll = () => {
+    Haptics.selectionAsync().catch(() => undefined);
+    setBasket((b) => {
+      if (seg === 'scholarships') return { ...b, scholarships: allOn ? [] : visible.scholarships.slice(0, MAX_PICK) };
+      return { ...b, programs: allOn ? [] : visible.programs.slice(0, MAX_PICK) };
+    });
+  };
   return (
     <View style={{ flex: 1 }}>
       <View style={s.seg}>
@@ -41,17 +52,17 @@ export function Catalog({ staff, initialSeg, initialTopic, initialSearch }: { st
           </Tap>
         ))}
       </View>
-      {seg === 'programs' ? <ProgramsList initialTopic={initialTopic} initialSearch={initialSearch} picking={picking} basket={basket} toggle={togglePrograms} onStartPick={(p) => { setPicking(true); togglePrograms(p); }} />
-        : seg === 'universities' ? <UniversitiesList /> : <ScholarshipsList picking={picking} basket={basket} toggle={toggleSch} onStartPick={(x) => { setPicking(true); toggleSch(x); }} />}
+      {seg === 'programs' ? <ProgramsList initialTopic={initialTopic} initialSearch={initialSearch} onRows={(r) => setVisible((v) => ({ ...v, programs: r }))} picking={picking} basket={basket} toggle={togglePrograms} onStartPick={(p) => { setPicking(true); togglePrograms(p); }} />
+        : seg === 'universities' ? <UniversitiesList /> : <ScholarshipsList onRows={(r) => setVisible((v) => ({ ...v, scholarships: r }))} picking={picking} basket={basket} toggle={toggleSch} onStartPick={(x) => { setPicking(true); toggleSch(x); }} />}
       {seg !== 'universities' ? (
-        picking ? <BasketBar staff={staff} basket={basket} count={count} onDone={() => { setPicking(false); setBasket({ programs: [], scholarships: [] }); }} />
+        picking ? <BasketBar staff={staff} basket={basket} count={count} allOn={allOn} canAll={shown.length > 0} onSelectAll={selectAll} onDone={() => { setPicking(false); setBasket({ programs: [], scholarships: [] }); }} />
           : <Tap onPress={() => setPicking(true)} style={s.pickFab}><Icon name="document-text-outline" size={20} color="#fff" /><T w="semibold" size={13.5} color="#fff">{t('عرض PDF')}</T></Tap>
       ) : null}
     </View>
   );
 }
 
-function BasketBar({ staff, basket, count, onDone }: { staff: boolean; basket: Basket; count: number; onDone: () => void }) {
+function BasketBar({ staff, basket, count, allOn, canAll, onSelectAll, onDone }: { staff: boolean; basket: Basket; count: number; allOn: boolean; canAll: boolean; onSelectAll: () => void; onDone: () => void }) {
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState<'share' | 'send' | null>(null);
   const [pickConv, setPickConv] = useState(false);
@@ -79,6 +90,7 @@ function BasketBar({ staff, basket, count, onDone }: { staff: boolean; basket: B
     <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <T w="semibold" size={14} style={{ flex: 1 }}>{count ? t('{0} في العرض', [basket.programs.length ? t('{0} برنامج', basket.programs.length) : '', basket.scholarships.length ? t('{0} منحة', basket.scholarships.length) : ''].filter(Boolean).join(' + ')) : t('اختار برامج أو منح للعرض')}</T>
+        {canAll ? <Tap onPress={onSelectAll} hitSlop={8}><T w="semibold" color={colors.brand}>{allOn ? t('إلغاء التحديد') : t('تحديد الكل')}</T></Tap> : null}
         <Tap onPress={onDone} hitSlop={8}><T w="semibold" color={colors.danger}>{t('إلغاء')}</T></Tap>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -115,13 +127,16 @@ function ConversationPicker({ visible, onClose, onPick }: { visible: boolean; on
   );
 }
 
-type PickProps<T> = { picking: boolean; basket: Basket; toggle: (x: T) => void; onStartPick: (x: T) => void };
+type PickProps<T> = { picking: boolean; basket: Basket; toggle: (x: T) => void; onStartPick: (x: T) => void; onRows: (rows: T[]) => void };
+/** A PDF offer stays readable: "Select all" takes at most this many of the shown results. */
+const MAX_PICK = 30;
 
-function ProgramsList({ picking, basket, toggle, onStartPick, initialTopic, initialSearch }: PickProps<Program> & { initialTopic?: ProgramFilters['topic']; initialSearch?: string }) {
+function ProgramsList({ picking, basket, toggle, onStartPick, onRows, initialTopic, initialSearch }: PickProps<Program> & { initialTopic?: ProgramFilters['topic']; initialSearch?: string }) {
   const [f, setF] = useState<ProgramFilters>({ ...EMPTY_FILTERS, topic: initialTopic || null, search: initialSearch || '' });
   const deferred = useDeferredValue(f);
   const q = usePrograms(deferred);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
+  useEffect(() => { onRows(rows); }, [rows]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <View style={s.head}><ProgramFilterBar f={f} set={setF} /></View>
@@ -199,7 +214,7 @@ function ScholarshipRow({ x, selected, onPress, onLongPress }: { x: Scholarship;
       {x.card_image_url || x.universities?.cover_image_url ? <Cover uri={x.card_image_url || x.universities?.cover_image_url} seed={x.id} icon="ribbon" style={{ height: 110, marginHorizontal: -12, marginTop: -12, marginBottom: 4 }} overlay /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {selected !== undefined ? <Icon name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={selected ? colors.brand : colors.faint} /> : null}
-        <T w="semibold" size={15} style={{ flex: 1 }} numberOfLines={2}>{loc(x, 'title')}</T>
+        <T w="semibold" size={15} style={{ flex: 1 }} numberOfLines={2}>{schTitle(x)}</T>
         <Badge label={`${x.discount_percentage}%`} fg="#fff" bg={colors.gold} />
       </View>
       <T size={12.5} color={colors.muted}>{[loc(x.universities, 'name'), countryLabel(x.country) || x.country, tv(x.degree), tv(x.language)].filter(Boolean).join(' · ')}</T>
@@ -213,10 +228,11 @@ function ScholarshipRow({ x, selected, onPress, onLongPress }: { x: Scholarship;
   );
 }
 
-function ScholarshipsList({ picking, basket, toggle, onStartPick }: PickProps<Scholarship>) {
+function ScholarshipsList({ picking, basket, toggle, onStartPick, onRows }: PickProps<Scholarship>) {
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
   const q = useScholarships(deferred);
+  useEffect(() => { onRows(q.data || []); }, [q.data]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <View style={s.head}><SearchBar value={search} onChange={setSearch} placeholder={t('ابحث في المنح')} /></View>

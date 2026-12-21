@@ -90,3 +90,24 @@ export async function reloadApp() {
 }
 
 export const hasChosenLanguage = () => !!readPrefs().chosenLang;
+
+const UNI_WORD = /(university|universit|üniversite|университет|دانشگاه|uniwersitet|universiteti|جامعة)/i;
+/** Scholarship titles in other languages were generated as "<University> N - <programs> - <language> - 2026".
+ *  The university is shown next to the title, so drop it, the counter and the stale year. */
+export function schTitle<R extends object>(x: R | null | undefined): string {
+  let v = loc(x, 'title') || '';
+  const parts = v.split(/\s+-\s+/);
+  if (parts.length > 1 && UNI_WORD.test(parts[0])) parts.shift();
+  if (parts.length > 1 && /^\s*20\d\d\s*$/.test(parts[parts.length - 1])) parts.pop();
+  v = parts.join(' - ').trim();
+  return v;
+}
+
+const ARTICLE_CATS: Record<string, string> = { 'seo-engine': 'أدلة الدراسة', guide: 'أدلة الدراسة', guides: 'أدلة الدراسة', news: 'أخبار', universities: 'جامعات' };
+/** Article category in the app language; internal pipeline tags (seo-engine) map to a real category. */
+export function articleCategory(c?: string | null): string {
+  if (!c) return '';
+  const ar = ARTICLE_CATS[c.toLowerCase()] || c;
+  if (!/[\u0600-\u06FF]/.test(ar)) return '';
+  return t(ar);
+}

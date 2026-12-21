@@ -5,7 +5,7 @@ import { WebView } from 'react-native-webview';
 import { Empty, Icon, Loading, Tap } from '@/components/ui';
 import { articleHtml, firstImage, SITE, useArticle } from '@/lib/public';
 import { colors } from '@/lib/theme';
-import { lang, loc, t } from '@/lib/i18n';
+import { lang, loc, t, articleCategory } from '@/lib/i18n';
 
 export default function ArticleScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -19,7 +19,7 @@ export default function ArticleScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.card }}>
       <Stack.Screen options={{ title: '', headerRight: () => <Tap onPress={() => Share.share({ message: `${loc(a, 'title')}\n${url}` })} hitSlop={8}><Icon name="share-outline" size={22} color={colors.brand} /></Tap> }} />
-      <Cover uri={a.cover_image_url || firstImage(a.content)} seed={a.id} icon="newspaper" label={a.category} style={{ width: '100%', height: 200 }} />
+      <Cover uri={a.cover_image_url || firstImage(a.content)} seed={a.id} icon="newspaper" label={articleCategory(a.category)} style={{ width: '100%', height: 200 }} />
       <WebView
         originWhitelist={['*']}
         source={{ html: articleHtml(loc(a, 'title'), body, colors.isDark), baseUrl: SITE }}

@@ -6,7 +6,7 @@ import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type I
 import { money, scholarshipLine, useScholarship } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
 import { dateShort } from '@/lib/format';
-import { chevron, isAr, lang, loc, noArabic, t, tv } from '@/lib/i18n';
+import { chevron, isAr, lang, loc, noArabic, t, tv, schTitle } from '@/lib/i18n';
 import { useScholarshipContent } from '@/lib/content';
 import { FaqList, RichText } from '@/components/RichText';
 import { SITE, waLink } from '@/lib/public';
@@ -40,7 +40,7 @@ export default function ScholarshipDetail() {
   if (isLoading) return <Loading />;
   if (!x) return <Empty icon="ribbon-outline" title={t('المنحة غير متاحة')} />;
 
-  const title = loc(x, 'title');
+  const title = schTitle(x);
   const desc = isAr ? (loc(x, 'description') || x.long_description || x.short_description) : (x as unknown as Record<string, string | null>)[`description_${lang}`] || (x as unknown as Record<string, string | null>).description_en || '';
   const req = isAr ? loc(x, 'requirements') : (x as unknown as Record<string, string | null>)[`requirements_${lang}`] || (x as unknown as Record<string, string | null>).requirements_en || '';
   const docs = docsList(x.documents_required);

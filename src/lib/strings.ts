@@ -422,6 +422,11 @@ const RAW: Record<string, [string, string, string, string, string, string]> = {
   "خريف {0}": ["Fall {0}", "Güz {0}", "Осень {0}", "پاییز {0}", "Güýz {0}", "Kuz {0}"],
   "ربيع {0}": ["Spring {0}", "Bahar {0}", "Весна {0}", "بهار {0}", "Ýaz {0}", "Bahor {0}"],
   "صيف {0}": ["Summer {0}", "Yaz {0}", "Лето {0}", "تابستان {0}", "Tomus {0}", "Yoz {0}"],
+  "أدلة الدراسة": ["Study guides", "Eğitim rehberleri", "Гиды по учёбе", "راهنمای تحصیل", "Okuw gollanmalary", "Oʻqish qoʻllanmalari"],
+  "أخبار": ["News", "Haberler", "Новости", "اخبار", "Habarlar", "Yangiliklar"],
+  "جامعات": ["Universities", "Üniversiteler", "Университеты", "دانشگاه‌ها", "Uniwersitetler", "Universitetlar"],
+  "تحديد الكل": ["Select all", "Tümünü seç", "Выбрать все", "انتخاب همه", "Hemmesini saýla", "Hammasini tanlash"],
+  "إلغاء التحديد": ["Deselect all", "Seçimi kaldır", "Снять выбор", "لغو انتخاب", "Saýlawy aýyr", "Tanlovni bekor qilish"],
 };
 
 export const STRINGS: Record<string, Row> = Object.fromEntries(Object.entries(RAW).map(([k, v]) => [k, Object.fromEntries(L.map((l, i) => [l, v[i]])) as Row]));
