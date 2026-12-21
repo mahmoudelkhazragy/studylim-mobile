@@ -110,6 +110,8 @@ await step('age rating (all none)', async () => {
   }
   for (const k of ['alcoholTobaccoOrDrugUseOrReferences', 'contests', 'gamblingSimulated', 'horrorOrFearThemes', 'matureOrSuggestiveThemes', 'medicalOrTreatmentInformation', 'profanityOrCrudeHumor', 'sexualContentGraphicAndNudity', 'sexualContentOrNudity', 'violenceCartoonOrFantasy', 'violenceRealistic', 'violenceRealisticProlongedGraphicOrSadistic']) attrs[k] ??= 'NONE';
   for (const k of ['gambling', 'unrestrictedWebAccess', 'lootBox']) attrs[k] ??= false;
+  // Overrides are not questions: leave them alone (Apple rejects setting both versions).
+  for (const k of Object.keys(attrs)) if (/override/i.test(k)) delete attrs[k];
   delete attrs.kidsAgeBand;
   await api('PATCH', `/v1/ageRatingDeclarations/${d.id}`, { data: { type: 'ageRatingDeclarations', id: d.id, attributes: attrs } });
   return `${Object.keys(attrs).length} answers`;
