@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'update | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | fetch-apk | status'
+        description: 'update | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-metadata | fetch-apk | status'
         required: true
         default: update
       message:
@@ -62,6 +62,7 @@ jobs:
               need_asc; sudo apt-get install -y -qq expect >/dev/null
               expect scripts/ios-credentials.exp ;;
             ios-store)     need_asc; npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait ;;
+            asc-metadata)  need_asc; node scripts/asc-metadata.mjs ;;
             ios-submit)    need_asc; APP_ID=$(node scripts/asc-app-id.mjs); echo "App Store Connect app id: $APP_ID"
                            jq --arg id "$APP_ID" --arg kp "$EXPO_ASC_API_KEY_PATH" --arg ki "$EXPO_ASC_KEY_ID" --arg is "$EXPO_ASC_ISSUER_ID" '.submit.production.ios += {ascAppId: $id, ascApiKeyPath: $kp, ascApiKeyId: $ki, ascApiKeyIssuerId: $is}' eas.json > eas.tmp && mv eas.tmp eas.json
                            npx eas-cli@latest submit --platform ios --profile production --latest --non-interactive ;;
