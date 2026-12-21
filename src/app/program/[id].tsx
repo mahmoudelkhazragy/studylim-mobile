@@ -10,7 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { waLink } from '@/lib/public';
 import { toggleCompare, toggleSaved, useSaved } from '@/lib/saved';
 import { colors } from '@/lib/theme';
-import { isAr, loc, noArabic, t, tv } from '@/lib/i18n';
+import { isAr, lang, loc, noArabic, t, tv } from '@/lib/i18n';
 import { useProgramContent } from '@/lib/content';
 import { FaqList, RichText } from '@/components/RichText';
 
@@ -23,6 +23,24 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value?: s
       <T w="semibold" size={14}>{value}</T>
     </View>
   );
+}
+
+/** Faculty in the app language: the canonical faculty's translation, else the raw value if it fits the language. */
+function facultyName(p: any): string | undefined {
+  const f = p?.faculty_ref as Record<string, string | null> | null | undefined;
+  const v = f?.[`name_${lang}`] || (isAr ? f?.name_ar : f?.name_en) || '';
+  if (v) return v;
+  const raw: string = p?.faculty || '';
+  return isAr ? (/[\u0600-\u06FF]/.test(raw) ? raw : undefined) : noArabic(raw) || undefined;
+}
+
+/** "Fall 2027" → "خريف 2027" (in the app language). */
+function termLabel(v?: string | null): string | undefined {
+  if (!v) return undefined;
+  const m = /^(Fall|Spring|Summer)\s+(\d{4})$/i.exec(v.trim());
+  if (!m) return v;
+  const k = m[1].toLowerCase();
+  return t(k === 'fall' ? 'خريف {0}' : k === 'spring' ? 'ربيع {0}' : 'صيف {0}', m[2]);
 }
 
 export default function ProgramDetail() {
@@ -80,8 +98,8 @@ export default function ProgramDetail() {
           <Fact icon="cash-outline" label={t('السعر عند الدفع كاش')} value={p.cash_price ? money(p.cash_price, p.price_currency) : null} />
           <Fact icon="wallet-outline" label={t('رسوم التأمين (العربون)')} value={p.deposit_fee ? money(p.deposit_fee, p.price_currency) : null} />
           <Fact icon="language-outline" label={t('السنة التحضيرية')} value={p.prep_school_fee ? money(p.prep_school_fee, p.price_currency) : null} />
-          <Fact icon="library-outline" label={t('الكلية')} value={noArabic(p.faculty)} />
-          <Fact icon="calendar-outline" label={t('نظام الرسوم')} value={p.tuition_term} />
+          <Fact icon="library-outline" label={t('الكلية')} value={facultyName(p)} />
+          <Fact icon="calendar-outline" label={t('الرسوم لدفعة')} value={termLabel(p.tuition_term)} />
         </Card>
 
         {c?.summary ? <T size={14.5} color={colors.muted} style={{ lineHeight: 23 }}>{c.summary}</T> : null}
