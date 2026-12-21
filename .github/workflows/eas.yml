@@ -63,7 +63,7 @@ jobs:
               expect scripts/ios-credentials.exp ;;
             ios-store)     need_asc; npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait ;;
             ios-submit)    need_asc; APP_ID=$(node scripts/asc-app-id.mjs); echo "App Store Connect app id: $APP_ID"
-                           jq --arg id "$APP_ID" '.submit.production.ios.ascAppId = $id' eas.json > eas.tmp && mv eas.tmp eas.json
+                           jq --arg id "$APP_ID" --arg kp "$EXPO_ASC_API_KEY_PATH" --arg ki "$EXPO_ASC_KEY_ID" --arg is "$EXPO_ASC_ISSUER_ID" '.submit.production.ios += {ascAppId: $id, ascApiKeyPath: $kp, ascApiKeyId: $ki, ascApiKeyIssuerId: $is}' eas.json > eas.tmp && mv eas.tmp eas.json
                            npx eas-cli@latest submit --platform ios --profile production --latest --non-interactive ;;
             status)        npx eas-cli@latest build:list --limit 6 --non-interactive ;;
             fetch-apk)
