@@ -41,6 +41,25 @@ export default function Offer() {
 
   const student = conv.data ? contactName(conv.data) : '';
   const phone = digitsOnly(conv.data?.inbox_contacts?.phone);
+  // "Select all" takes what the filters currently show (up to MAX); tapping again clears them.
+  const shownSch = schs.data || [];
+  const allProgramsOn = rows.length > 0 && rows.slice(0, MAX).every((p) => picked.some((x) => x.id === p.id));
+  const allSchOn = shownSch.length > 0 && shownSch.every((x) => pickedSch.some((y) => y.id === x.id));
+  const selectAll = () => {
+    Haptics.selectionAsync().catch(() => undefined);
+    if (seg === 'scholarships') { setPickedSch(allSchOn ? [] : shownSch); return; }
+    if (allProgramsOn) { setPicked([]); return; }
+    setPicked(rows.slice(0, MAX));
+    if (rows.length > MAX) Alert.alert(`تم تحديد أول ${MAX} برامج`, `الحد الأقصى ${MAX} برامج في العرض الواحد. ضيّق الفلاتر لو عايز برامج معينة.`);
+  };
+  const SelectAllRow = ({ count, on }: { count: number; on: boolean }) => (
+    count ? (
+      <Tap onPress={selectAll} style={s.allRow} hitSlop={6}>
+        <Icon name={on ? 'checkmark-done-circle' : 'checkmark-circle-outline'} size={20} color={colors.brand} />
+        <T w="semibold" size={14} color={colors.brand}>{on ? 'إلغاء تحديد الكل' : `تحديد الكل (${seg === 'programs' ? Math.min(count, MAX) : count})`}</T>
+      </Tap>
+    ) : null
+  );
   const toggle = (p: Program) => {
     Haptics.selectionAsync().catch(() => undefined);
     setPicked((old) => (old.some((x) => x.id === p.id) ? old.filter((x) => x.id !== p.id) : old.length >= MAX ? (Alert.alert(`الحد الأقصى ${MAX} برامج`), old) : [...old, p]));
@@ -79,7 +98,7 @@ export default function Offer() {
       </View>
       {seg === 'scholarships' ? (
         <>
-          <View style={s.head}><SearchBar value={schQ} onChange={setSchQ} placeholder="ابحث في المنح" /></View>
+          <View style={s.head}><SearchBar value={schQ} onChange={setSchQ} placeholder="ابحث في المنح" /><SelectAllRow count={shownSch.length} on={allSchOn} /></View>
           {schs.isLoading ? <Loading /> : (
             <FlashList
               data={schs.data || []}
@@ -108,7 +127,7 @@ export default function Offer() {
           )}
         </>
       ) : null}
-      {seg === 'programs' ? <View style={s.head}><ProgramFilterBar f={f} set={setF} /></View> : null}
+      {seg === 'programs' ? <View style={s.head}><ProgramFilterBar f={f} set={setF} /><SelectAllRow count={rows.length} on={allProgramsOn} /></View> : null}
       {seg !== 'programs' ? null : q.isLoading ? <Loading /> : (
         <FlashList
           data={rows}
@@ -148,6 +167,7 @@ export default function Offer() {
 }
 
 const s = StyleSheet.create({
+  allRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 4 },
   head: { padding: 12, backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 10, backgroundColor: colors.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   seg: { flexDirection: 'row', backgroundColor: colors.card, paddingHorizontal: 12 },
