@@ -16,6 +16,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DaySeparator, MessageBubble } from '@/components/MessageBubble';
 import { Avatar, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
+import { CannedSheet } from '@/components/Canned';
 import { useAuth } from '@/lib/auth';
 import { contactName, stageOf } from '@/lib/crm';
 import { dayKey, dayLabel, digitsOnly, realPhone } from '@/lib/format';
@@ -338,41 +339,6 @@ export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
         onPick={(content) => { setCanned(false); setText(content); setTimeout(() => inputRef.current?.focus(), 250); }}
       />
     </View>
-  );
-}
-
-function CannedSheet({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (t: string) => void }) {
-  const { data = [], isLoading } = useCannedResponses();
-  const [q, setQ] = useState('');
-  const list = useMemo(() => {
-    const t = q.trim();
-    return t ? data.filter((r) => (r.content + (r.title || '') + (r.category || '')).includes(t)) : data;
-  }, [data, q]);
-  return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 }}>
-          <T w="bold" size={18} style={{ flex: 1 }}>الردود السريعة</T>
-          <Tap onPress={onClose} hitSlop={10}><Icon name="close" size={26} color={colors.muted} /></Tap>
-        </View>
-        <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}><SearchBar value={q} onChange={setQ} placeholder="ابحث في الردود" /></View>
-        {isLoading ? <Loading /> : (
-          <FlatList
-            data={list}
-            keyExtractor={(r) => r.id}
-            contentContainerStyle={{ padding: 16, gap: 10 }}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item }) => (
-              <Tap onPress={() => onPick(item.content)} style={s.canned}>
-                {item.category ? <T size={11.5} w="semibold" color={colors.brand}>{item.category}</T> : null}
-                <T size={14} numberOfLines={4}>{item.content}</T>
-              </Tap>
-            )}
-            ListEmptyComponent={<Empty icon="flash-outline" title="لا توجد ردود" />}
-          />
-        )}
-      </SafeAreaView>
-    </Modal>
   );
 }
 
