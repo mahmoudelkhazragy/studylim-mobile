@@ -235,26 +235,48 @@ export function useMarkRead(conversationId: string) {
 }
 
 /** Same flow as the website: save the message, then hand it to the WhatsApp bridge. */
-export interface SendTextVars { conversationId: string; userId: string | null; text: string; isPrivate: boolean }
+export interface SendTextVars { conversationId: string; userId: string | null; text: string; isPrivate: boolean; clientId?: string }
 
 /**
  * Sends a text message. Used as the default for the 'send-text' mutation, so a message written
  * offline is kept (even if the app is closed) and sent as soon as the connection is back.
  */
-export async function sendText({ conversationId, userId, text, isPrivate }: SendTextVars) {
+export async function sendText({ conversationId, userId, text, isPrivate, clientId }: SendTextVars) {
       const { data: conv } = await supabase.from('inbox_conversations')
         .select('id, inbox_contacts(phone), inbox_channels(channel_type)').eq('id', conversationId).single();
       const c = conv as unknown as { inbox_contacts: { phone: string | null } | null; inbox_channels: { channel_type: string | null } | null } | null;
       const phone = !isPrivate ? await resolveRecipient(conversationId) : null;
       const viaWhatsApp = !isPrivate && !!phone && (c?.inbox_channels?.channel_type ?? 'whatsapp') === 'whatsapp';
-      const tmp = viaWhatsApp ? `tmp_${Date.now()}_${Math.random().toString(36).slice(2)}` : null;
+      // The id travels with the queued message, so a retry finds the row of the first attempt instead of
+      // storing and sending the message a second time.
+      const tmp = viaWhatsApp ? `tmp_${clientId || `${Date.now()}_${Math.random().toString(36).slice(2)}`}` : null;
 
-      const { data: inserted, error } = await supabase.from('inbox_messages').insert({
-        conversation_id: conversationId, content: text, content_type: 'text', sender_type: 'agent', sender_id: userId,
-        is_private: isPrivate, attachments: [], status: viaWhatsApp ? 'pending' : 'sent', external_id: tmp,
-      }).select('id').single();
-      if (error) throw error;
-      const id = (inserted as { id: string }).id;
+      let id: string | null = null;
+      if (tmp && clientId) {
+        const { data: prior } = await supabase.from('inbox_messages').select('id, external_id, status, created_at')
+          .eq('conversation_id', conversationId).or(`external_id.eq.${tmp},metadata->>tmp_external_id.eq.${tmp}`).limit(1).maybeSingle();
+        const p = prior as { id: string; external_id: string | null; status: string | null; created_at: string } | null;
+        if (p) {
+          // Already went out: the WhatsApp echo replaced the tmp id, or the first attempt wrote "sent".
+          if (!p.external_id?.startsWith('tmp_') || ['sent', 'delivered', 'read'].includes(p.status || '')) return;
+          // Give a send that may have gone out a moment to echo back before trying again.
+          const age = Date.now() - new Date(p.created_at).getTime();
+          if (age < 90_000) await new Promise((r) => setTimeout(r, 90_000 - age));
+          const { data: again } = await supabase.from('inbox_messages').select('external_id, status').eq('id', p.id).maybeSingle();
+          const a = again as { external_id: string | null; status: string | null } | null;
+          if (a && (!a.external_id?.startsWith('tmp_') || ['sent', 'delivered', 'read'].includes(a.status || ''))) return;
+          id = p.id;
+        }
+      }
+
+      if (!id) {
+        const { data: inserted, error } = await supabase.from('inbox_messages').insert({
+          conversation_id: conversationId, content: text, content_type: 'text', sender_type: 'agent', sender_id: userId,
+          is_private: isPrivate, attachments: [], status: viaWhatsApp ? 'pending' : 'sent', external_id: tmp,
+        }).select('id').single();
+        if (error) throw error;
+        id = (inserted as { id: string }).id;
+      }
       if (!isPrivate) {
         void supabase.from('inbox_conversations').update({ last_message_at: new Date().toISOString(), last_message_preview: text.slice(0, 200) }).eq('id', conversationId);
       }
@@ -267,11 +289,13 @@ export async function sendText({ conversationId, userId, text, isPrivate }: Send
       const failed = invErr || r?._upstream_ok === false;
       if (failed) {
         const msg = invErr?.message || r?.error || r?.message || 'فشل الإرسال';
-        await supabase.from('inbox_messages').update({ status: 'failed', metadata: { error: msg, failed_at: new Date().toISOString() } }).eq('id', id);
+        await supabase.from('inbox_messages').update({ status: 'failed', metadata: { tmp_external_id: tmp, error: msg, failed_at: new Date().toISOString() } }).eq('id', id);
         throw new Error(msg);
       }
       const waId = r?.normalized_message_id || r?.key?.id || tmp;
-      await supabase.from('inbox_messages').update({ status: 'sent', external_id: waId, metadata: { tmp_external_id: tmp, evolution_message_id: waId, sent_at: new Date().toISOString() } }).eq('id', id);
+      // If the echo got here first it already holds this WhatsApp id: writing it again would break the unique index.
+      const { error: upErr } = await supabase.from('inbox_messages').update({ status: 'sent', external_id: waId, metadata: { tmp_external_id: tmp, evolution_message_id: waId, sent_at: new Date().toISOString() } }).eq('id', id);
+      if (upErr) await supabase.from('inbox_messages').update({ status: 'sent', metadata: { tmp_external_id: tmp, evolution_message_id: waId, sent_at: new Date().toISOString() } }).eq('id', id);
     }
 
 export function useSendMessage(conversationId: string) {
@@ -291,7 +315,7 @@ export function useSendMessage(conversationId: string) {
     onError: () => qc.invalidateQueries({ queryKey: key }),
   });
   // The conversation and sender travel with the message, so a send queued offline can finish after a restart.
-  return { ...m, mutate: (v: { text: string; isPrivate: boolean }, opts?: MutateOptions<void, Error, SendTextVars>) => m.mutate({ ...v, conversationId, userId }, opts) };
+  return { ...m, mutate: (v: { text: string; isPrivate: boolean }, opts?: MutateOptions<void, Error, SendTextVars>) => m.mutate({ ...v, conversationId, userId, clientId: `${Date.now()}_${Math.random().toString(36).slice(2)}` }, opts) };
 }
 
 export function useConversationActions(conversationId: string) {

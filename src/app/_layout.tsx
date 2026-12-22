@@ -30,7 +30,7 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, gcTime: 24 * 3600_000, retry: 1, refetchOnWindowFocus: true, networkMode: 'offlineFirst' } },
 });
 // Messages written offline survive an app restart and go out when the connection returns.
-queryClient.setMutationDefaults(['send-text'], { mutationFn: (v: SendTextVars) => sendText(v), retry: 2 });
+queryClient.setMutationDefaults(['send-text'], { mutationFn: (v: SendTextVars) => sendText(v), retry: 1 });
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'studylim.cache.v1', throttleTime: 2000 });
 // Only lists the staff browse a lot; never mutations.
 const PERSIST = new Set(['conversations', 'messages', 'conversation', 'leads', 'lead', 'lead-counts', 'tasks', 'deals', 'staff', 'canned', 'catalog-countries', 'universities', 'notifications', 'unread-total', 'articles', 'featured-unis', 'catalog-taxonomy', 'scholarships', 'catalog-counts']);
