@@ -68,7 +68,8 @@ export function CannedSheet({ visible, onClose, onPick }: { visible: boolean; on
           <Tap onPress={onClose} hitSlop={10}><Icon name="close" size={26} color={colors.muted} /></Tap>
         </View>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}><SearchBar value={q} onChange={setQ} placeholder="ابحث في الردود" /></View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} style={{ flexGrow: 0 }}>
+        <View style={{ height: 52 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
           {chips.map((c) => {
             const on = group === c.key;
             const n = c.key === 'all' ? data.length : counts[c.key] || 0;
@@ -81,6 +82,7 @@ export function CannedSheet({ visible, onClose, onPick }: { visible: boolean; on
             );
           })}
         </ScrollView>
+        </View>
         {isLoading ? <Loading /> : (
           <FlatList
             data={list}
@@ -161,9 +163,9 @@ function AddCanned({ visible, initialGroup, onClose }: { visible: boolean; initi
 const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.brand, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill },
-  chips: { paddingHorizontal: 16, paddingBottom: 8, gap: 8 },
+  chips: { paddingHorizontal: 16, gap: 8, alignItems: 'center', height: 52 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 40, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   chipOn: { backgroundColor: colors.brand, borderColor: colors.brand },
   canned: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   input: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.text },
