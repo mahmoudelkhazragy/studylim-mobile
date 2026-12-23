@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     role: profile?.role ?? 'none',
     inboxScope: profile?.inboxScope ?? 'own',
     roleNames: profile?.roleNames ?? [],
-    signOut: async () => { await unregisterPush().catch(() => undefined); await supabase.auth.signOut(); },
+    signOut: async () => { await unregisterPush().catch(() => undefined); await supabase.auth.signOut({ scope: 'local' }); }, // this device only: the browser and other phones stay signed in
   }), [ready, session, profile]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
