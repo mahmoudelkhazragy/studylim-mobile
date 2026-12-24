@@ -93,3 +93,33 @@ export async function syncTaskReminders(tasks: { id: string; title: string; due_
     }).catch(() => undefined);
   }
 }
+
+/**
+ * Step-by-step check for "I don't get notifications": permission, token, saved on the server,
+ * then a real push to this phone through the same server function the CRM uses.
+ */
+export async function pushSelfTest(userId: string): Promise<{ ok: boolean; steps: string[] }> {
+  const steps: string[] = [];
+  const fail = (m: string) => ({ ok: false, steps: [...steps, `❌ ${m}`] });
+  if (Platform.OS === 'web' || !Device.isDevice) return fail('الإشعارات بتشتغل على موبايل حقيقي بس');
+  const perm = await Notifications.getPermissionsAsync();
+  if (!perm.granted && !(await requestNotificationPermission())) return fail('الإذن مقفول: افتح الإعدادات ← StudyLim ← الإشعارات وفعّلها');
+  steps.push('✅ إذن الإشعارات مفعّل');
+  const androidReady = (Constants.expoConfig?.extra as { androidPushEnabled?: boolean } | undefined)?.androidPushEnabled;
+  if (Platform.OS === 'android' && !androidReady) return fail('نسخة الأندرويد دي مبنية من غير Firebase، محتاجة بيلد جديد');
+  let token = '';
+  try { token = (await Notifications.getDevicePushTokenAsync()).data as string; } catch (e) { return fail(`الموبايل ما رجّعش رمز إشعارات: ${(e as Error).message}`); }
+  if (!token) return fail('الموبايل ما رجّعش رمز إشعارات');
+  steps.push('✅ رمز الإشعارات اتعمل');
+  await registerPush(userId);
+  const { data: row } = await supabase.from('device_tokens').select('active').eq('token', token).eq('app_type', APP_TYPE).maybeSingle();
+  if (!row?.active) return fail('الرمز ما اتحفظش على السيرفر');
+  steps.push('✅ الموبايل متسجل على السيرفر');
+  const { data, error } = await supabase.functions.invoke('mobile-push-send', {
+    body: { app_type: APP_TYPE, recipient_user_ids: [userId], title: 'اختبار الإشعارات', body: 'لو شايف الرسالة دي يبقى الإشعارات شغالة ✅', data: { kind: 'test' } },
+  });
+  const d = data as { sent?: number; failed?: number; error?: string } | null;
+  if (error || d?.error) return fail(`السيرفر ما قدرش يبعت: ${d?.error || error?.message}`);
+  steps.push(`✅ السيرفر بعت الإشعار${typeof d?.sent === 'number' ? ` (${d.sent} جهاز)` : ''}، استنى ثواني`);
+  return { ok: true, steps };
+}

@@ -62,7 +62,7 @@ export default function ConvertLead() {
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: `تحويل ${l?.name || 'العميل'} لطلب` }} />
       <View style={s.head}>
-        <T size={13} color={colors.muted}>اختار البرنامج أو البرامج اللي هيقدّم عليها. بيتعمل صفقة وطلبات تقديم وكود تتبع، والعميل بيتحول لـ "تم التحويل".</T>
+        <T size={13} color={colors.muted}>اختار البرنامج أو البرامج اللي هيقدّم عليها. بيتعمل صفقة وطلبات تقديم وكود تتبع، والعميل بيتحول لـ «تم التحويل».</T>
         <ProgramFilterBar f={filters} set={setF} />
       </View>
       {q.isLoading ? <Loading /> : (

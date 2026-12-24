@@ -22,6 +22,9 @@ import { contactName, stageOf } from '@/lib/crm';
 import { dayKey, dayLabel, digitsOnly, realPhone } from '@/lib/format';
 import { useCannedResponses, useConversation, useConversationActions, useMarkRead, useMessages, useSendMessage, type Message } from '@/lib/queries';
 import { colors, fonts, radius } from '@/lib/theme';
+import { customerLang, intentLabel, isArabicText, LANG_NAMES, summarySlots, translateTexts, useConversationAI, useIncomingTranslations } from '@/lib/chatAI';
+import { useFlag } from '@/lib/flags';
+import { track } from '@/lib/analytics';
 
 type Item = { kind: 'msg'; m: Message } | { kind: 'day'; key: string; label: string };
 
@@ -60,6 +63,38 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
   const [docFor, setDocFor] = useState<Message | null>(null);
   const transcribe = useTranscribe(id);
   const assignDoc = useAssignChatDocument(id, conv.data?.lead_id);
+
+  // AI helpers (each behind a feature flag so it can be switched off from the database)
+  const botOn = useFlag('chat_bot_suggestion');
+  const sumOn = useFlag('chat_summary');
+  const trOn = useFlag('chat_translate');
+  const lastInbound = (msgs.data || []).find((m) => m.sender_type === 'contact' && !m.is_private);
+  const lastOut = (msgs.data || []).find((m) => (m.sender_type === 'agent' || m.sender_type === 'bot') && !m.is_private);
+  const aiInfo = useConversationAI(id, botOn || sumOn, lastInbound?.created_at);
+  const [showTr, setShowTr] = useState(true);
+  const trans = useIncomingTranslations(id, msgs.data, trOn && showTr);
+  const custLang = customerLang(aiInfo.data?.summary?.language, trans.data?.lang);
+  const [hiddenDraft, setHiddenDraft] = useState<string | null>(null);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [beforeTr, setBeforeTr] = useState<string | null>(null);
+  const draft = aiInfo.data?.draft;
+  const draftText = (draft?.messages || []).filter(Boolean).join('\n\n');
+  // hide the bot's proposal once someone replied after it, or when the composer already has text
+  const showDraft = botOn && !!draftText && !note && !text.trim() && hiddenDraft !== draft?.id
+    && !(lastOut && draft && lastOut.created_at > draft.at);
+  const canTranslateOut = trOn && !note && !!custLang && custLang !== 'ar' && isArabicText(text) && text.trim().length > 1;
+
+  const translateOut = async () => {
+    if (!custLang || translating) return;
+    setTranslating(true);
+    try {
+      const [r] = await translateTexts([{ id: 'draft', text }], custLang);
+      if (r?.text?.trim()) { setBeforeTr(text); setText(r.text.trim()); track('chat_translate_out', { lang: custLang }, 'chat'); }
+    } catch (e) {
+      Alert.alert('تعذرت الترجمة', e instanceof Error ? e.message : '');
+    } finally { setTranslating(false); }
+  };
 
   const c = conv.data;
   const name = c ? contactName(c) : '';
@@ -213,7 +248,7 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
             keyExtractor={(it) => (it.kind === 'msg' ? it.m.id : it.key)}
             renderItem={({ item }) => item.kind === 'day'
               ? <DaySeparator label={item.label} />
-              : <MessageBubble m={item.m} onRetry={retry} onLongPress={onLong} />}
+              : <MessageBubble m={item.m} onRetry={retry} onLongPress={onLong} translation={showTr ? trans.data?.map[item.m.id] : undefined} />}
             contentContainerStyle={{ paddingVertical: 10 }}
             ListEmptyComponent={<View style={{ transform: [{ scaleY: -1 }] }}><Empty icon="chatbubble-ellipses-outline" title="لا توجد رسائل بعد" /></View>}
             keyboardDismissMode="interactive"
@@ -235,11 +270,33 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
           {uploading || transcribe.isPending || assignDoc.isPending ? (
             <View style={s.uploading}><ActivityIndicator color={colors.brand} size="small" /><T size={13} color={colors.muted}>{uploading || (transcribe.isPending ? 'جاري تحويل الصوت لنص…' : 'جاري حفظ المستند…')}</T></View>
           ) : null}
+          {showDraft ? (
+            <View style={s.draft}>
+              <Tap style={{ flex: 1, gap: 2 }} onPress={() => {
+                setText(draftText); track('chat_bot_draft_used', { handoff: !!draft?.handoff }, 'chat');
+                setTimeout(() => inputRef.current?.focus(), 200);
+              }}>
+                <T size={11.5} w="semibold" color={colors.brand} style={{ lineHeight: 16 }}>{draft?.handoff ? '🤖 البوت حوّلها لك — رده المقترح (اضغط للتعديل)' : '🤖 رد البوت المقترح (اضغط للتعديل)'}</T>
+                <T size={13.5} numberOfLines={2} style={{ lineHeight: 20 }}>{draftText}</T>
+              </Tap>
+              <Tap hitSlop={8} onPress={() => { setHiddenDraft(draft?.id || null); track('chat_bot_draft_dismissed', {}, 'chat'); }}><Icon name="close" size={18} color={colors.muted} /></Tap>
+            </View>
+          ) : null}
+          {beforeTr && text.trim() ? (
+            <Tap style={s.undoTr} onPress={() => { setText(beforeTr); setBeforeTr(null); }}>
+              <Icon name="arrow-undo-outline" size={14} color={colors.brand} />
+              <T size={12} color={colors.brand} style={{ lineHeight: 16 }}>اترجمت لـ{custLang ? LANG_NAMES[custLang] : ''} · رجوع للعربي</T>
+            </Tap>
+          ) : null}
           {recording ? <VoiceRecorder onCancel={() => setRecording(false)} onDone={onVoice} /> : (
             <View style={s.row}>
               {!note ? <Tap onPress={() => setAttach(true)} style={s.tool} hitSlop={4}><Icon name="add-circle-outline" size={26} color={colors.brand} /></Tap> : null}
               <Tap onPress={() => setCanned(true)} style={s.tool} hitSlop={4}><Icon name="flash-outline" size={22} color={colors.brand} /></Tap>
-              <Tap onPress={() => setAi(true)} style={s.tool} hitSlop={4}><Icon name="sparkles-outline" size={21} color={colors.gold} /></Tap>
+              {canTranslateOut ? (
+                <Tap onPress={translateOut} style={s.tool} hitSlop={4}>
+                  {translating ? <ActivityIndicator size="small" color={colors.brand} /> : <Icon name="language-outline" size={22} color={colors.brand} />}
+                </Tap>
+              ) : <Tap onPress={() => setAi(true)} style={s.tool} hitSlop={4}><Icon name="sparkles-outline" size={21} color={colors.gold} /></Tap>}
               <TextInput
                 ref={inputRef}
                 value={text}
@@ -276,6 +333,23 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
           { icon: 'folder-open-outline', label: 'حفظ في مستندات العميل', hint: c?.lead_id ? 'جواز سفر، شهادة، كشف درجات…' : 'المحادثة مش مربوطة بعميل', hidden: !mm || !hasAttachment(mm) || mmVoice || !c?.lead_id, onPress: () => setDocFor(mm) },
         ]}
       />
+
+      <Sheet visible={summaryOpen} onClose={() => setSummaryOpen(false)} title="ملخص المحادثة">
+        {aiInfo.data?.summary?.text ? (
+          <View style={{ gap: 12 }}>
+            <T size={15} style={{ lineHeight: 24 }}>{aiInfo.data.summary.text}</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {aiInfo.data.summary.intent ? <View style={s.pill}><T size={12.5} w="medium">{intentLabel(aiInfo.data.summary.intent)}</T></View> : null}
+              {aiInfo.data.summary.score != null ? <View style={s.pill}><T size={12.5} w="medium">جدية العميل: {aiInfo.data.summary.score}/100</T></View> : null}
+              {custLang ? <View style={s.pill}><T size={12.5} w="medium">لغته: {LANG_NAMES[custLang]}</T></View> : null}
+            </View>
+            {summarySlots(aiInfo.data.summary.slots).map((x) => (
+              <View key={x.label} style={s.slotRow}><T size={13.5} color={colors.muted}>{x.label}</T><T size={13.5} w="medium" style={{ flexShrink: 1, textAlign: 'left' }}>{x.value}</T></View>
+            ))}
+            <T size={11.5} color={colors.faint}>آخر تحديث من البوت: {dayLabel(aiInfo.data.summary.at)}</T>
+          </View>
+        ) : <T color={colors.muted}>البوت لسه ما كتبش ملخص للمحادثة دي. استخدم ✨ واختار «تلخيص» لو محتاجه دلوقتي.</T>}
+      </Sheet>
 
       <Sheet visible={!!docFor} onClose={() => setDocFor(null)} title="نوع المستند">
         {DOC_TYPES.map((d) => (
@@ -314,6 +388,8 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
           { icon: 'swap-horizontal-outline', label: 'تحويل لزميل', hint: c?.assignee_id ? `المسؤول الحالي: ${staffName(c.assignee_id)}` : 'بدون مسؤول', onPress: () => setTransfer(true) },
           { icon: 'person-circle-outline', label: 'ملف العميل', hidden: !c?.lead_id, onPress: () => router.push(`/lead/${c!.lead_id}`) },
           { icon: 'information-circle-outline', label: 'تفاصيل المحادثة', hint: 'الوسوم، الأولوية، البوت، رقم الرد، الملاحظات', onPress: () => router.push(`/conversation/${id}`) },
+          { icon: 'reader-outline', label: 'ملخص البوت للمحادثة', hint: aiInfo.data?.summary ? intentLabel(aiInfo.data.summary.intent) || undefined : 'لسه مفيش ملخص', hidden: !sumOn, onPress: () => { setSummaryOpen(true); track('chat_summary_open', {}, 'chat'); } },
+          { icon: 'language-outline', label: showTr ? 'إخفاء الترجمة' : 'ترجمة رسائل العميل للعربي', hidden: !trOn, onPress: () => setShowTr(!showTr) },
           { icon: 'search-outline', label: 'بحث في المحادثة', onPress: () => setFindOpen(true) },
           { icon: note ? 'chatbubble-outline' : 'lock-closed-outline', label: note ? 'وضع الرسائل العادية' : 'كتابة ملاحظة داخلية', onPress: () => setNote(!note) },
           { icon: 'mail-unread-outline', label: 'تعليم كغير مقروءة', onPress: () => markUnread.mutate(undefined, { onSuccess: () => router.back() }) },
@@ -356,5 +432,9 @@ const s = StyleSheet.create({
   uploading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingBottom: 4 },
   findBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.card },
   claim: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.warningSoft, paddingHorizontal: 14, paddingVertical: 8 },
+  draft: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.brandSoft, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 8, marginHorizontal: 4 },
+  undoTr: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4 },
+  pill: { backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  slotRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   claimBtn: { backgroundColor: colors.brand, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill },
 });

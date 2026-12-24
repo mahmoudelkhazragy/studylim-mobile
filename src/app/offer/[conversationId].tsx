@@ -52,6 +52,7 @@ export default function Offer() {
     setPicked(rows.slice(0, MAX));
     if (rows.length > MAX) Alert.alert(`تم تحديد أول ${MAX} برامج`, `الحد الأقصى ${MAX} برامج في العرض الواحد. ضيّق الفلاتر لو عايز برامج معينة.`);
   };
+  // Called as a function, not rendered as <SelectAllRow/>: a component created inside render remounts every time.
   const SelectAllRow = ({ count, on }: { count: number; on: boolean }) => (
     count ? (
       <Tap onPress={selectAll} style={s.allRow} hitSlop={6}>
@@ -98,7 +99,7 @@ export default function Offer() {
       </View>
       {seg === 'scholarships' ? (
         <>
-          <View style={s.head}><SearchBar value={schQ} onChange={setSchQ} placeholder="ابحث في المنح" /><SelectAllRow count={shownSch.length} on={allSchOn} /></View>
+          <View style={s.head}><SearchBar value={schQ} onChange={setSchQ} placeholder="ابحث في المنح" />{SelectAllRow({ count: shownSch.length, on: allSchOn })}</View>
           {schs.isLoading ? <Loading /> : (
             <FlashList
               data={schs.data || []}
@@ -127,7 +128,7 @@ export default function Offer() {
           )}
         </>
       ) : null}
-      {seg === 'programs' ? <View style={s.head}><ProgramFilterBar f={f} set={setF} /><SelectAllRow count={rows.length} on={allProgramsOn} /></View> : null}
+      {seg === 'programs' ? <View style={s.head}><ProgramFilterBar f={f} set={setF} />{SelectAllRow({ count: rows.length, on: allProgramsOn })}</View> : null}
       {seg !== 'programs' ? null : q.isLoading ? <Loading /> : (
         <FlashList
           data={rows}

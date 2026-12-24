@@ -50,7 +50,7 @@ function Voice({ url, outgoing, seconds }: { url: string; outgoing: boolean; sec
   );
 }
 
-function MessageBubbleBase({ m, onRetry, onLongPress }: { m: Message; onRetry?: (m: Message) => void; onLongPress?: (m: Message) => void }) {
+function MessageBubbleBase({ m, onRetry, onLongPress, translation }: { m: Message; onRetry?: (m: Message) => void; onLongPress?: (m: Message) => void; translation?: string }) {
   const [zoom, setZoom] = useState(false);
   if (m.sender_type === 'system') {
     return <View style={s.system}><T size={12.5} color={colors.muted}>{m.content}</T></View>;
@@ -94,6 +94,12 @@ function MessageBubbleBase({ m, onRetry, onLongPress }: { m: Message; onRetry?: 
           </View>
         ) : null}
         {showText ? <T size={15.5} color={fg} selectable style={{ lineHeight: 24 }}>{text}</T> : null}
+        {translation ? (
+          <View style={[s.transcript, { borderColor: out ? 'rgba(255,255,255,0.3)' : colors.border }]}>
+            <T size={11} w="semibold" color={meta} style={{ lineHeight: 15 }}>🌐 الترجمة</T>
+            <T size={14.5} color={fg} selectable style={{ lineHeight: 22 }}>{translation}</T>
+          </View>
+        ) : null}
 
         <View style={s.meta}>
           <T size={11} color={meta} style={{ lineHeight: 14 }}>{timeOnly(m.created_at)}</T>
@@ -119,7 +125,7 @@ function MessageBubbleBase({ m, onRetry, onLongPress }: { m: Message; onRetry?: 
   );
 }
 
-export const MessageBubble = memo(MessageBubbleBase, (a, b) => a.m.id === b.m.id && a.m.status === b.m.status && a.m._media === b.m._media && a.m.content === b.m.content && a.m.metadata?.transcript === b.m.metadata?.transcript && a.onLongPress === b.onLongPress);
+export const MessageBubble = memo(MessageBubbleBase, (a, b) => a.m.id === b.m.id && a.m.status === b.m.status && a.m._media === b.m._media && a.m.content === b.m.content && a.m.metadata?.transcript === b.m.metadata?.transcript && a.translation === b.translation && a.onLongPress === b.onLongPress);
 
 export function DaySeparator({ label }: { label: string }) {
   return <View style={s.day}><T size={12} w="medium" color={colors.muted} style={{ lineHeight: 18 }}>{label}</T></View>;

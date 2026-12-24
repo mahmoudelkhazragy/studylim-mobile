@@ -33,7 +33,7 @@ export default function MyStats() {
         <Kpi icon="briefcase" label="صفقات نشطة" value={d?.activeDeals} />
         <Kpi icon="ribbon" label="قبول أو دفع أو تسجيل" value={d?.wonDeals} tone="success" hint="خلال الفترة" />
       </Grid>
-      <T size={12} color={colors.faint}>الأرقام بتتحسب من نفس بيانات لوحة التحكم. "رسائل بعتها" بتحسب اللي اتبعت من التطبيق بس.</T>
+      <T size={12} color={colors.faint}>الأرقام بتتحسب من نفس بيانات لوحة التحكم. «رسائل بعتها» بتحسب اللي اتبعت من التطبيق بس.</T>
     </ScrollView>
   );
 }

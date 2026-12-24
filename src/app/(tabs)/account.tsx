@@ -10,7 +10,9 @@ import { useAgentMeta } from '@/lib/agents';
 import { useAuth } from '@/lib/auth';
 import { useUnreadNotifications } from '@/lib/crmQueries';
 import { useAppLock } from '@/components/AppLock';
-import { requestNotificationPermission } from '@/lib/push';
+import { pushSelfTest, requestNotificationPermission } from '@/lib/push';
+import { currentUpdateInfo, getSavedChannel, switchChannel, type Channel } from '@/lib/updateChannel';
+import { useEffect, useState } from 'react';
 import { Switch } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { colors, themePref } from '@/lib/theme';
@@ -27,7 +29,10 @@ function Item({ icon, label, onPress, danger, badge }: { icon: IconName; label: 
 }
 
 export default function Account() {
-  const { fullName, email, roleNames, signOut, inboxScope } = useAuth();
+  const { fullName, email, roleNames, signOut, inboxScope, userId } = useAuth();
+  const [channel, setChannel] = useState<Channel>('production');
+  const [testing, setTesting] = useState(false);
+  useEffect(() => { getSavedChannel().then(setChannel); }, []);
   const agentMeta = useAgentMeta();
   const lock = useAppLock();
   const open = (url: string) => WebBrowser.openBrowserAsync(url);
@@ -81,6 +86,21 @@ export default function Account() {
         <Card style={{ paddingVertical: 2 }}>
           <Item icon="desktop-outline" label="فتح لوحة التحكم على الموقع" onPress={() => open('https://studylim.com/admin')} />
           <Item icon="logo-whatsapp" label="دعم StudyLim على واتساب" onPress={() => Linking.openURL('https://wa.me/905555535385')} />
+          {inboxScope === 'all' ? (
+            <Item icon="flask-outline" label={channel === 'preview' ? 'قناة التجربة: مفعّلة (اضغط للرجوع)' : 'قناة التجربة (جرّب التحديثات قبل الفريق)'} onPress={() => {
+              const next: Channel = channel === 'preview' ? 'production' : 'preview';
+              const u = currentUpdateInfo();
+              Alert.alert(next === 'preview' ? 'تفعيل قناة التجربة؟' : 'الرجوع للنسخة العادية؟',
+                `${next === 'preview' ? 'الموبايل ده هيستلم التحديثات التجريبية قبل الفريق.' : 'الموبايل هيرجع لنفس نسخة الفريق.'}\n\nالنسخة الحالية: ${u.channel || '—'} · ${u.createdAt ? u.createdAt.slice(0, 16).replace('T', ' ') : 'من البيلد'}`, [
+                { text: 'إلغاء', style: 'cancel' },
+                { text: 'تمام', onPress: async () => {
+                  setChannel(next);
+                  try { const loaded = await switchChannel(next); if (!loaded) Alert.alert('اتسجل', 'مفيش تحديث تجريبي دلوقتي، هيتحمّل أول ما ينزل.'); }
+                  catch (e) { Alert.alert('تعذر التحويل', (e as Error).message); }
+                } },
+              ]);
+            }} />
+          ) : null}
           <Item icon="bug-outline" label="سجل الأعطال" onPress={async () => {
             const list = await recentErrors();
             Alert.alert('سجل الأعطال', list.length ? list.slice(0, 5).map((e) => `${e.at.slice(0, 16).replace('T', ' ')} · ${e.where}\n${e.message}`).join('\n\n') : 'مفيش أعطال مسجلة على الجهاز ده 👌');
@@ -109,6 +129,14 @@ export default function Account() {
           <Item icon="alarm-outline" label="تفعيل التنبيهات وتذكير المهام" onPress={async () => {
             const ok = await requestNotificationPermission();
             Alert.alert(ok ? 'التنبيهات شغالة' : 'التنبيهات مقفولة', ok ? 'هيوصلك تذكير قبل كل مهمة بـ ١٥ دقيقة.' : 'افتح إعدادات التليفون واسمح لـ StudyLim بالإشعارات.');
+          }} />
+          <Item icon="pulse-outline" label={testing ? 'بنختبر الإشعارات…' : 'اختبار الإشعارات على الموبايل ده'} onPress={async () => {
+            if (testing || !userId) return;
+            setTesting(true);
+            try {
+              const r = await pushSelfTest(userId);
+              Alert.alert(r.ok ? 'الإشعارات شغالة' : 'فيه مشكلة في الإشعارات', r.steps.join('\n'));
+            } finally { setTesting(false); }
           }} />
         </Card>
       </View>

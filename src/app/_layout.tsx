@@ -12,7 +12,9 @@ import { Icon, T, Tap } from '@/components/ui';
 import { reportError } from '@/lib/errors';
 import { registerPush, routeFromData } from '@/lib/push';
 import { sendText, type SendTextVars } from '@/lib/queries';
-import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
+import { router, Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
+import { track } from '@/lib/analytics';
+import { applySavedUpdateChannel } from '@/lib/updateChannel';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
@@ -24,6 +26,7 @@ import { colors, fonts } from '@/lib/theme';
 import { hasChosenLanguage, lang, setLanguage, t } from '@/lib/i18n';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+applySavedUpdateChannel();
 
 const queryClient = new QueryClient({
   // gcTime must outlive the persisted cache so screens open instantly (and offline) with the last data.
@@ -56,6 +59,11 @@ function Navigator() {
   const lastResponse = useLastResponse();
   const hadSession = useRef(false);
   const [fontsLoaded] = useFonts({ IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold });
+  const pathname = usePathname();
+  // Screen usage (ids collapsed so "/lead/<uuid>" counts as one screen). Signed-in users only.
+  useEffect(() => {
+    if (session && pathname) track('screen_view', { path: pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id') });
+  }, [pathname, session]);
 
   useEffect(() => {
     if (ready && fontsLoaded) SplashScreen.hideAsync().catch(() => undefined);

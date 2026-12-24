@@ -2,18 +2,12 @@ import * as Haptics from 'expo-haptics';
 import { useDeferredValue, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Badge, Button, Card, Chip, Empty, Loading, SectionTitle, T } from '@/components/ui';
-import { agentErrorText, useAgentCampaigns, useAgentMeta, useCampaignTargets, useSendAgentCampaign, type AgentCampaign } from '@/lib/agents';
+import { agentErrorText, campaignEta as eta, useAgentCampaigns, useAgentMeta, useCampaignTargets, useSendAgentCampaign, type AgentCampaign } from '@/lib/agents';
 import { dateShort } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
 
 const STATUS: [string | null, string][] = [[null, 'كل الحالات'], ['active', 'نشط'], ['imported_no_login', 'بدون حساب'], ['pending', 'قيد المراجعة']];
 
-/** Rough duration at the server's hard cap of one message per minute. */
-function eta(n: number) {
-  if (n < 60) return `حوالي ${n} دقيقة`;
-  const h = Math.ceil(n / 60);
-  return h < 24 ? `حوالي ${h} ساعة` : `حوالي ${Math.ceil(h / 24)} يوم`;
-}
 
 const JOB_STATUS: Record<string, { label: string; fg: string; bg: string }> = {
   completed: { label: 'خلصت', fg: colors.success, bg: colors.successSoft },
