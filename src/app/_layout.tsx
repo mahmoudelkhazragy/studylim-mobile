@@ -117,6 +117,7 @@ function Navigator() {
         <Stack.Screen name="agents/index" options={{ title: 'الوكلاء' }} />
         <Stack.Screen name="agents/[id]" options={{ title: 'الوكيل' }} />
         <Stack.Screen name="agents/edit" options={{ title: 'وكيل جديد', presentation: 'modal' }} />
+        <Stack.Screen name="agents/campaign" options={{ title: 'رسالة جماعية للوكلاء' }} />
       </Stack.Protected>
       <Stack.Protected guard={isAgent}>
         <Stack.Screen name="agent" options={{ headerShown: false }} />

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Avatar, Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
 import {
-  AGENT_STATUS, agentErrorText, toneColors, useAddAgentNote, useAgent, useArchiveAgent, useCreateAgentLogin, useToggleAgentLogin, type AgentDetail,
+  AGENT_STATUS, agentErrorText, openErrorText, toneColors, useAddAgentNote, useAgent, useArchiveAgent, useCreateAgentLogin, useOpenAgentWhatsApp, useToggleAgentLogin, type AgentDetail,
 } from '@/lib/agents';
 import { dateShort } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
@@ -108,6 +108,7 @@ export default function AgentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useAgent(id);
   const archive = useArchiveAgent(id);
+  const openWa = useOpenAgentWhatsApp(id);
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) {
     const forbidden = /forbidden/.test(String((q.error as Error | null)?.message));
@@ -120,9 +121,10 @@ export default function AgentScreen() {
   const wa = d.conversations?.find((x) => x.channel === 'whatsapp');
   const archived = a.status === 'archived';
 
+  // Messages go out from the company WhatsApp number through the CRM chat, so they are logged on the agent.
   const openWhatsApp = () => {
     if (wa) return router.push(`/chat/${wa.id}`);
-    if (a.whatsapp) Linking.openURL(`https://wa.me/${a.whatsapp}`).catch(() => undefined);
+    openWa.mutate(undefined, { onSuccess: (conv) => router.push(`/chat/${conv}`), onError: (e) => Alert.alert('تعذر فتح المحادثة', openErrorText(e)) });
   };
   const doArchive = () => Alert.alert(archived ? 'استرجاع الوكيل؟' : 'أرشفة الوكيل؟',
     archived ? 'هيرجع يظهر في القوائم بحالته القديمة. حساب الدخول هيفضل موقوف لحد ما تفعّله.' : 'هيختفي من القوائم وحساب دخوله هيتوقف. طلابه وعمولاته هيفضلوا محفوظين.', [

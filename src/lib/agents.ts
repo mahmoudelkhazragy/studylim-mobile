@@ -193,3 +193,72 @@ export const toneColors = (tone: 'success' | 'warning' | 'muted' | 'danger') => 
   danger: { fg: colors.danger, bg: colors.dangerSoft },
   muted: { fg: colors.muted, bg: colors.bg },
 }[tone]);
+
+/** Opens (or creates) the agent's WhatsApp conversation and returns its id, so the normal chat screen can send. */
+export function useOpenAgentWhatsApp(id: string) {
+  const refresh = useRefreshAgents();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_open_whatsapp', { p_agent: id });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => refresh(id),
+  });
+}
+
+export interface CampaignFilters { status: string | null; country: string | null; owner: string | null; search: string }
+
+export function useCampaignTargets(f: CampaignFilters, enabled: boolean) {
+  return useQuery({
+    queryKey: ['agent-campaign-targets', f],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agents_bulk_targets', {
+        p_status: f.status, p_country: f.country, p_owner: f.owner, p_search: f.search.trim() || null,
+      });
+      if (error) throw error;
+      return data as { count: number; ids: string[] };
+    },
+  });
+}
+
+export interface AgentCampaign {
+  id: string; name: string | null; status: string; total: number; sent: number; failed: number; created_at: string | null;
+  finished_at: string | null; next_run_at: string | null; preview: string | null; by: string | null; paused: boolean;
+}
+
+export function useAgentCampaigns(enabled = true) {
+  return useQuery({
+    queryKey: ['agent-campaigns'],
+    enabled,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_campaigns', { p_limit: 20 });
+      if (error) throw error;
+      return (data || []) as AgentCampaign[];
+    },
+  });
+}
+
+/** Queues a WhatsApp campaign to the given agents. The server sends at most one message per minute. */
+export function useSendAgentCampaign() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { ids: string[]; message: string; name: string }) =>
+      callFn<{ jobId: string | null; total: number }>('send-agent-bulk-message', {
+        recipients: v.ids.map((id) => ({ id })), message: v.message, campaign_name: v.name,
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-campaigns'] }),
+  });
+}
+
+const OPEN_ERRORS: Record<string, string> = {
+  no_whatsapp: 'الوكيل ملوش رقم واتساب.',
+  no_whatsapp_connection: 'مفيش رقم واتساب شغال في النظام دلوقتي.',
+};
+export function openErrorText(e: unknown) {
+  const m = e instanceof Error ? e.message : String(e ?? '');
+  const key = Object.keys(OPEN_ERRORS).find((k) => m.includes(k));
+  return key ? OPEN_ERRORS[key] : agentErrorText(e);
+}

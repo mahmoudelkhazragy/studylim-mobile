@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { memo, useDeferredValue, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Badge, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
@@ -50,6 +50,15 @@ export default function Agents() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Stack.Screen options={{
+        title: scope === 'all' ? 'الوكلاء' : 'وكلائي',
+        headerRight: meta.data?.can_bulk ? () => (
+          <Tap onPress={() => router.push('/agents/campaign')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Icon name="megaphone-outline" size={21} color={colors.brand} />
+            <T size={13} w="semibold" color={colors.brand}>رسالة جماعية</T>
+          </Tap>
+        ) : undefined,
+      }} />
       <View style={s.head}>
         <SearchBar value={search} onChange={setSearch} placeholder="ابحث بالاسم أو الرقم أو الكود أو الإيميل" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
