@@ -5,6 +5,7 @@ import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName
 import { money, useAgentHome, type AppBrief } from '@/lib/agentPortal';
 import { dayLabel } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
+import { chevron, t } from '@/lib/i18n';
 
 function Kpi({ icon, label, value, tint, onPress }: { icon: IconName; label: string; value: string | number; tint: string; onPress?: () => void }) {
   return (
@@ -36,42 +37,42 @@ export default function AgentHomeScreen() {
   const q = useAgentHome();
   const d = q.data;
   if (q.isLoading) return <Loading />;
-  if (!d) return <Empty icon="cloud-offline-outline" title="تعذر تحميل البيانات" hint={q.error instanceof Error ? q.error.message : 'اسحب لتحت وحاول تاني'} />;
+  if (!d) return <Empty icon="cloud-offline-outline" title={t('تعذر تحميل البيانات')} hint={q.error instanceof Error ? q.error.message : t('اسحب لتحت وحاول تاني')} />;
   const tier = d.agent.tier;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} />}>
       <View style={s.hero}>
         <View style={{ flex: 1, gap: 2 }}>
-          <T size={13} color="rgba(255,255,255,0.8)">أهلًا بيك</T>
+          <T size={13} color="rgba(255,255,255,0.8)">{t('أهلًا بيك')}</T>
           <T w="bold" size={20} color="#fff" numberOfLines={1}>{d.agent.company || d.agent.name}</T>
-          <T size={12.5} color="rgba(255,255,255,0.8)">{[d.agent.code, tier ? `مستوى ${tier.name}` : null].filter(Boolean).join(' · ')}</T>
+          <T size={12.5} color="rgba(255,255,255,0.8)">{[d.agent.code, tier ? t('مستوى {0}', tier.name) : null].filter(Boolean).join(' · ')}</T>
         </View>
-        <Button title="طالب جديد" icon="person-add" variant="soft" onPress={() => router.push('/agent-student/new')} style={{ paddingHorizontal: 14 }} />
+        <Button title={t('طالب جديد')} icon="person-add" variant="soft" onPress={() => router.push('/agent-student/new')} style={{ paddingHorizontal: 14 }} />
       </View>
 
       <View style={s.kpis}>
-        <Kpi icon="people-outline" label="طلابي" value={d.counts.students} tint={colors.brand} onPress={() => router.push('/(agent)/students')} />
-        <Kpi icon="hourglass-outline" label="طلبات شغالة" value={d.counts.active} tint={colors.info} />
-        <Kpi icon="ribbon-outline" label="قبول" value={d.counts.accepted} tint={colors.success} />
-        <Kpi icon="wallet-outline" label="مستحق لك" value={money(d.money.due, d.money.currency)} tint={colors.gold} onPress={() => router.push('/(agent)/account')} />
+        <Kpi icon="people-outline" label={t('طلابي')} value={d.counts.students} tint={colors.brand} onPress={() => router.push('/(agent)/students')} />
+        <Kpi icon="hourglass-outline" label={t('طلبات شغالة')} value={d.counts.active} tint={colors.info} />
+        <Kpi icon="ribbon-outline" label={t('قبول')} value={d.counts.accepted} tint={colors.success} />
+        <Kpi icon="wallet-outline" label={t('مستحق لك')} value={money(d.money.due, d.money.currency)} tint={colors.gold} onPress={() => router.push('/(agent)/account')} />
       </View>
 
       {d.attention.length ? (
         <View>
-          <SectionTitle>محتاج منك تتصرف</SectionTitle>
+          <SectionTitle>{t('محتاج منك تتصرف')}</SectionTitle>
           <Card style={{ padding: 0 }}>{d.attention.map((a) => <AppRow key={a.id} a={a} warn />)}</Card>
         </View>
       ) : null}
 
       <View>
-        <SectionTitle>آخر التحديثات</SectionTitle>
+        <SectionTitle>{t('آخر التحديثات')}</SectionTitle>
         {d.recent.length ? <Card style={{ padding: 0 }}>{d.recent.map((a) => <AppRow key={a.id} a={a} />)}</Card>
           : (
             <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 24 }}>
               <Icon name="sparkles-outline" size={30} color={colors.brand} />
-              <T w="semibold">سجّل أول طالب</T>
-              <T size={13} color={colors.muted} style={{ textAlign: 'center' }}>صوّر الجواز والتطبيق يملا البيانات لوحده، واختار البرامج، وتابع الطلب من هنا.</T>
-              <Button title="تسجيل طالب" icon="camera-outline" onPress={() => router.push('/agent-student/new')} />
+              <T w="semibold">{t('سجّل أول طالب')}</T>
+              <T size={13} color={colors.muted} style={{ textAlign: 'center' }}>{t('صوّر الجواز والتطبيق يملا البيانات لوحده، واختار البرامج، وتابع الطلب من هنا.')}</T>
+              <Button title={t('تسجيل طالب')} icon="camera-outline" onPress={() => router.push('/agent-student/new')} />
             </Card>
           )}
       </View>
@@ -79,15 +80,15 @@ export default function AgentHomeScreen() {
       <Tap onPress={() => router.push('/(agent)/account')} style={s.refer}>
         <Icon name="qr-code-outline" size={26} color={colors.brand} />
         <View style={{ flex: 1 }}>
-          <T w="semibold">رابطك الخاص للطلاب</T>
-          <T size={12.5} color={colors.muted}>أي طالب يكلمنا من رابطك أو QR بتاعك بيتسجّل باسمك تلقائيًا.</T>
+          <T w="semibold">{t('رابطك الخاص للطلاب')}</T>
+          <T size={12.5} color={colors.muted}>{t('أي طالب يكلمنا من رابطك أو QR بتاعك بيتسجّل باسمك تلقائيًا.')}</T>
         </View>
-        <Icon name="chevron-back" size={18} color={colors.faint} />
+        <Icon name={chevron} size={18} color={colors.faint} />
       </Tap>
 
       {d.news.length ? (
         <View>
-          <SectionTitle>أخبار StudyLim</SectionTitle>
+          <SectionTitle>{t('أخبار StudyLim')}</SectionTitle>
           {d.news.map((n) => (
             <Card key={n.id} style={{ gap: 4, marginBottom: 8 }}>
               <T w="semibold">{n.title}</T>
@@ -96,7 +97,7 @@ export default function AgentHomeScreen() {
           ))}
         </View>
       ) : null}
-      {d.agent.manager ? <T size={12.5} color={colors.faint} style={{ textAlign: 'center' }}>المسؤول عنك في StudyLim: {d.agent.manager.name}</T> : null}
+      {d.agent.manager ? <T size={12.5} color={colors.faint} style={{ textAlign: 'center' }}>{t('المسؤول عنك في StudyLim: {0}', d.agent.manager.name)}</T> : null}
     </ScrollView>
   );
 }

@@ -7,6 +7,7 @@ import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/comp
 import { JOURNEY, money, stageOf, useMyApplication, useSendAppMessage } from '@/lib/agentPortal';
 import { dayLabel, timeOnly } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 export default function AgentApplication() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,7 +16,7 @@ export default function AgentApplication() {
   const [msg, setMsg] = useState('');
   const a = q.data;
   if (q.isLoading) return <Loading />;
-  if (!a) return <Empty icon="alert-circle-outline" title="الطلب مش موجود" />;
+  if (!a) return <Empty icon="alert-circle-outline" title={t('الطلب مش موجود')} />;
   const cur = stageOf(a.stage);
   const stopped = a.stage === 'rejected' || a.stage === 'closed';
   const reached = new Set([...a.history.map((h) => h.to), a.stage]);
@@ -30,18 +31,18 @@ export default function AgentApplication() {
         <T size={13} color={colors.muted}>{[a.university || a.university_ar, a.degree, a.intake].filter(Boolean).join(' · ')}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <StageBadge stage={a.stage} />
-          {a.number ? <T size={12} color={colors.faint}>رقم الطلب {a.number}</T> : null}
+          {a.number ? <T size={12} color={colors.faint}>{t('رقم الطلب {0}', a.number)}</T> : null}
         </View>
-        <Tap onPress={() => router.push(`/agent-student/${a.student_id}`)}><T size={13} color={colors.brand}>ملف الطالب ←</T></Tap>
+        <Tap onPress={() => router.push(`/agent-student/${a.student_id}`)}><T size={13} color={colors.brand}>{t('ملف الطالب ←')}</T></Tap>
       </Card>
 
       {a.stage === 'missing_documents' ? (
         <Card style={[s.alert, { backgroundColor: colors.warningSoft }]}>
           <Icon name="alert-circle" size={20} color={colors.warning} />
           <View style={{ flex: 1, gap: 4 }}>
-            <T w="semibold" color={colors.warning}>مطلوب مستندات</T>
-            <T size={13.5}>{a.missing_note || 'افتح ملف الطالب وارفع المستندات الناقصة.'}</T>
-            <Button title="رفع المستندات" icon="cloud-upload-outline" variant="soft" onPress={() => router.push(`/agent-student/${a.student_id}`)} />
+            <T w="semibold" color={colors.warning}>{t('مطلوب مستندات')}</T>
+            <T size={13.5}>{a.missing_note || t('افتح ملف الطالب وارفع المستندات الناقصة.')}</T>
+            <Button title={t('رفع المستندات')} icon="cloud-upload-outline" variant="soft" onPress={() => router.push(`/agent-student/${a.student_id}`)} />
           </View>
         </Card>
       ) : null}
@@ -49,14 +50,14 @@ export default function AgentApplication() {
         <Card style={[s.alert, { backgroundColor: colors.infoSoft }]}>
           <Icon name="card-outline" size={20} color={colors.info} />
           <View style={{ flex: 1, gap: 4 }}>
-            <T w="semibold" color={colors.info}>مطلوب دفع {money(a.payment.amount, a.payment.currency)}</T>
-            {a.payment.deadline ? <T size={13}>آخر ميعاد: {dayLabel(a.payment.deadline)}</T> : null}
+            <T w="semibold" color={colors.info}>{t('مطلوب دفع {0}', money(a.payment.amount, a.payment.currency))}</T>
+            {a.payment.deadline ? <T size={13}>{t('آخر ميعاد: {0}', dayLabel(a.payment.deadline))}</T> : null}
             {a.payment.instructions ? <T size={13} selectable>{a.payment.instructions}</T> : null}
           </View>
         </Card>
       ) : null}
 
-      <SectionTitle>مراحل الطلب</SectionTitle>
+      <SectionTitle>{t('مراحل الطلب')}</SectionTitle>
       <Card style={{ gap: 0 }}>
         {stopped ? (
           <T color={cur.tone === 'bad' ? colors.danger : colors.muted} w="semibold">{cur.label}{a.outcome_note ? ` — ${a.outcome_note}` : ''}</T>
@@ -83,7 +84,7 @@ export default function AgentApplication() {
 
       {a.files.length ? (
         <>
-          <SectionTitle>ملفات من الجامعة وفريق القبول</SectionTitle>
+          <SectionTitle>{t('ملفات من الجامعة وفريق القبول')}</SectionTitle>
           <Card style={{ padding: 0 }}>
             {a.files.map((f) => (
               <View key={f.id} style={s.file}>
@@ -93,23 +94,23 @@ export default function AgentApplication() {
               </View>
             ))}
           </Card>
-          <T size={12} color={colors.faint}>لتحميل الملفات افتح البوابة الكاملة من «حسابي».</T>
+          <T size={12} color={colors.faint}>{t('لتحميل الملفات افتح البوابة الكاملة من «حسابي».')}</T>
         </>
       ) : null}
 
-      <SectionTitle>محادثة مع فريق القبول</SectionTitle>
+      <SectionTitle>{t('محادثة مع فريق القبول')}</SectionTitle>
       <Card style={{ gap: 8 }}>
         {a.messages.length ? a.messages.map((m) => (
           <View key={m.id} style={[s.msg, m.mine || m.role === 'agent' ? s.mine : s.theirs]}>
             <T size={14.5} color={m.mine || m.role === 'agent' ? '#fff' : colors.text} selectable>{m.text}</T>
             <T size={10.5} color={m.mine || m.role === 'agent' ? 'rgba(255,255,255,0.75)' : colors.faint}>{dayLabel(m.at)} {timeOnly(m.at)}</T>
           </View>
-        )) : <T size={13} color={colors.muted}>اسأل عن أي حاجة تخص الطلب ده، والرد هيوصلك إشعار.</T>}
+        )) : <T size={13} color={colors.muted}>{t('اسأل عن أي حاجة تخص الطلب ده، والرد هيوصلك إشعار.')}</T>}
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
-          <TextInput value={msg} onChangeText={setMsg} placeholder="اكتب رسالتك…" placeholderTextColor={colors.faint} multiline style={s.input} />
+          <TextInput value={msg} onChangeText={setMsg} placeholder={t('اكتب رسالتك…')} placeholderTextColor={colors.faint} multiline style={s.input} />
           <Tap disabled={!msg.trim() || send.isPending} style={[s.send, { opacity: msg.trim() ? 1 : 0.4 }]} onPress={() => send.mutate(msg, {
             onSuccess: () => setMsg(''),
-            onError: (e) => Alert.alert('ما اتبعتتش', e instanceof Error ? e.message : ''),
+            onError: (e) => Alert.alert(t('ما اتبعتتش'), e instanceof Error ? e.message : ''),
           })}>
             <Icon name="send" size={18} color="#fff" />
           </Tap>

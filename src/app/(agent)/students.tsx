@@ -6,6 +6,7 @@ import { Avatar, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui
 import { useMyStudents } from '@/lib/agentPortal';
 import { dayLabel } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 export default function AgentStudents() {
   const [q, setQ] = useState('');
@@ -15,20 +16,20 @@ export default function AgentStudents() {
       <Stack.Screen options={{ headerRight: () => (
         <Tap onPress={() => router.push('/agent-student/new')} hitSlop={8} style={{ marginHorizontal: 16 }}><Icon name="person-add-outline" size={24} color={colors.brand} /></Tap>
       ) }} />
-      <View style={{ padding: 12, paddingBottom: 4 }}><SearchBar value={q} onChange={setQ} placeholder="اسم الطالب أو رقم الجواز أو التليفون" /></View>
+      <View style={{ padding: 12, paddingBottom: 4 }}><SearchBar value={q} onChange={setQ} placeholder={t('اسم الطالب أو رقم الجواز أو التليفون')} /></View>
       {list.isLoading ? <Loading /> : (
         <FlatList
           data={list.data || []}
           keyExtractor={(x) => x.id}
           refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => { list.refetch(); }} />}
           contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: 100 }}
-          ListEmptyComponent={<Empty icon="people-outline" title={q ? 'مفيش نتايج' : 'لسه ما سجلتش طلاب'} hint={q ? undefined : 'اضغط + فوق وصوّر جواز الطالب'} />}
+          ListEmptyComponent={<Empty icon="people-outline" title={q ? t('مفيش نتايج') : t('لسه ما سجلتش طلاب')} hint={q ? undefined : t('اضغط + فوق وصوّر جواز الطالب')} />}
           renderItem={({ item }) => (
             <Tap style={s.row} onPress={() => router.push(`/agent-student/${item.id}`)}>
               <Avatar name={item.name} size={42} />
               <View style={{ flex: 1, gap: 3 }}>
                 <T w="semibold" size={15} numberOfLines={1}>{item.name}</T>
-                <T size={12.5} color={colors.muted} numberOfLines={1}>{[item.nationality, item.apps ? `${item.apps} طلب` : 'بدون طلبات', dayLabel(item.at)].filter(Boolean).join(' · ')}</T>
+                <T size={12.5} color={colors.muted} numberOfLines={1}>{[item.nationality, item.apps ? t('{0} طلب', item.apps) : t('بدون طلبات'), dayLabel(item.at)].filter(Boolean).join(' · ')}</T>
               </View>
               {item.stage ? <StageBadge stage={item.stage} /> : null}
             </Tap>
@@ -37,7 +38,7 @@ export default function AgentStudents() {
       )}
       <Tap style={s.fab} onPress={() => router.push('/agent-student/new')}>
         <Icon name="camera" size={22} color="#fff" />
-        <T w="semibold" color="#fff">طالب جديد</T>
+        <T w="semibold" color="#fff">{t('طالب جديد')}</T>
       </Tap>
     </View>
   );

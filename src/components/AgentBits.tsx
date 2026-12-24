@@ -4,6 +4,7 @@ import { Button, Icon, SearchBar, T, Tap } from './ui';
 import { Sheet } from './Sheet';
 import { stageOf, useProgramSearch, type ProgramHit } from '@/lib/agentPortal';
 import { colors, fonts, radius } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 const TONES = {
   info: { fg: colors.info, bg: colors.infoSoft },
@@ -42,15 +43,15 @@ export function ProgramPicker({ visible, onClose, onDone, initial = [] }: { visi
   const rows = (res.data?.pages || []).flat();
   const toggle = (p: ProgramHit) => setPicked((cur) => cur.some((x) => x.id === p.id) ? cur.filter((x) => x.id !== p.id) : cur.length >= 5 ? cur : [...cur, p]);
   return (
-    <Sheet visible={visible} onClose={onClose} title="اختار البرامج (لحد ٥)" scroll={false}>
+    <Sheet visible={visible} onClose={onClose} title={t('اختار البرامج (لحد ٥)')} scroll={false}>
       <View style={{ gap: 10, height: 520 }}>
-        <SearchBar value={q} onChange={setQ} placeholder="الجامعة أو التخصص… مثلا: Final Dentistry" />
+        <SearchBar value={q} onChange={setQ} placeholder={t('الجامعة أو التخصص… مثلا: Final Dentistry')} />
         <FlatList
           data={rows}
           keyExtractor={(x) => x.id}
           keyboardShouldPersistTaps="handled"
           onEndReached={() => res.hasNextPage && !res.isFetchingNextPage && res.fetchNextPage()}
-          ListEmptyComponent={res.isLoading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 20 }} /> : <T color={colors.muted} style={{ textAlign: 'center', marginTop: 20 }}>مفيش برامج مطابقة</T>}
+          ListEmptyComponent={res.isLoading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 20 }} /> : <T color={colors.muted} style={{ textAlign: 'center', marginTop: 20 }}>{t('مفيش برامج مطابقة')}</T>}
           renderItem={({ item }) => {
             const on = picked.some((x) => x.id === item.id);
             return (
@@ -64,7 +65,7 @@ export function ProgramPicker({ visible, onClose, onDone, initial = [] }: { visi
             );
           }}
         />
-        <Button title={picked.length ? `تمام (${picked.length})` : 'تمام'} onPress={() => { onDone(picked); onClose(); }} />
+        <Button title={picked.length ? t('تمام ({0})', picked.length) : t('تمام')} onPress={() => { onDone(picked); onClose(); }} />
       </View>
     </Sheet>
   );

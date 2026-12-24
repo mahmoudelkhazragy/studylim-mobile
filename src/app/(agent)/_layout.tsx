@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Icon } from '@/components/ui';
 import { colors, fonts } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 /** The agency's own app: home, students, programs, account. */
 export default function AgentTabs() {
@@ -18,10 +19,10 @@ export default function AgentTabs() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'الرئيسية', tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'home' : 'home-outline'} color={color as string} size={24} /> }} />
-      <Tabs.Screen name="students" options={{ title: 'طلابي', tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'people' : 'people-outline'} color={color as string} size={24} /> }} />
-      <Tabs.Screen name="programs" options={{ title: 'البرامج', tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'school' : 'school-outline'} color={color as string} size={24} /> }} />
-      <Tabs.Screen name="account" options={{ title: 'حسابي', tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'person-circle' : 'person-circle-outline'} color={color as string} size={24} /> }} />
+      <Tabs.Screen name="index" options={{ title: t('الرئيسية'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'home' : 'home-outline'} color={color as string} size={24} /> }} />
+      <Tabs.Screen name="students" options={{ title: t('طلابي'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'people' : 'people-outline'} color={color as string} size={24} /> }} />
+      <Tabs.Screen name="programs" options={{ title: t('البرامج'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'school' : 'school-outline'} color={color as string} size={24} /> }} />
+      <Tabs.Screen name="account" options={{ title: t('حسابي'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'person-circle' : 'person-circle-outline'} color={color as string} size={24} /> }} />
     </Tabs>
   );
 }

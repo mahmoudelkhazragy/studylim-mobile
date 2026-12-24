@@ -2,21 +2,22 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { File } from 'expo-file-system';
 import { supabase } from './supabase';
 import { track } from './analytics';
+import { t } from './i18n';
 
 /* ───────── The agency's own app: home, students, applications, wallet, referrals ───────── */
 
 export const STAGES: Record<string, { label: string; tone: 'info' | 'warn' | 'good' | 'bad' | 'muted'; step: number }> = {
-  submitted: { label: 'استلمنا الطلب', tone: 'info', step: 1 },
-  submitted_to_university: { label: 'اتبعت للجامعة', tone: 'info', step: 2 },
-  under_university_review: { label: 'الجامعة بتراجعه', tone: 'info', step: 3 },
-  missing_documents: { label: 'مستندات ناقصة', tone: 'warn', step: 2 },
-  conditional_acceptance: { label: 'قبول مشروط', tone: 'good', step: 4 },
-  final_acceptance: { label: 'قبول نهائي', tone: 'good', step: 5 },
-  payment_confirmed: { label: 'الدفع اتأكد', tone: 'good', step: 6 },
-  rejected: { label: 'مرفوض', tone: 'bad', step: 0 },
-  closed: { label: 'مقفول', tone: 'muted', step: 0 },
+  submitted: { label: t('استلمنا الطلب'), tone: 'info', step: 1 },
+  submitted_to_university: { label: t('اتبعت للجامعة'), tone: 'info', step: 2 },
+  under_university_review: { label: t('الجامعة بتراجعه'), tone: 'info', step: 3 },
+  missing_documents: { label: t('مستندات ناقصة'), tone: 'warn', step: 2 },
+  conditional_acceptance: { label: t('قبول مشروط'), tone: 'good', step: 4 },
+  final_acceptance: { label: t('قبول نهائي'), tone: 'good', step: 5 },
+  payment_confirmed: { label: t('الدفع اتأكد'), tone: 'good', step: 6 },
+  rejected: { label: t('مرفوض'), tone: 'bad', step: 0 },
+  closed: { label: t('مقفول'), tone: 'muted', step: 0 },
 };
-export const stageOf = (s?: string | null) => (s && STAGES[s]) || { label: s ? s.replace(/_/g, ' ') : 'بدون طلب', tone: 'muted' as const, step: 0 };
+export const stageOf = (s?: string | null) => (s && STAGES[s]) || { label: s ? s.replace(/_/g, ' ') : t('بدون طلب'), tone: 'muted' as const, step: 0 };
 export const JOURNEY = ['submitted', 'submitted_to_university', 'under_university_review', 'conditional_acceptance', 'final_acceptance', 'payment_confirmed'];
 
 export interface AgentHome {
@@ -194,7 +195,7 @@ export async function readPassport(base64: string, mime = 'image/jpeg'): Promise
     },
   });
   const d = data as { choices?: { message?: { content?: string } }[]; error?: string } | null;
-  if (error || d?.error) throw new Error(d?.error === 'ai_provider_unavailable' ? 'خدمة القراءة متوقفة دلوقتي' : 'تعذرت قراءة الجواز، املا البيانات بإيدك');
+  if (error || d?.error) throw new Error(d?.error === 'ai_provider_unavailable' ? t('خدمة القراءة متوقفة دلوقتي') : t('تعذرت قراءة الجواز، املا البيانات بإيدك'));
   const raw = d?.choices?.[0]?.message?.content || '';
   try {
     const j = JSON.parse((raw.match(/\{[\s\S]*\}/) || ['{}'])[0]) as PassportData;
@@ -203,7 +204,7 @@ export async function readPassport(base64: string, mime = 'image/jpeg'): Promise
     if (clean.date_of_birth && !/^\d{4}-\d{2}-\d{2}$/.test(clean.date_of_birth)) delete clean.date_of_birth;
     return clean;
   } catch {
-    throw new Error('تعذرت قراءة الجواز، املا البيانات بإيدك');
+    throw new Error(t('تعذرت قراءة الجواز، املا البيانات بإيدك'));
   }
 }
 
@@ -214,16 +215,16 @@ export interface NewStudent {
 export interface PickedDoc { type: string; uri: string; name: string; mime: string }
 
 export const DOC_TYPES = [
-  { value: 'passport', label: 'جواز السفر' },
-  { value: 'diploma', label: 'شهادة الثانوية / التخرج' },
-  { value: 'transcript', label: 'كشف الدرجات' },
-  { value: 'personal_photo', label: 'صورة شخصية' },
-  { value: 'national_id', label: 'البطاقة / الهوية' },
+  { value: 'passport', label: t('جواز السفر') },
+  { value: 'diploma', label: t('شهادة الثانوية / التخرج') },
+  { value: 'transcript', label: t('كشف الدرجات') },
+  { value: 'personal_photo', label: t('صورة شخصية') },
+  { value: 'national_id', label: t('البطاقة / الهوية') },
 ];
 
 export async function uploadStudentDoc(agentId: string, studentId: string, doc: PickedDoc) {
   const bytes = await new File(doc.uri).arrayBuffer();
-  if (!bytes.byteLength) throw new Error('الملف فاضي');
+  if (!bytes.byteLength) throw new Error(t('الملف فاضي'));
   const safe = doc.name.replace(/[^\w.\-]+/g, '_').slice(-80);
   const path = `${agentId}/${studentId}/${doc.type}-${Date.now()}-${safe}`;
   const { error } = await supabase.storage.from('agent-documents').upload(path, bytes, { contentType: doc.mime, upsert: false });
@@ -262,7 +263,7 @@ export function useCreateStudent() {
         const { data: rows, error: e2 } = await supabase.rpc('agent_create_student_applications', {
           p_student: studentId, p_majors: programs.map((p) => ({ majorId: p.id, universityId: p.university_id })),
         });
-        if (e2) throw new Error(`اتسجل الطالب بس الطلبات ما اتعملتش: ${e2.message}`);
+        if (e2) throw new Error(t('اتسجل الطالب بس الطلبات ما اتعملتش: {0}', e2.message));
         const list = (rows || []) as { application_id: string; reused: boolean }[];
         created = list.length;
         await Promise.allSettled(list.filter((r) => r.application_id && !r.reused).map((r) => supabase.functions.invoke('notify-application', { body: { application_id: r.application_id } })));
@@ -301,7 +302,7 @@ export function useUploadDoc(agentId: string | undefined, studentId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (doc: PickedDoc) => {
-      if (!agentId) throw new Error('حساب الوكالة مش جاهز');
+      if (!agentId) throw new Error(t('حساب الوكالة مش جاهز'));
       await uploadStudentDoc(agentId, studentId, doc);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-student', studentId] }),

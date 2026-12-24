@@ -1,3 +1,5 @@
+import { AGENT_RAW } from './stringsAgent';
+
 // UI translations. Key = the Arabic text used in the code (Arabic needs no entry).
 // {0}, {1}… are placeholders filled by t().
 type Row = Partial<Record<'en' | 'tr' | 'ru' | 'fa' | 'tk' | 'uz', string>>;
@@ -430,3 +432,4 @@ const RAW: Record<string, [string, string, string, string, string, string]> = {
 };
 
 export const STRINGS: Record<string, Row> = Object.fromEntries(Object.entries(RAW).map(([k, v]) => [k, Object.fromEntries(L.map((l, i) => [l, v[i]])) as Row]));
+for (const [k, [en, tr, ru, fa]] of Object.entries(AGENT_RAW)) if (!STRINGS[k]) STRINGS[k] = { en, tr, ru, fa };
