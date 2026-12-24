@@ -1,0 +1,115 @@
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Linking, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { QrCode } from '@/components/QrCode';
+import { Button, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
+import { money, referralLink, useAgentHome, useReferrals, useWallet } from '@/lib/agentPortal';
+import { useAuth } from '@/lib/auth';
+import { dayLabel } from '@/lib/format';
+import { pushSelfTest } from '@/lib/push';
+import { track } from '@/lib/analytics';
+import { colors, radius } from '@/lib/theme';
+
+const C_STATUS: Record<string, string> = { pending: 'قيد المراجعة', approved: 'معتمدة', due: 'مستحقة', eligible: 'مستحقة', paid: 'اتصرفت', cancelled: 'ملغية', rejected: 'مرفوضة', completed: 'اتصرفت' };
+
+function Item({ icon, label, onPress, color }: { icon: IconName; label: string; onPress: () => void; color?: string }) {
+  return (
+    <Tap style={s.item} onPress={onPress}>
+      <Icon name={icon} size={21} color={color || colors.brand} />
+      <T size={15} color={color || colors.text} style={{ flex: 1 }}>{label}</T>
+      <Icon name="chevron-back" size={17} color={colors.faint} />
+    </Tap>
+  );
+}
+
+export default function AgentAccount() {
+  const { signOut, userId, email } = useAuth();
+  const home = useAgentHome();
+  const wallet = useWallet();
+  const refs = useReferrals();
+  const [lang, setLang] = useState<'ar' | 'en'>('ar');
+  const a = home.data?.agent;
+  const link = referralLink(refs.data?.wa || null, a?.code || null, lang);
+  const w = wallet.data;
+  const cur = home.data?.money.currency || 'USD';
+
+  const share = async () => {
+    if (!link) return;
+    track('agent_referral_share', { lang }, 'agent-account');
+    const msg = lang === 'ar'
+      ? `عايز تدرس في تركيا أو قبرص أو ماليزيا؟ كلّمنا على واتساب ونساعدك في القبول والمنح:\n${link}`
+      : `Want to study in Turkey, Cyprus or Malaysia? Message us on WhatsApp for admission and scholarships:\n${link}`;
+    await Share.share({ message: msg });
+  };
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={() => { home.refetch(); wallet.refetch(); refs.refetch(); }} />}>
+      <Card style={{ gap: 4 }}>
+        <T w="bold" size={18}>{a?.company || a?.name || '…'}</T>
+        <T size={13} color={colors.muted}>{[a?.code, a?.tier ? `مستوى ${a.tier.name}` : null, email].filter(Boolean).join(' · ')}</T>
+      </Card>
+
+      <SectionTitle>محفظتي</SectionTitle>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Card style={{ flex: 1, gap: 2 }}><T size={12} color={colors.muted}>مستحق لك</T><T w="bold" size={19} color={colors.gold}>{money(home.data?.money.due, cur)}</T></Card>
+        <Card style={{ flex: 1, gap: 2 }}><T size={12} color={colors.muted}>اتصرف لك</T><T w="bold" size={19} color={colors.success}>{money(home.data?.money.paid, cur)}</T></Card>
+      </View>
+      <Card style={{ padding: 0 }}>
+        {(w?.commissions || []).slice(0, 15).map((c) => (
+          <View key={c.id} style={s.row}>
+            <View style={{ flex: 1 }}>
+              <T size={14}>{c.student || 'عمولة'}</T>
+              <T size={11.5} color={colors.faint}>{C_STATUS[c.status] || c.status}{c.due ? ` · ${dayLabel(c.due)}` : ''}</T>
+            </View>
+            <T w="semibold">{money(c.amount, c.currency)}</T>
+          </View>
+        ))}
+        {(w?.payouts || []).slice(0, 10).map((p) => (
+          <View key={p.id} style={s.row}>
+            <Icon name="arrow-down-circle-outline" size={20} color={colors.success} />
+            <View style={{ flex: 1 }}>
+              <T size={14}>تحويل{p.ref ? ` ${p.ref}` : ''}</T>
+              <T size={11.5} color={colors.faint}>{C_STATUS[p.status] || p.status}{p.date ? ` · ${dayLabel(p.date)}` : ''}</T>
+            </View>
+            <T w="semibold" color={colors.success}>{money(p.amount, p.currency)}</T>
+          </View>
+        ))}
+        {!w?.commissions.length && !w?.payouts.length ? <T size={13} color={colors.muted} style={{ padding: 14 }}>العمولة بتظهر هنا أول ما الطالب يدفع ويتأكد التسجيل.</T> : null}
+      </Card>
+
+      <SectionTitle>رابطك الخاص</SectionTitle>
+      <Card style={{ gap: 12, alignItems: 'stretch' }}>
+        <T size={13} color={colors.muted}>أي طالب يكلمنا من الرابط أو الـQR ده بيتسجل باسمك تلقائيًا، وعمولته بتبقى لك.</T>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Chip label="رسالة بالعربي" active={lang === 'ar'} onPress={() => setLang('ar')} />
+          <Chip label="English" active={lang === 'en'} onPress={() => setLang('en')} />
+        </View>
+        {link ? <QrCode value={link} size={210} /> : <T color={colors.muted}>الرابط مش جاهز دلوقتي.</T>}
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Button title="مشاركة" icon="share-social-outline" onPress={share} disabled={!link} style={{ flex: 1 }} />
+          <Button title="نسخ" icon="copy-outline" variant="soft" disabled={!link} style={{ flex: 1 }} onPress={() => { if (link) { Clipboard.setStringAsync(link); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); } }} />
+        </View>
+        <T size={12.5} color={colors.muted}>جالك من رابطك: {refs.data?.total ?? 0} عميل ({refs.data?.month ?? 0} الشهر ده)</T>
+      </Card>
+
+      <SectionTitle>الحساب</SectionTitle>
+      <Card style={{ padding: 0 }}>
+        <Item icon="globe-outline" label="البوابة الكاملة (العقود، الملفات، الإعدادات)" onPress={() => router.push('/agent')} />
+        <Item icon="notifications-outline" label="اختبار الإشعارات" onPress={async () => {
+          if (!userId) return;
+          const r = await pushSelfTest(userId);
+          Alert.alert(r.ok ? 'الإشعارات شغالة' : 'فيه مشكلة في الإشعارات', r.steps.join('\n'));
+        }} />
+        <Item icon="logo-whatsapp" label="كلّم StudyLim" onPress={() => refs.data?.wa && Linking.openURL(`https://wa.me/${refs.data.wa}`)} />
+        <Item icon="log-out-outline" label="تسجيل الخروج" color={colors.danger} onPress={() => Alert.alert('تسجيل الخروج', 'تخرج من حسابك؟', [{ text: 'إلغاء', style: 'cancel' }, { text: 'خروج', style: 'destructive', onPress: signOut }])} />
+      </Card>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, height: 52, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+});

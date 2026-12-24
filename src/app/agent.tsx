@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +23,7 @@ export default function AgentPortal() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }} edges={['top', 'bottom']}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, height: 52, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
-        <Icon name="briefcase" size={20} color={colors.brand} />
+        <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/(agent)'))} hitSlop={8}><Icon name="chevron-forward" size={24} color={colors.brand} /></Tap>
         <T w="bold" size={16} style={{ flex: 1 }} numberOfLines={1}>بوابة الوكلاء{fullName ? ` · ${fullName}` : ''}</T>
         <Tap onPress={() => Alert.alert('تسجيل الخروج', 'تخرج من حسابك؟', [{ text: 'إلغاء', style: 'cancel' }, { text: 'خروج', style: 'destructive', onPress: signOut }])} hitSlop={8}>
           <Icon name="log-out-outline" size={22} color={colors.danger} />

@@ -1,0 +1,100 @@
+import * as DocumentPicker from 'expo-document-picker';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ProgramPicker, StageBadge } from '@/components/AgentBits';
+import { ActionSheet } from '@/components/Sheet';
+import { Avatar, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
+import { DOC_TYPES, money, useAddApplications, useAgentHome, useMyStudent, useUploadDoc } from '@/lib/agentPortal';
+import { dayLabel, digitsOnly } from '@/lib/format';
+import { colors, radius } from '@/lib/theme';
+
+const DOC_LABEL: Record<string, string> = Object.fromEntries(DOC_TYPES.map((d) => [d.value, d.label]).concat([['conditional_acceptance', 'القبول المشروط']]));
+const DOC_STATUS: Record<string, { label: string; color: string }> = {
+  approved: { label: 'مقبول', color: colors.success }, rejected: { label: 'مرفوض', color: colors.danger }, pending: { label: 'قيد المراجعة', color: colors.warning },
+};
+
+export default function AgentStudentScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const q = useMyStudent(id);
+  const home = useAgentHome();
+  const add = useAddApplications(id);
+  const upload = useUploadDoc(home.data?.agent.id, id);
+  const [picker, setPicker] = useState(false);
+  const [docMenu, setDocMenu] = useState(false);
+  const d = q.data;
+  if (q.isLoading) return <Loading />;
+  if (!d) return <Empty icon="alert-circle-outline" title="الطالب مش موجود" />;
+  const st = d.student;
+  const phone = digitsOnly(st.phone || '');
+
+  const pickDoc = async (type: string) => {
+    const r = await DocumentPicker.getDocumentAsync({ type: ['image/*', 'application/pdf'], copyToCacheDirectory: true });
+    const a = r.canceled ? null : r.assets[0];
+    if (!a) return;
+    upload.mutate({ type, uri: a.uri, name: a.name, mime: a.mimeType || 'application/octet-stream' }, {
+      onSuccess: () => Alert.alert('اترفع ✅', 'فريق القبول هيراجعه.'),
+      onError: (e) => Alert.alert('ما اترفعش', e instanceof Error ? e.message : ''),
+    });
+  };
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} />}>
+      <Stack.Screen options={{ title: st.name }} />
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Avatar name={st.name} size={52} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <T w="bold" size={17}>{st.name}</T>
+          <T size={12.5} color={colors.muted}>{[st.nationality, st.passport_number, st.date_of_birth].filter(Boolean).join(' · ')}</T>
+        </View>
+        {phone ? <Tap hitSlop={8} onPress={() => Linking.openURL(`https://wa.me/${phone}`)}><Icon name="logo-whatsapp" size={24} color={colors.whatsapp} /></Tap> : null}
+      </Card>
+
+      <SectionTitle>الطلبات</SectionTitle>
+      {d.applications.length ? d.applications.map((a) => (
+        <Tap key={a.id} style={s.app} onPress={() => router.push(`/agent-app/${a.id}`)}>
+          <View style={{ flex: 1, gap: 3 }}>
+            <T w="semibold" size={15} numberOfLines={1}>{a.program || a.program_ar}</T>
+            <T size={12.5} color={colors.muted} numberOfLines={1}>{[a.university || a.university_ar, a.degree].filter(Boolean).join(' · ')}</T>
+            {a.stage === 'missing_documents' && a.missing_note ? <T size={12.5} color={colors.warning}>{a.missing_note}</T> : null}
+            {a.payment && a.payment.status !== 'paid' ? <T size={12.5} color={colors.info}>مطلوب دفع {money(a.payment.amount, a.payment.currency)}{a.payment.deadline ? ` قبل ${dayLabel(a.payment.deadline)}` : ''}</T> : null}
+          </View>
+          <View style={{ alignItems: 'flex-end', gap: 4 }}>
+            <StageBadge stage={a.stage} />
+            <T size={11} color={colors.faint}>{dayLabel(a.at)}</T>
+          </View>
+        </Tap>
+      )) : <T color={colors.muted}>مفيش طلبات لسه.</T>}
+      <Button title="قدّم على برامج تانية" icon="add-circle-outline" variant="soft" loading={add.isPending} onPress={() => setPicker(true)} />
+
+      <SectionTitle>المستندات</SectionTitle>
+      <Card style={{ padding: 0 }}>
+        {d.documents.length ? d.documents.map((doc) => {
+          const stt = DOC_STATUS[doc.status || 'pending'] || DOC_STATUS.pending;
+          return (
+            <View key={doc.id} style={s.doc}>
+              <Icon name="document-text-outline" size={20} color={colors.brand} />
+              <View style={{ flex: 1 }}>
+                <T size={14}>{DOC_LABEL[doc.type] || doc.type}</T>
+                {doc.note ? <T size={12} color={colors.danger}>{doc.note}</T> : <T size={11.5} color={colors.faint} numberOfLines={1}>{doc.name}</T>}
+              </View>
+              <T size={12} w="medium" color={stt.color}>{stt.label}</T>
+            </View>
+          );
+        }) : <T color={colors.muted} style={{ padding: 14 }}>مفيش مستندات مرفوعة.</T>}
+      </Card>
+      <Button title="رفع مستند" icon="cloud-upload-outline" variant="soft" loading={upload.isPending} onPress={() => setDocMenu(true)} />
+
+      <ActionSheet visible={docMenu} onClose={() => setDocMenu(false)} title="نوع المستند" actions={DOC_TYPES.map((t) => ({ icon: 'document-attach-outline' as const, label: t.label, onPress: () => pickDoc(t.value) }))} />
+      <ProgramPicker visible={picker} onClose={() => setPicker(false)} onDone={(p) => p.length && add.mutate(p, {
+        onSuccess: (n) => Alert.alert('تم ✅', `اتعمل ${n} طلب.`),
+        onError: (e) => Alert.alert('ما اتعملش', e instanceof Error ? e.message : ''),
+      })} />
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  app: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  doc: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+});

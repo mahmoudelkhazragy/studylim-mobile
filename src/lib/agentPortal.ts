@@ -1,0 +1,312 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { File } from 'expo-file-system';
+import { supabase } from './supabase';
+import { track } from './analytics';
+
+/* ───────── The agency's own app: home, students, applications, wallet, referrals ───────── */
+
+export const STAGES: Record<string, { label: string; tone: 'info' | 'warn' | 'good' | 'bad' | 'muted'; step: number }> = {
+  submitted: { label: 'استلمنا الطلب', tone: 'info', step: 1 },
+  submitted_to_university: { label: 'اتبعت للجامعة', tone: 'info', step: 2 },
+  under_university_review: { label: 'الجامعة بتراجعه', tone: 'info', step: 3 },
+  missing_documents: { label: 'مستندات ناقصة', tone: 'warn', step: 2 },
+  conditional_acceptance: { label: 'قبول مشروط', tone: 'good', step: 4 },
+  final_acceptance: { label: 'قبول نهائي', tone: 'good', step: 5 },
+  payment_confirmed: { label: 'الدفع اتأكد', tone: 'good', step: 6 },
+  rejected: { label: 'مرفوض', tone: 'bad', step: 0 },
+  closed: { label: 'مقفول', tone: 'muted', step: 0 },
+};
+export const stageOf = (s?: string | null) => (s && STAGES[s]) || { label: s ? s.replace(/_/g, ' ') : 'بدون طلب', tone: 'muted' as const, step: 0 };
+export const JOURNEY = ['submitted', 'submitted_to_university', 'under_university_review', 'conditional_acceptance', 'final_acceptance', 'payment_confirmed'];
+
+export interface AgentHome {
+  agent: { id: string; name: string; company: string | null; code: string | null; logo: string | null; slug: string | null; country: string | null;
+    tier: { name: string; name_en: string | null; color: string | null; share: number | null } | null; manager: { name: string } | null };
+  counts: { students: number; applications: number; active: number; accepted: number; paid: number; missing_docs: number };
+  stages: Record<string, number>;
+  money: { due: number; paid: number; currency: string };
+  attention: AppBrief[];
+  recent: AppBrief[];
+  news: { id: string; title: string; content: string; at: string }[];
+}
+export interface AppBrief { id: string; student: string; stage: string; at: string; note?: string | null; program: string | null; university: string | null }
+
+export function useAgentHome() {
+  return useQuery({
+    queryKey: ['agent-home'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_home');
+      if (error) throw error;
+      return data as AgentHome;
+    },
+  });
+}
+
+export interface StudentRow { id: string; name: string; nationality: string | null; phone: string | null; created_at: string; apps: number; stage: string | null; at: string }
+export function useMyStudents(search: string) {
+  return useQuery({
+    queryKey: ['agent-students', search.trim()],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_students', { p_search: search.trim(), p_limit: 300 });
+      if (error) throw error;
+      return (data || []) as StudentRow[];
+    },
+  });
+}
+
+export interface StudentApp {
+  id: string; stage: string; at: string; number: string | null; program: string | null; program_ar: string | null; degree: string | null;
+  university: string | null; university_ar: string | null; logo: string | null; missing_note: string | null;
+  payment: { amount: number; currency: string | null; deadline: string | null; status: string | null } | null;
+}
+export interface StudentDetail {
+  student: Record<string, string | null> & { id: string; name: string };
+  applications: StudentApp[];
+  documents: { id: string; type: string; name: string; status: string | null; note: string | null; at: string }[];
+}
+export function useMyStudent(id: string) {
+  return useQuery({
+    queryKey: ['agent-student', id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_student', { p_id: id });
+      if (error) throw error;
+      return data as StudentDetail;
+    },
+  });
+}
+
+export interface AppDetail extends Omit<StudentApp, 'payment' | 'at'> {
+  student_id: string; student: string; intake: string | null; outcome_note: string | null;
+  payment: { amount: number; currency: string | null; deadline: string | null; instructions: string | null; status: string | null } | null;
+  history: { from: string | null; to: string; note: string | null; at: string }[];
+  messages: { id: string; role: string; text: string; at: string; mine: boolean }[];
+  files: { id: string; stage: string | null; type: string; name: string; path: string; status: string | null; note: string | null; at: string }[];
+}
+export function useMyApplication(id: string) {
+  return useQuery({
+    queryKey: ['agent-app', id],
+    enabled: !!id,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_application', { p_id: id });
+      if (error) throw error;
+      return data as AppDetail;
+    },
+  });
+}
+
+export function useSendAppMessage(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (text: string) => {
+      const { error } = await supabase.rpc('app_agent_app_message', { p_id: id, p_text: text });
+      if (error) throw error;
+      track('agent_app_message', {}, 'agent-app');
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-app', id] }),
+  });
+}
+
+export interface Wallet {
+  commissions: { id: string; student: string | null; amount: number; currency: string | null; status: string; due: string | null; paid: string | null; at: string }[];
+  payouts: { id: string; amount: number; currency: string | null; status: string; date: string | null; ref: string | null; at: string }[];
+}
+export function useWallet() {
+  return useQuery({
+    queryKey: ['agent-wallet'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_wallet');
+      if (error) throw error;
+      return data as Wallet;
+    },
+  });
+}
+
+export interface Referrals { wa: string | null; total: number; month: number; recent: { name: string | null; status: string | null; at: string }[] }
+export function useReferrals() {
+  return useQuery({
+    queryKey: ['agent-referrals'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_referrals');
+      if (error) throw error;
+      return data as Referrals;
+    },
+  });
+}
+
+/** A WhatsApp link to StudyLim carrying the agent code; the database credits the agent when the customer writes. */
+export function referralLink(wa: string | null, code: string | null, lang: 'ar' | 'en' = 'ar') {
+  if (!wa || !code) return null;
+  const text = lang === 'ar'
+    ? `مرحبًا، أريد الدراسة في الخارج عن طريق StudyLim (كود الشريك: ${code})`
+    : `Hello, I want to study abroad with StudyLim (partner code: ${code})`;
+  return `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
+}
+
+/* ───────── Programs to apply to ───────── */
+
+export interface ProgramHit { id: string; name: string; name_en: string | null; degree: string | null; language: string | null; university_id: string; university: string; country: string | null }
+export function useProgramSearch(q: string) {
+  return useInfiniteQuery({
+    queryKey: ['agent-program-search', q.trim()],
+    initialPageParam: 0,
+    getNextPageParam: (last: ProgramHit[], all) => (last.length === 30 ? all.length * 30 : undefined),
+    queryFn: async ({ pageParam }) => {
+      const s = q.trim().replace(/[%,()]/g, ' ');
+      let query = supabase.from('majors')
+        .select('id, name, name_en, degree, language, university_id, universities!majors_university_id_fkey(name, name_en, country)')
+        .eq('status', 'open').order('name').range(pageParam, pageParam + 29);
+      if (s) {
+        const { data: unis } = await supabase.from('universities').select('id').or(`name.ilike.%${s}%,name_en.ilike.%${s}%`).limit(40);
+        const ids = (unis || []).map((u) => u.id);
+        query = ids.length ? query.or(`name.ilike.%${s}%,name_en.ilike.%${s}%,university_id.in.(${ids.join(',')})`) : query.or(`name.ilike.%${s}%,name_en.ilike.%${s}%`);
+      }
+      const { data, error } = await query;
+      if (error) throw error;
+      type Row = { id: string; name: string; name_en: string | null; degree: string | null; language: string | null; university_id: string; universities: { name: string; name_en: string | null; country: string | null } | null };
+      return ((data || []) as unknown as Row[]).map((r) => ({
+        id: r.id, name: r.name, name_en: r.name_en, degree: r.degree, language: r.language, university_id: r.university_id,
+        university: r.universities?.name_en || r.universities?.name || '', country: r.universities?.country || null,
+      }));
+    },
+  });
+}
+
+/* ───────── New student: passport reading, save, documents, applications ───────── */
+
+export interface PassportData { full_name?: string; nationality?: string; passport_number?: string; date_of_birth?: string; gender?: string; father_name?: string; mother_name?: string }
+
+/** Reads a passport photo with Gemini (through the authenticated AI proxy). Only fills what it can read. */
+export async function readPassport(base64: string, mime = 'image/jpeg'): Promise<PassportData> {
+  const { data, error } = await supabase.functions.invoke('ai-gateway-proxy', {
+    body: {
+      feature_key: 'agent_passport_ocr',
+      temperature: 0,
+      max_tokens: 400,
+      messages: [
+        { role: 'system', content: 'You read passport photos for a university admissions office. Use the MRZ lines when visible; they are the most reliable. Reply with JSON only: {"full_name": "GIVEN NAMES SURNAME in Latin letters", "nationality": "country name in English", "passport_number": "...", "date_of_birth": "YYYY-MM-DD", "gender": "male|female", "father_name": "only if printed", "mother_name": "only if printed"}. Leave a field out when you cannot read it. Never guess.' },
+        { role: 'user', content: [
+          { type: 'text', text: 'Extract the passport data.' },
+          { type: 'image_url', image_url: { url: `data:${mime};base64,${base64}` } },
+        ] },
+      ],
+    },
+  });
+  const d = data as { choices?: { message?: { content?: string } }[]; error?: string } | null;
+  if (error || d?.error) throw new Error(d?.error === 'ai_provider_unavailable' ? 'خدمة القراءة متوقفة دلوقتي' : 'تعذرت قراءة الجواز، املا البيانات بإيدك');
+  const raw = d?.choices?.[0]?.message?.content || '';
+  try {
+    const j = JSON.parse((raw.match(/\{[\s\S]*\}/) || ['{}'])[0]) as PassportData;
+    const clean: PassportData = {};
+    for (const [k, v] of Object.entries(j)) if (typeof v === 'string' && v.trim() && !/unknown|n\/a/i.test(v)) clean[k as keyof PassportData] = v.trim();
+    if (clean.date_of_birth && !/^\d{4}-\d{2}-\d{2}$/.test(clean.date_of_birth)) delete clean.date_of_birth;
+    return clean;
+  } catch {
+    throw new Error('تعذرت قراءة الجواز، املا البيانات بإيدك');
+  }
+}
+
+export interface NewStudent {
+  name: string; email: string; phone: string; nationality: string; passport_number: string; date_of_birth: string;
+  father_name: string; mother_name: string; gender: string; high_school_gpa: string; student_type: 'new' | 'transfer'; transfer_from_university: string; notes: string;
+}
+export interface PickedDoc { type: string; uri: string; name: string; mime: string }
+
+export const DOC_TYPES = [
+  { value: 'passport', label: 'جواز السفر' },
+  { value: 'diploma', label: 'شهادة الثانوية / التخرج' },
+  { value: 'transcript', label: 'كشف الدرجات' },
+  { value: 'personal_photo', label: 'صورة شخصية' },
+  { value: 'national_id', label: 'البطاقة / الهوية' },
+];
+
+export async function uploadStudentDoc(agentId: string, studentId: string, doc: PickedDoc) {
+  const bytes = await new File(doc.uri).arrayBuffer();
+  if (!bytes.byteLength) throw new Error('الملف فاضي');
+  const safe = doc.name.replace(/[^\w.\-]+/g, '_').slice(-80);
+  const path = `${agentId}/${studentId}/${doc.type}-${Date.now()}-${safe}`;
+  const { error } = await supabase.storage.from('agent-documents').upload(path, bytes, { contentType: doc.mime, upsert: false });
+  if (error) throw error;
+  const { data: auth } = await supabase.auth.getSession();
+  const { error: e2 } = await supabase.from('student_documents').insert({
+    student_id: studentId, agent_id: agentId, doc_type: doc.type, file_name: doc.name, file_url: path, file_size: bytes.byteLength,
+    mime_type: doc.mime, uploaded_by: auth.session?.user.id ?? null,
+  });
+  if (e2) throw e2;
+}
+
+/** Same steps as the website wizard: student row → documents → one RPC that creates the lead, deal and applications → notify. */
+export function useCreateStudent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ agentId, form, docs, programs }: { agentId: string; form: NewStudent; docs: PickedDoc[]; programs: ProgramHit[] }) => {
+      const { data: auth } = await supabase.auth.getSession();
+      const { data: st, error } = await supabase.from('agent_students').insert({
+        agent_id: agentId, created_by: auth.session?.user.id ?? null,
+        name: form.name.trim(), email: form.email.trim() || null, phone: form.phone.trim() || null,
+        nationality: form.nationality.trim() || null, passport_number: form.passport_number.trim() || null,
+        date_of_birth: form.date_of_birth.trim() || null, father_name: form.father_name.trim() || null, mother_name: form.mother_name.trim() || null,
+        gender: form.gender || null, high_school_gpa: form.high_school_gpa.trim() || null, student_type: form.student_type,
+        transfer_from_university: form.student_type === 'transfer' ? form.transfer_from_university.trim() || null : null,
+        notes: form.notes.trim() || null,
+      }).select('id').single();
+      if (error) throw error;
+      const studentId = (st as { id: string }).id;
+      const failedDocs: string[] = [];
+      for (const d of docs) {
+        try { await uploadStudentDoc(agentId, studentId, d); } catch { failedDocs.push(d.name); }
+      }
+      let created = 0;
+      if (programs.length) {
+        const { data: rows, error: e2 } = await supabase.rpc('agent_create_student_applications', {
+          p_student: studentId, p_majors: programs.map((p) => ({ majorId: p.id, universityId: p.university_id })),
+        });
+        if (e2) throw new Error(`اتسجل الطالب بس الطلبات ما اتعملتش: ${e2.message}`);
+        const list = (rows || []) as { application_id: string; reused: boolean }[];
+        created = list.length;
+        await Promise.allSettled(list.filter((r) => r.application_id && !r.reused).map((r) => supabase.functions.invoke('notify-application', { body: { application_id: r.application_id } })));
+      }
+      track('agent_student_created', { programs: programs.length, docs: docs.length }, 'agent-new-student');
+      return { studentId, created, failedDocs };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['agent-students'] });
+      qc.invalidateQueries({ queryKey: ['agent-home'] });
+    },
+  });
+}
+
+export function useAddApplications(studentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (programs: ProgramHit[]) => {
+      const { data: rows, error } = await supabase.rpc('agent_create_student_applications', {
+        p_student: studentId, p_majors: programs.map((p) => ({ majorId: p.id, universityId: p.university_id })),
+      });
+      if (error) throw error;
+      const list = (rows || []) as { application_id: string; reused: boolean }[];
+      await Promise.allSettled(list.filter((r) => r.application_id && !r.reused).map((r) => supabase.functions.invoke('notify-application', { body: { application_id: r.application_id } })));
+      return list.length;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['agent-student', studentId] });
+      qc.invalidateQueries({ queryKey: ['agent-home'] });
+      qc.invalidateQueries({ queryKey: ['agent-students'] });
+    },
+  });
+}
+
+export function useUploadDoc(agentId: string | undefined, studentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (doc: PickedDoc) => {
+      if (!agentId) throw new Error('حساب الوكالة مش جاهز');
+      await uploadStudentDoc(agentId, studentId, doc);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-student', studentId] }),
+  });
+}
+
+export const money = (n: number | null | undefined, cur?: string | null) =>
+  `${Math.round(Number(n || 0)).toLocaleString('en-US')} ${cur || 'USD'}`;

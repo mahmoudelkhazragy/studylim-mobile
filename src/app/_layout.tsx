@@ -70,7 +70,7 @@ function Navigator() {
   }, [ready, fontsLoaded]);
 
   useEffect(() => {
-    if (ready && session && role === 'staff' && userId) registerPush(userId).catch(() => undefined);
+    if (ready && session && (role === 'staff' || role === 'agent') && userId) registerPush(userId).catch(() => undefined);
   }, [ready, session, role, userId]);
 
   useEffect(() => {
@@ -82,7 +82,9 @@ function Navigator() {
   }, [ready, session]);
 
   useEffect(() => {
-    if (lastResponse && role === 'staff') routeFromData(lastResponse.notification.request.content.data as Record<string, unknown>);
+    const data = lastResponse?.notification.request.content.data as Record<string, unknown> | undefined;
+    if (lastResponse && role === 'staff') routeFromData(data);
+    if (lastResponse && role === 'agent' && typeof data?.application_id === 'string') router.push(`/agent-app/${data.application_id}`);
   }, [lastResponse, role]);
 
   useEffect(() => {
@@ -130,7 +132,11 @@ function Navigator() {
         <Stack.Screen name="agents/offer" options={{ title: 'إرسال عرض للوكيل' }} />
       </Stack.Protected>
       <Stack.Protected guard={isAgent}>
+        <Stack.Screen name="(agent)" options={{ headerShown: false }} />
         <Stack.Screen name="agent" options={{ headerShown: false }} />
+        <Stack.Screen name="agent-student/new" options={{ title: 'تسجيل طالب', presentation: 'modal' }} />
+        <Stack.Screen name="agent-student/[id]" options={{ title: 'الطالب' }} />
+        <Stack.Screen name="agent-app/[id]" options={{ title: 'الطلب' }} />
       </Stack.Protected>
       <Stack.Protected guard={!isStaff && !isAgent}>
         <Stack.Screen name="(public)" options={{ headerShown: false }} />
