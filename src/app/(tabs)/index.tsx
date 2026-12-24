@@ -8,7 +8,7 @@ import { Avatar, Badge, Chip, Empty, Loading, SearchBar, T, Tap, UnreadDot } fro
 import { contactName, stageOf } from '@/lib/crm';
 import { listTime } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
-import { useConversations, type Conversation, type InboxAudience, type InboxTab } from '@/lib/queries';
+import { useConversations, useInboxSignals, type Conversation, type InboxAudience, type InboxSignal, type InboxTab } from '@/lib/queries';
 import { colors } from '@/lib/theme';
 
 const TABS: { key: InboxTab; label: string }[] = [
@@ -16,7 +16,17 @@ const TABS: { key: InboxTab; label: string }[] = [
   { key: 'mine', label: 'محادثاتي' },
   { key: 'unread', label: 'غير مقروءة' },
   { key: 'unassigned', label: 'بدون مسؤول' },
+  { key: 'hot', label: '🔥 سخن' },
 ];
+
+/** "مستني ١٢ د" — the colour turns amber after 15 minutes and red after an hour. */
+function Waiting({ since }: { since: string }) {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(since).getTime()) / 60000));
+  if (mins > 7 * 24 * 60) return null;
+  const label = mins < 60 ? `${mins} د` : mins < 24 * 60 ? `${Math.round(mins / 60)} س` : `${Math.round(mins / 1440)} يوم`;
+  const tone = mins < 15 ? { fg: colors.success, bg: colors.successSoft } : mins < 60 ? { fg: colors.warning, bg: colors.warningSoft } : { fg: colors.danger, bg: colors.dangerSoft };
+  return <Badge label={`⏱ مستني ${label}`} fg={tone.fg} bg={tone.bg} />;
+}
 
 function preview(c: Conversation) {
   const p = (c.last_message_preview || '').trim();
@@ -26,7 +36,7 @@ function preview(c: Conversation) {
   return p.replace(/\s+/g, ' ');
 }
 
-const Row = memo(function Row({ c, me, onOpen, selected }: { c: Conversation; me: string | null; onOpen: (id: string) => void; selected?: boolean }) {
+const Row = memo(function Row({ c, me, onOpen, selected, sig }: { c: Conversation; me: string | null; onOpen: (id: string) => void; selected?: boolean; sig?: InboxSignal }) {
   const name = contactName(c);
   const unread = c.unread_count > 0;
   const stage = c.leads?.status ? stageOf(c.leads.status) : null;
@@ -44,6 +54,8 @@ const Row = memo(function Row({ c, me, onOpen, selected }: { c: Conversation; me
           {unread ? <UnreadDot count={c.unread_count} /> : null}
         </View>
         <View style={[s.line, { gap: 6, marginTop: 2 }]}>
+          {sig?.waiting && c.status !== 'resolved' ? <Waiting since={sig.waiting} /> : null}
+          {sig?.score != null && sig.score >= 50 ? <Badge label={`🔥 ${Math.round(sig.score)}`} fg={colors.danger} bg={colors.dangerSoft} /> : null}
           {stage ? <Badge label={stage.label} fg={stage.fg} bg={stage.bg} /> : null}
           {c.assignee_id === me ? <Badge label="لي" fg={colors.brand} bg={colors.brandSoft} /> : !c.assignee_id ? <Badge label="بدون مسؤول" fg={colors.warning} bg={colors.warningSoft} /> : null}
           {c.status === 'resolved' ? <Badge label="تم الحل" fg={colors.success} bg={colors.successSoft} /> : null}
@@ -58,12 +70,13 @@ export default function Inbox() {
   const { userId, inboxScope } = useAuth();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<InboxTab>('all');
-  useEffect(() => { if (params.tab && ['all', 'mine', 'unassigned', 'unread'].includes(params.tab)) setTab(params.tab as InboxTab); }, [params.tab]);
+  useEffect(() => { if (params.tab && ['all', 'mine', 'unassigned', 'unread', 'hot'].includes(params.tab)) setTab(params.tab as InboxTab); }, [params.tab]);
   const [audience, setAudience] = useState<InboxAudience>('students');
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
   const q = useConversations(tab, audience, deferred);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
+  const signals = useInboxSignals(useMemo(() => rows.slice(0, 80).map((r) => r.id), [rows]));
   const tabs = inboxScope === 'all' ? TABS : TABS.filter((t) => t.key !== 'unassigned' && t.key !== 'mine');
   const { width } = useWindowDimensions();
   const split = width >= 860; // iPad / tablets: list + conversation side by side
@@ -85,8 +98,8 @@ export default function Inbox() {
         <FlashList
           data={rows}
           keyExtractor={(c) => c.id}
-          renderItem={({ item }) => <Row c={item} me={userId} onOpen={onOpen} selected={split && item.id === openId} />}
-          extraData={openId}
+          renderItem={({ item }) => <Row c={item} me={userId} onOpen={onOpen} selected={split && item.id === openId} sig={signals.data?.[item.id]} />}
+          extraData={`${openId}-${signals.dataUpdatedAt}`}
           ItemSeparatorComponent={() => <View style={s.sep} />}
           onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }}
           onEndReachedThreshold={0.6}
@@ -94,7 +107,7 @@ export default function Inbox() {
           ListFooterComponent={q.isFetchingNextPage ? <Loading /> : <View style={{ height: 24 }} />}
           ListEmptyComponent={q.isError
             ? <Empty icon="cloud-offline-outline" title="تعذر تحميل المحادثات" hint="اسحب للأسفل للمحاولة مرة أخرى" />
-            : <Empty icon="chatbubbles-outline" title={search ? 'لا توجد نتائج' : 'لا توجد محادثات هنا'} hint={tab === 'unread' ? 'كل الرسائل مقروءة 👌' : undefined} />}
+            : <Empty icon="chatbubbles-outline" title={search ? 'لا توجد نتائج' : 'لا توجد محادثات هنا'} hint={tab === 'unread' ? 'كل الرسائل مقروءة 👌' : tab === 'hot' ? 'مفيش عملاء جديين مستنيين دلوقتي' : undefined} />}
           keyboardDismissMode="on-drag"
         />
       )}

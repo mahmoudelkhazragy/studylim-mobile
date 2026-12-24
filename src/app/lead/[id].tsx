@@ -19,6 +19,7 @@ import {
 import { dateShort, digitsOnly, realPhone, relativeDue, timeOnly } from '@/lib/format';
 import { useCompleteTask, useLead, useLeadConversation, useUpdateLeadStatus } from '@/lib/queries';
 import { colors, fonts, radius } from '@/lib/theme';
+import { profileGaps, useConversationAI } from '@/lib/chatAI';
 
 type FullLead = Record<string, unknown> & { id: string; name: string | null; full_name?: string | null; phone: string | null; whatsapp: string | null; email: string | null; status: string | null; priority: string | null; source: string | null; country: string | null; nationality?: string | null; lead_score: number | null; assigned_to: string | null; created_at: string; notes?: string | null };
 
@@ -70,6 +71,7 @@ export default function LeadDetail() {
   const [mergeOpen, setMergeOpen] = useState(false);
   const merge = useMergeLeads();
   const l = lead.data as FullLead | null | undefined;
+  const convAI = useConversationAI(conv.data || '', !!conv.data);
 
   const dups = useDuplicateLeads(id, (lead.data as FullLead | null | undefined)?.phone, (lead.data as FullLead | null | undefined)?.email);
 
@@ -150,6 +152,21 @@ export default function LeadDetail() {
         {!deals.isLoading && !deals.data?.length && l.status !== 'lost' ? (
           <Button title="تحويل لطلب تقديم (صفقة)" icon="arrow-forward-circle" onPress={() => router.push(`/convert/${id}`)} />
         ) : null}
+
+        {(() => {
+          const g = profileGaps(l, convAI.data?.summary?.slots, (docs.data || []).map((d: { doc_type: string }) => d.doc_type));
+          if (!g.missing.length) return null;
+          return (
+            <Card style={{ gap: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Icon name="clipboard-outline" size={18} color={colors.warning} />
+                <T w="semibold" style={{ flex: 1 }}>الملف مكتمل {g.pct}%</T>
+              </View>
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' }}><View style={{ height: 6, width: `${g.pct}%`, backgroundColor: g.pct >= 67 ? colors.success : colors.warning }} /></View>
+              <T size={13} color={colors.muted}>ناقص: {g.missing.join('، ')}</T>
+            </Card>
+          );
+        })()}
 
         <Card style={{ paddingVertical: 4 }}>
           <Tap onPress={() => setPicker(true)} style={[s.info, { borderBottomWidth: 0 }]}>

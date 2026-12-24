@@ -98,3 +98,19 @@ export function customerLang(summaryLang?: string | null, detected?: string): Tr
   if (hit) return hit[1];
   return detected && detected in LANG_NAMES ? (detected as TransLang) : null;
 }
+
+/** What is still missing to apply for this lead: profile facts (lead row or what the bot learned) and core documents. */
+export function profileGaps(lead: Record<string, unknown>, slots: Record<string, string> | null | undefined, docTypes: string[]) {
+  const known = (k: string) => { const v = slots?.[k]; return !!v && v !== 'unknown' && v !== 'null'; };
+  const has = (...keys: string[]) => keys.some((k) => { const v = lead[k]; return typeof v === 'string' ? !!v.trim() : v != null; });
+  const checks: [string, boolean][] = [
+    ['الجنسية', has('nationality', 'nationality_id') || known('nationality')],
+    ['الدرجة', has('degree_interest') || known('degree')],
+    ['التخصص', has('major_id', 'major_interest') || known('major')],
+    ['المعدل', has('gpa') || known('grade')],
+    ['صورة الجواز', docTypes.includes('passport') || known('passport')],
+    ['الشهادة', docTypes.some((d) => /certificate|diploma|transcript/.test(d))],
+  ];
+  const missing = checks.filter(([, ok]) => !ok).map(([l]) => l);
+  return { missing, pct: Math.round(((checks.length - missing.length) / checks.length) * 100) };
+}

@@ -75,7 +75,7 @@ const clean = (s: string) => s.replace(/[%,()*\\]/g, ' ').trim();
 
 /* ───────────────────────── Inbox ───────────────────────── */
 
-export type InboxTab = 'all' | 'mine' | 'unassigned' | 'unread';
+export type InboxTab = 'all' | 'mine' | 'unassigned' | 'unread' | 'hot';
 export type InboxAudience = 'students' | 'agents';
 
 export function useConversations(tab: InboxTab, audience: InboxAudience, search: string) {
@@ -98,6 +98,15 @@ export function useConversations(tab: InboxTab, audience: InboxAudience, search:
       if (restricted || tab === 'mine') q = q.eq('assignee_id', userId!);
       if (tab === 'unassigned') q = q.is('assignee_id', null);
       if (tab === 'unread') q = q.gt('unread_count', 0);
+      let hot: string[] = [];
+      if (tab === 'hot') {
+        // most serious customers first (bot lead score ≥ 50 in the last 3 weeks)
+        if (pageParam > 0) return [];
+        const { data: ids } = await supabase.rpc('app_hot_conversation_ids', { p_min: 50, p_limit: 60 });
+        hot = (ids || []) as string[];
+        if (!hot.length) return [];
+        q = q.in('id', hot);
+      }
       const term = clean(search);
       if (term) {
         const digits = term.replace(/\D/g, '');
@@ -109,7 +118,9 @@ export function useConversations(tab: InboxTab, audience: InboxAudience, search:
       }
       const { data, error } = await q;
       if (error) throw error;
-      return (data || []) as unknown as Conversation[];
+      const out = (data || []) as unknown as Conversation[];
+      if (hot.length) out.sort((a, b) => hot.indexOf(a.id) - hot.indexOf(b.id));
+      return out;
     },
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length * PAGE : undefined),
   });
@@ -127,6 +138,7 @@ export function useInboxRealtime() {
         timer.current = setTimeout(() => {
           qc.invalidateQueries({ queryKey: ['conversations'] });
           qc.invalidateQueries({ queryKey: ['unread-total'] });
+          qc.invalidateQueries({ queryKey: ['inbox-signals'] });
         }, 700);
       })
       .subscribe();
@@ -474,5 +486,22 @@ export function useCompleteTask() {
       qc.setQueryData<Task[]>(['tasks', userId], (old) => (old || []).filter((t) => t.id !== id));
     },
     onError: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
+  });
+}
+
+/** Waiting-since (customer wrote last) and bot lead score for the visible conversations. */
+export interface InboxSignal { waiting: string | null; score: number | null; intent: string | null }
+export function useInboxSignals(ids: string[]) {
+  const key = ids.slice(0, 80).join(',');
+  return useQuery({
+    queryKey: ['inbox-signals', key],
+    enabled: ids.length > 0,
+    staleTime: 30_000,
+    placeholderData: (prev) => prev,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_inbox_signals', { p_ids: ids.slice(0, 80) });
+      if (error) throw error;
+      return (data || {}) as Record<string, InboxSignal>;
+    },
   });
 }

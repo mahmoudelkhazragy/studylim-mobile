@@ -22,3 +22,12 @@ describe('chat translation helpers', () => {
     ]);
   });
 });
+
+import { profileGaps } from '../chatAI';
+describe('profile gaps', () => {
+  it('merges lead fields, bot facts and documents', () => {
+    const g = profileGaps({ nationality: 'Egypt', gpa: null }, { major: 'Dentistry', degree: 'bachelor', grade: 'unknown' }, ['passport']);
+    expect(g.missing).toEqual(['المعدل', 'الشهادة']);
+    expect(g.pct).toBe(67);
+  });
+});
