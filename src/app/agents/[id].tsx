@@ -3,11 +3,13 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { Avatar, Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
+import { Sheet } from '@/components/Sheet';
+import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
 import {
-  AGENT_STATUS, agentErrorText, openErrorText, toneColors, useAddAgentNote, useAgent, useArchiveAgent, useCreateAgentLogin, useOpenAgentWhatsApp, useToggleAgentLogin, type AgentDetail,
+  AGENT_STATUS, agentErrorText, openErrorText, toneColors, useAddAgentNote, useAgent, useAgentFollowUp, useApplySuggestion, useArchiveAgent, useAssignAgents, useCreateAgentLogin, useEnrichAgent, useOpenAgentWhatsApp, useToggleAgentLogin, type AgentDetail,
 } from '@/lib/agents';
-import { dateShort } from '@/lib/format';
+import { useStaff } from '@/lib/crmQueries';
+import { dateShort, relativeDue } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
 
 const ok = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
@@ -104,11 +106,104 @@ function Notes({ d }: { d: AgentDetail }) {
   );
 }
 
+
+const LANG_NAME: Record<string, string> = { ar: 'عربي', en: 'إنجليزي', fa: 'فارسي', tr: 'تركي', fr: 'فرنساوي' };
+const SUG_LABEL: Record<string, string> = { email: 'الإيميل', website: 'الموقع', phone: 'تليفون', city: 'المدينة', instagram: 'إنستغرام', facebook: 'فيسبوك', linkedin: 'لينكدإن' };
+
+function FollowUp({ d }: { d: AgentDetail }) {
+  const fu = useAgentFollowUp(d.agent.id);
+  const at = d.agent.next_follow_up_at;
+  const due = at ? relativeDue(at) : null;
+  const set = (days: number | null) => {
+    const when = days == null ? null : new Date(Date.now() + days * 86400_000).toISOString();
+    fu.mutate({ at: when }, { onSuccess: ok, onError: (e) => Alert.alert('تعذر الحفظ', agentErrorText(e)) });
+  };
+  return (
+    <>
+      <SectionTitle>المتابعة</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <T size={14} w="medium" color={due?.overdue ? colors.danger : colors.text}>
+          {at ? `موعد المتابعة: ${dateShort(at)}${due ? ` (${due.text})` : ''}` : 'مفيش موعد متابعة'}
+        </T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <Chip label="بكرة" onPress={() => set(1)} />
+          <Chip label="بعد 3 أيام" onPress={() => set(3)} />
+          <Chip label="بعد أسبوع" onPress={() => set(7)} />
+          <Chip label="بعد شهر" onPress={() => set(30)} />
+          {at ? <Chip label="إلغاء" fg={colors.danger} onPress={() => set(null)} /> : null}
+        </View>
+      </Card>
+    </>
+  );
+}
+
+function WebData({ d }: { d: AgentDetail }) {
+  const enrich = useEnrichAgent(d.agent.id);
+  const apply = useApplySuggestion(d.agent.id);
+  const e = d.agent.enrichment;
+  const a = d.agent;
+  const current: Record<string, string | null | undefined> = { email: a.email, website: a.website, city: a.city, phone: null, instagram: a.social_links?.instagram, facebook: a.social_links?.facebook, linkedin: a.social_links?.linkedin };
+  const pending = e?.suggested ? Object.entries(e.suggested).filter(([k, v]) => v && k in SUG_LABEL && !(e.applied || []).includes(k) && current[k] !== v) : [];
+  if (!d.can_edit) return null;
+  return (
+    <>
+      <SectionTitle>بيانات من الإنترنت</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        {e ? (
+          <T size={12.5} color={colors.muted}>
+            {`آخر بحث ${dateShort(e.at)} · الثقة: ${e.confidence === 'high' ? 'عالية' : e.confidence === 'medium' ? 'متوسطة' : 'ضعيفة'}`}{e.applied?.length ? ` · اتضاف تلقائيًا: ${e.applied.map((k) => SUG_LABEL[k] || k).join('، ')}` : ''}
+          </T>
+        ) : <T size={13} color={colors.muted}>النظام بيدور على الإيميل والموقع والتليفون الناقصين، ويضيفهم لوحده بس لما يتأكد إنهم بتوع الوكيل ده.</T>}
+        {e?.evidence ? <T size={12.5} color={colors.muted}>{e.evidence}</T> : null}
+        {pending.map(([k, v]) => (
+          <View key={k} style={s.sug}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T size={12} color={colors.muted}>{SUG_LABEL[k]}{current[k] ? ' (هيستبدل الحالي)' : ''}</T>
+              <T size={14} w="medium" style={{ writingDirection: 'ltr' }} selectable numberOfLines={1}>{v}</T>
+            </View>
+            <Button title="اعتمد" variant="soft" loading={apply.isPending} onPress={() => apply.mutate([k], { onSuccess: ok, onError: (er) => Alert.alert('تعذر الاعتماد', agentErrorText(er)) })} />
+          </View>
+        ))}
+        {(e?.sources || []).slice(0, 3).map((src) => (
+          <Tap key={src.uri} onPress={() => Linking.openURL(src.uri).catch(() => undefined)}>
+            <T size={12} color={colors.info} numberOfLines={1}>🔗 {src.title || src.uri}</T>
+          </Tap>
+        ))}
+        <Button title={e ? 'ابحث تاني' : 'ابحث عن بياناته على الإنترنت'} icon="search" variant="soft" loading={enrich.isPending}
+          onPress={() => enrich.mutate(undefined, {
+            onSuccess: (r) => { const x = r.results?.[0]; Alert.alert('خلص البحث', x?.error ? 'معرفناش نلاقي بيانات مؤكدة.' : x?.applied?.length ? `اتضاف: ${x.applied.map((k) => SUG_LABEL[k] || k).join('، ')}` : 'لو فيه بيانات محتملة هتلاقيها هنا تعتمدها بنفسك.'); },
+            onError: (er) => Alert.alert('تعذر البحث', agentErrorText(er)),
+          })} />
+      </Card>
+    </>
+  );
+}
+
+function OwnerSheet({ d, open, onClose }: { d: AgentDetail; open: boolean; onClose: () => void }) {
+  const staff = useStaff();
+  const assign = useAssignAgents();
+  const pick = (id: string | null) => { onClose(); assign.mutate({ ids: [d.agent.id], owner: id }, { onSuccess: ok, onError: (e) => Alert.alert('تعذر التعيين', agentErrorText(e)) }); };
+  return (
+    <Sheet visible={open} onClose={onClose} title="المسؤول عن الوكيل">
+      <View style={{ paddingVertical: 8 }}>
+        {(staff.data || []).map((p) => (
+          <Tap key={p.id} onPress={() => pick(p.id)} style={s.staff}>
+            <Avatar name={p.name} size={36} /><T size={15} style={{ flex: 1 }}>{p.name}</T>
+            {d.agent.owner_id === p.id ? <Icon name="checkmark" size={20} color={colors.brand} /> : null}
+          </Tap>
+        ))}
+        <Tap onPress={() => pick(null)} style={s.staff}><Icon name="close-circle-outline" size={26} color={colors.muted} /><T size={15} color={colors.muted}>بدون مسؤول</T></Tap>
+      </View>
+    </Sheet>
+  );
+}
+
 export default function AgentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useAgent(id);
   const archive = useArchiveAgent(id);
   const openWa = useOpenAgentWhatsApp(id);
+  const [ownerOpen, setOwnerOpen] = useState(false);
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) {
     const forbidden = /forbidden/.test(String((q.error as Error | null)?.message));
@@ -152,6 +247,7 @@ export default function AgentScreen() {
             {a.whatsapp || wa ? <Action icon="logo-whatsapp" label="واتساب" color={colors.whatsapp} onPress={openWhatsApp} /> : null}
             {a.whatsapp ? <Action icon="call-outline" label="اتصال" onPress={() => Linking.openURL(`tel:+${a.whatsapp}`).catch(() => undefined)} /> : null}
             {a.email ? <Action icon="mail-outline" label="إيميل" onPress={() => Linking.openURL(`mailto:${a.email}`).catch(() => undefined)} /> : null}
+            <Action icon="pricetags-outline" label="إرسال عرض" onPress={() => router.push({ pathname: '/agents/offer', params: { id: a.id } })} />
           </View>
         </Card>
 
@@ -163,17 +259,34 @@ export default function AgentScreen() {
 
         <SectionTitle>البيانات</SectionTitle>
         <Card style={{ paddingVertical: 4 }}>
-          <InfoRow label="المسؤول عندنا" value={a.owner_name || 'بدون مسؤول'} />
+          {d.scope === 'all' && d.can_edit ? (
+            <Tap onPress={() => setOwnerOpen(true)} style={s.info}>
+              <T size={13} color={colors.muted}>المسؤول عندنا</T>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><T size={14} w="medium" color={a.owner_name ? colors.text : colors.warning}>{a.owner_name || 'بدون مسؤول'}</T><Icon name="chevron-back" size={16} color={colors.faint} /></View>
+            </Tap>
+          ) : <InfoRow label="المسؤول عندنا" value={a.owner_name || 'بدون مسؤول'} />}
+          <InfoRow label="لغة التواصل" value={a.language ? LANG_NAME[a.language] || a.language : null} />
           <InfoRow label="الشخص المسؤول" value={a.contact_person} />
           <InfoRow label="الواتساب" value={a.whatsapp ? `+${a.whatsapp}` : null} ltr />
           <InfoRow label="الإيميل" value={a.email} ltr />
           <InfoRow label="الدولة" value={[a.country, a.city].filter(Boolean).join(' · ')} />
           <InfoRow label="الموقع" value={a.website} ltr />
+          <InfoRow label="إيميلات تانية" value={a.alt_emails?.length ? a.alt_emails.join('\n') : null} ltr />
+          <InfoRow label="تليفونات تانية" value={a.alt_phones?.length ? a.alt_phones.join('\n') : null} ltr />
+          {Object.entries(a.social_links || {}).filter(([, v]) => !!v).map(([k, v]) => (
+            <Tap key={k} onPress={() => Linking.openURL(String(v).startsWith('http') ? String(v) : `https://${v}`).catch(() => undefined)} style={s.info}>
+              <T size={13} color={colors.muted}>{SUG_LABEL[k] || k}</T><T size={13} color={colors.info} numberOfLines={1} style={{ maxWidth: '65%', writingDirection: 'ltr' }}>{String(v)}</T>
+            </Tap>
+          ))}
           <InfoRow label="آخر تواصل" value={a.last_contact_at ? dateShort(a.last_contact_at) : null} />
           <InfoRow label="تاريخ الإضافة" value={dateShort(a.created_at)} />
         </Card>
 
+        <FollowUp d={d} />
+
         <LoginSection d={d} />
+
+        <WebData d={d} />
 
         {d.students?.length ? (
           <>
@@ -205,6 +318,7 @@ export default function AgentScreen() {
           <Button title={archived ? 'استرجاع من الأرشيف' : 'أرشفة الوكيل'} variant={archived ? 'soft' : 'danger'} icon={archived ? 'refresh' : 'archive-outline'} loading={archive.isPending} onPress={doArchive} style={{ marginTop: 8 }} />
         ) : null}
       </ScrollView>
+      <OwnerSheet d={d} open={ownerOpen} onClose={() => setOwnerOpen(false)} />
     </>
   );
 }
@@ -218,5 +332,7 @@ const s = StyleSheet.create({
   info: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   loginRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   note: { backgroundColor: colors.note, borderColor: colors.noteBorder, borderWidth: 1, borderRadius: radius.md, padding: 10, gap: 4 },
+  sug: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg, borderRadius: radius.md, padding: 10 },
+  staff: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
 });

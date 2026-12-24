@@ -26,12 +26,12 @@ import { colors, fonts, radius } from '@/lib/theme';
 type Item = { kind: 'msg'; m: Message } | { kind: 'day'; key: string; label: string };
 
 export default function ChatRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return <ChatView id={id} />;
+  const { id, draft: initialDraft } = useLocalSearchParams<{ id: string; draft?: string }>();
+  return <ChatView id={id} initialDraft={typeof initialDraft === 'string' ? initialDraft : undefined} />;
 }
 
 /** The conversation screen. `embedded` = shown inside the inbox on a wide screen (iPad), with its own header bar. */
-export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
+export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?: boolean; initialDraft?: string }) {
   const { userId } = useAuth();
   const insets = useSafeAreaInsets();
   const conv = useConversation(id);
@@ -39,7 +39,8 @@ export function ChatView({ id, embedded }: { id: string; embedded?: boolean }) {
   const send = useSendMessage(id);
   const markRead = useMarkRead(id);
   const { setStatus } = useConversationActions(id);
-  const [text, setText] = useState('');
+  // An offer composed elsewhere (e.g. from an agent's profile) opens here for review before sending.
+  const [text, setText] = useState(initialDraft || '');
   const [note, setNote] = useState(false);
   const [canned, setCanned] = useState(false);
   const [attach, setAttach] = useState(false);
