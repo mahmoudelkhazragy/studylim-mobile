@@ -1,0 +1,220 @@
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Avatar, Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
+import {
+  AGENT_STATUS, agentErrorText, toneColors, useAddAgentNote, useAgent, useArchiveAgent, useCreateAgentLogin, useToggleAgentLogin, type AgentDetail,
+} from '@/lib/agents';
+import { dateShort } from '@/lib/format';
+import { colors, fonts, radius } from '@/lib/theme';
+
+const ok = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+
+function Action({ icon, label, onPress, color = colors.brand }: { icon: Parameters<typeof Icon>[0]['name']; label: string; onPress: () => void; color?: string }) {
+  return (
+    <Tap onPress={onPress} style={s.action}>
+      <View style={[s.actionIcon, { backgroundColor: colors.brandSoft }]}><Icon name={icon} size={20} color={color} /></View>
+      <T size={12} w="medium">{label}</T>
+    </Tap>
+  );
+}
+
+function InfoRow({ label, value, ltr }: { label: string; value?: string | number | null; ltr?: boolean }) {
+  if (value === null || value === undefined || value === '') return null;
+  return (
+    <View style={s.info}>
+      <T size={13} color={colors.muted}>{label}</T>
+      <T size={14} w="medium" style={ltr ? { writingDirection: 'ltr' } : undefined} selectable>{String(value)}</T>
+    </View>
+  );
+}
+
+function LoginSection({ d }: { d: AgentDetail }) {
+  const create = useCreateAgentLogin(d.agent.id);
+  const toggle = useToggleAgentLogin(d.agent.id);
+  const [email, setEmail] = useState(d.agent.email || '');
+  const logins = d.login || [];
+
+  const doCreate = () => create.mutate({ email: email.trim(), full_name: d.agent.contact_person || d.agent.name }, {
+    onSuccess: (r) => {
+      ok();
+      Alert.alert('اتعمل حساب الدخول', `الإيميل: ${r.email}\nكلمة مرور مؤقتة: ${r.temp_password}\n\nالوكيل هيغيّرها أول ما يدخل. ابعتهاله بنفسك، ومش هتظهر تاني.`, [
+        { text: 'نسخ البيانات', onPress: () => Clipboard.setStringAsync(`studylim.com/agency\n${r.email}\n${r.temp_password}`).catch(() => undefined) },
+        { text: 'تمام' },
+      ]);
+    },
+    onError: (e) => Alert.alert('تعذر إنشاء الحساب', agentErrorText(e)),
+  });
+
+  if (!logins.length && !d.can_create_login) return null;
+  return (
+    <>
+      <SectionTitle>حساب الدخول للبوابة</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        {logins.map((l) => (
+          <View key={l.user_id} style={s.loginRow}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T size={14} w="medium" style={{ writingDirection: 'ltr' }}>{l.email || '—'}</T>
+              <Badge label={l.active ? 'الدخول مفعّل' : 'الدخول موقوف'} fg={l.active ? colors.success : colors.danger} bg={l.active ? colors.successSoft : colors.dangerSoft} />
+            </View>
+            {d.can_manage_login ? (
+              <Button
+                title={l.active ? 'إيقاف' : 'تفعيل'}
+                variant={l.active ? 'danger' : 'soft'}
+                loading={toggle.isPending}
+                onPress={() => Alert.alert(l.active ? 'إيقاف دخول الوكيل؟' : 'تفعيل دخول الوكيل؟', l.active ? 'مش هيقدر يدخل البوابة لحد ما تفعّله تاني.' : 'هيقدر يدخل البوابة تاني.', [
+                  { text: 'إلغاء', style: 'cancel' },
+                  { text: l.active ? 'إيقاف' : 'تفعيل', style: l.active ? 'destructive' : 'default', onPress: () => toggle.mutate({ user_id: l.user_id, activate: !l.active }, { onSuccess: ok, onError: (e) => Alert.alert('تعذر التنفيذ', agentErrorText(e)) }) },
+                ])}
+              />
+            ) : null}
+          </View>
+        ))}
+        {!logins.length && d.can_create_login ? (
+          <>
+            <T size={13} color={colors.muted}>الوكيل ملوش حساب دخول. اكتب إيميله وهيتعمل له حساب بكلمة مرور مؤقتة.</T>
+            <TextInput value={email} onChangeText={setEmail} placeholder="agency@email.com" keyboardType="email-address" autoCapitalize="none" placeholderTextColor={colors.faint} style={s.input} />
+            <Button title="إنشاء حساب دخول" icon="key-outline" loading={create.isPending} disabled={!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())} onPress={doCreate} />
+          </>
+        ) : null}
+      </Card>
+    </>
+  );
+}
+
+function Notes({ d }: { d: AgentDetail }) {
+  const add = useAddAgentNote(d.agent.id);
+  const [text, setText] = useState('');
+  return (
+    <>
+      <SectionTitle>الملاحظات</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <TextInput value={text} onChangeText={setText} placeholder="اكتب ملاحظة عن الوكيل" multiline placeholderTextColor={colors.faint} style={[s.input, { minHeight: 64, textAlignVertical: 'top' }]} />
+        <Button title="إضافة ملاحظة" variant="soft" icon="add" loading={add.isPending} disabled={!text.trim()} onPress={() => add.mutate(text, { onSuccess: () => { setText(''); ok(); }, onError: (e) => Alert.alert('تعذر الحفظ', agentErrorText(e)) })} />
+        {(d.notes || []).map((n) => (
+          <View key={n.id} style={s.note}>
+            <T size={14} selectable>{n.content}</T>
+            <T size={11.5} color={colors.muted}>{[n.by, dateShort(n.created_at)].filter(Boolean).join(' · ')}</T>
+          </View>
+        ))}
+      </Card>
+    </>
+  );
+}
+
+export default function AgentScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const q = useAgent(id);
+  const archive = useArchiveAgent(id);
+  if (q.isLoading) return <Loading />;
+  if (q.isError || !q.data) {
+    const forbidden = /forbidden/.test(String((q.error as Error | null)?.message));
+    return <Empty icon={forbidden ? 'lock-closed-outline' : 'alert-circle-outline'} title={forbidden ? 'الوكيل ده مش ضمن الوكلاء المسؤول عنهم' : 'تعذر تحميل الوكيل'} />;
+  }
+  const d = q.data;
+  const a = d.agent;
+  const st = AGENT_STATUS[a.status] || { label: a.status, tone: 'muted' as const };
+  const c = toneColors(st.tone);
+  const wa = d.conversations?.find((x) => x.channel === 'whatsapp');
+  const archived = a.status === 'archived';
+
+  const openWhatsApp = () => {
+    if (wa) return router.push(`/chat/${wa.id}`);
+    if (a.whatsapp) Linking.openURL(`https://wa.me/${a.whatsapp}`).catch(() => undefined);
+  };
+  const doArchive = () => Alert.alert(archived ? 'استرجاع الوكيل؟' : 'أرشفة الوكيل؟',
+    archived ? 'هيرجع يظهر في القوائم بحالته القديمة. حساب الدخول هيفضل موقوف لحد ما تفعّله.' : 'هيختفي من القوائم وحساب دخوله هيتوقف. طلابه وعمولاته هيفضلوا محفوظين.', [
+      { text: 'إلغاء', style: 'cancel' },
+      { text: archived ? 'استرجاع' : 'أرشفة', style: archived ? 'default' : 'destructive', onPress: () => archive.mutate(!archived, { onSuccess: ok, onError: (e) => Alert.alert('تعذر التنفيذ', agentErrorText(e)) }) },
+    ]);
+
+  return (
+    <>
+      <Stack.Screen options={{
+        title: 'الوكيل',
+        headerRight: d.can_edit ? () => <Tap onPress={() => router.push({ pathname: '/agents/edit', params: { id: a.id } })} hitSlop={8}><Icon name="create-outline" size={22} color={colors.brand} /></Tap> : undefined,
+      }} />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 48 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} tintColor={colors.brand} colors={[colors.brand]} />}>
+        <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 18 }}>
+          <Avatar name={a.name} size={64} />
+          <T w="bold" size={18} style={{ textAlign: 'center' }}>{a.name}</T>
+          {a.company && a.company !== a.name ? <T size={13} color={colors.muted}>{a.company}</T> : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+            <Badge label={st.label} fg={c.fg} bg={c.bg} />
+            {a.tier_name ? <Badge label={a.tier_name} fg={colors.gold} bg={colors.warningSoft} /> : null}
+            {a.agent_code ? <Badge label={a.agent_code} fg={colors.muted} bg={colors.bg} /> : null}
+          </View>
+          <View style={s.actions}>
+            {a.whatsapp || wa ? <Action icon="logo-whatsapp" label="واتساب" color={colors.whatsapp} onPress={openWhatsApp} /> : null}
+            {a.whatsapp ? <Action icon="call-outline" label="اتصال" onPress={() => Linking.openURL(`tel:+${a.whatsapp}`).catch(() => undefined)} /> : null}
+            {a.email ? <Action icon="mail-outline" label="إيميل" onPress={() => Linking.openURL(`mailto:${a.email}`).catch(() => undefined)} /> : null}
+          </View>
+        </Card>
+
+        <View style={s.stats}>
+          <Card style={s.stat}><T w="bold" size={20} color={colors.brand}>{d.stats.students}</T><T size={12} color={colors.muted}>طالب</T></Card>
+          <Card style={s.stat}><T w="bold" size={20} color={colors.success}>€{Math.round(d.stats.commissions_total).toLocaleString('en')}</T><T size={12} color={colors.muted}>عمولات</T></Card>
+          <Card style={s.stat}><T w="bold" size={20} color={colors.warning}>€{Math.round(d.stats.commissions_pending).toLocaleString('en')}</T><T size={12} color={colors.muted}>مستحقة</T></Card>
+        </View>
+
+        <SectionTitle>البيانات</SectionTitle>
+        <Card style={{ paddingVertical: 4 }}>
+          <InfoRow label="المسؤول عندنا" value={a.owner_name || 'بدون مسؤول'} />
+          <InfoRow label="الشخص المسؤول" value={a.contact_person} />
+          <InfoRow label="الواتساب" value={a.whatsapp ? `+${a.whatsapp}` : null} ltr />
+          <InfoRow label="الإيميل" value={a.email} ltr />
+          <InfoRow label="الدولة" value={[a.country, a.city].filter(Boolean).join(' · ')} />
+          <InfoRow label="الموقع" value={a.website} ltr />
+          <InfoRow label="آخر تواصل" value={a.last_contact_at ? dateShort(a.last_contact_at) : null} />
+          <InfoRow label="تاريخ الإضافة" value={dateShort(a.created_at)} />
+        </Card>
+
+        <LoginSection d={d} />
+
+        {d.students?.length ? (
+          <>
+            <SectionTitle>آخر الطلاب</SectionTitle>
+            <Card style={{ paddingVertical: 4 }}>
+              {d.students.map((x) => <InfoRow key={x.id} label={[x.nationality, dateShort(x.created_at)].filter(Boolean).join(' · ')} value={x.name} />)}
+            </Card>
+          </>
+        ) : null}
+
+        <Notes d={d} />
+
+        {d.timeline?.length ? (
+          <>
+            <SectionTitle>سجل التواصل</SectionTitle>
+            <Card style={{ gap: 12 }}>
+              {d.timeline.map((t, i) => (
+                <View key={i} style={{ gap: 2 }}>
+                  <T size={13.5} w="medium">{t.title}</T>
+                  {t.content ? <T size={13} color={colors.muted} numberOfLines={3}>{t.content}</T> : null}
+                  <T size={11.5} color={colors.faint}>{[t.by, dateShort(t.at)].filter(Boolean).join(' · ')}</T>
+                </View>
+              ))}
+            </Card>
+          </>
+        ) : null}
+
+        {d.can_archive ? (
+          <Button title={archived ? 'استرجاع من الأرشيف' : 'أرشفة الوكيل'} variant={archived ? 'soft' : 'danger'} icon={archived ? 'refresh' : 'archive-outline'} loading={archive.isPending} onPress={doArchive} style={{ marginTop: 8 }} />
+        ) : null}
+      </ScrollView>
+    </>
+  );
+}
+
+const s = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: 22, marginTop: 8 },
+  action: { alignItems: 'center', gap: 4 },
+  actionIcon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  stats: { flexDirection: 'row', gap: 10 },
+  stat: { flex: 1, alignItems: 'center', paddingVertical: 12, gap: 2 },
+  info: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  loginRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  note: { backgroundColor: colors.note, borderColor: colors.noteBorder, borderWidth: 1, borderRadius: radius.md, padding: 10, gap: 4 },
+  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
+});

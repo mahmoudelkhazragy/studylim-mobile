@@ -6,6 +6,7 @@ import { Avatar, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@
 import { reloadApp } from '@/lib/i18n';
 import { writePrefs } from '@/lib/prefs';
 import { recentErrors } from '@/lib/errors';
+import { useAgentMeta } from '@/lib/agents';
 import { useAuth } from '@/lib/auth';
 import { useUnreadNotifications } from '@/lib/crmQueries';
 import { useAppLock } from '@/components/AppLock';
@@ -27,6 +28,7 @@ function Item({ icon, label, onPress, danger, badge }: { icon: IconName; label: 
 
 export default function Account() {
   const { fullName, email, roleNames, signOut, inboxScope } = useAuth();
+  const agentMeta = useAgentMeta();
   const lock = useAppLock();
   const open = (url: string) => WebBrowser.openBrowserAsync(url);
   const { data: notif = 0 } = useUnreadNotifications();
@@ -66,6 +68,7 @@ export default function Account() {
         <Card style={{ paddingVertical: 2 }}>
           <Item icon="notifications-outline" label="الإشعارات" badge={notif} onPress={() => router.push('/notifications')} />
           <Item icon="stats-chart-outline" label="أدائي" onPress={() => router.push('/stats')} />
+          {agentMeta.data && agentMeta.data.scope !== 'none' ? <Item icon="business-outline" label={agentMeta.data.scope === 'all' ? 'الوكلاء' : 'وكلائي'} onPress={() => router.push('/agents')} /> : null}
           {inboxScope === 'all' ? <Item icon="people-circle-outline" label="متابعة الفريق" onPress={() => router.push('/team')} /> : null}
           {inboxScope === 'all' ? <Item icon="school-outline" label="تعليم البوت (مراجعة ردود الفريق)" onPress={() => router.push('/bot-learning')} /> : null}
           <Item icon="person-add-outline" label="إضافة عميل جديد" onPress={() => router.push('/lead/new')} />

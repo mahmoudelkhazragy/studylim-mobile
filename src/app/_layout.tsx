@@ -114,6 +114,9 @@ function Navigator() {
         <Stack.Screen name="stats" options={{ title: t('أدائي') }} />
         <Stack.Screen name="team" options={{ title: t('متابعة الفريق') }} />
         <Stack.Screen name="bot-learning" options={{ title: 'تعليم البوت' }} />
+        <Stack.Screen name="agents/index" options={{ title: 'الوكلاء' }} />
+        <Stack.Screen name="agents/[id]" options={{ title: 'الوكيل' }} />
+        <Stack.Screen name="agents/edit" options={{ title: 'وكيل جديد', presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={isAgent}>
         <Stack.Screen name="agent" options={{ headerShown: false }} />
