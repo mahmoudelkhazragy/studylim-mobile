@@ -67,6 +67,7 @@ export default function Account() {
           <Item icon="notifications-outline" label="الإشعارات" badge={notif} onPress={() => router.push('/notifications')} />
           <Item icon="stats-chart-outline" label="أدائي" onPress={() => router.push('/stats')} />
           {inboxScope === 'all' ? <Item icon="people-circle-outline" label="متابعة الفريق" onPress={() => router.push('/team')} /> : null}
+          {inboxScope === 'all' ? <Item icon="school-outline" label="تعليم البوت (مراجعة ردود الفريق)" onPress={() => router.push('/bot-learning')} /> : null}
           <Item icon="person-add-outline" label="إضافة عميل جديد" onPress={() => router.push('/lead/new')} />
           <Item icon="ribbon-outline" label="المنح الدراسية الفعالة" onPress={() => router.push('/programs')} />
         </Card>
