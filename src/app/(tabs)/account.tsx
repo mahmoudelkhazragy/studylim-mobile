@@ -75,6 +75,7 @@ export default function Account() {
           <Item icon="stats-chart-outline" label="أدائي" onPress={() => router.push('/stats')} />
           {agentMeta.data && agentMeta.data.scope !== 'none' ? <Item icon="business-outline" label={agentMeta.data.scope === 'all' ? 'الوكلاء' : 'وكلائي'} onPress={() => router.push('/agents')} /> : null}
           {inboxScope === 'all' ? <Item icon="people-circle-outline" label="متابعة الفريق" onPress={() => router.push('/team')} /> : null}
+          {inboxScope === 'all' ? <Item icon="mail-outline" label="إيميلات الشركة (بيانات الدخول)" onPress={() => router.push('/mailboxes')} /> : null}
           {inboxScope === 'all' ? <Item icon="school-outline" label="تعليم البوت (مراجعة ردود الفريق)" onPress={() => router.push('/bot-learning')} /> : null}
           <Item icon="person-add-outline" label="إضافة عميل جديد" onPress={() => router.push('/lead/new')} />
           <Item icon="ribbon-outline" label="المنح الدراسية الفعالة" onPress={() => router.push('/programs')} />

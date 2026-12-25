@@ -255,11 +255,38 @@ export interface SendTextVars { conversationId: string; userId: string | null; t
  * Sends a text message. Used as the default for the 'send-text' mutation, so a message written
  * offline is kept (even if the app is closed) and sent as soon as the connection is back.
  */
+/** Replies to an email conversation from the mailbox it came in on (threaded on the last inbound email). */
+async function sendEmailReply(conversationId: string, text: string) {
+  const { data: conv } = await supabase.from('inbox_conversations')
+    .select('subject, channel_id, inbox_contacts(email)').eq('id', conversationId).single();
+  const cv = conv as unknown as { subject: string | null; channel_id: string | null; inbox_contacts: { email: string | null } | null } | null;
+  const { data: last } = await supabase.from('email_messages')
+    .select('id, email_account_id, from_email, subject').eq('inbox_conversation_id', conversationId)
+    .eq('direction', 'inbound').order('received_at', { ascending: false }).limit(1).maybeSingle();
+  const l = last as { id: string; email_account_id: string; from_email: string | null; subject: string | null } | null;
+  let accountId = l?.email_account_id ?? null;
+  if (!accountId && cv?.channel_id) {
+    const { data: acc } = await supabase.from('email_accounts').select('id').eq('inbox_channel_id', cv.channel_id).maybeSingle();
+    accountId = (acc as { id: string } | null)?.id ?? null;
+  }
+  const to = l?.from_email || cv?.inbox_contacts?.email;
+  if (!accountId || !to) throw new Error('مفيش إيميل للعميل أو صندوق مربوط بالمحادثة');
+  const base = (l?.subject || cv?.subject || '').trim();
+  const subject = !base ? 'StudyLim' : /^re:/i.test(base) ? base : `Re: ${base}`;
+  const { data, error } = await supabase.functions.invoke('email-send', {
+    body: { account_id: accountId, conversation_id: conversationId, to: [to], subject, body_text: text, in_reply_to_email_id: l?.id ?? undefined },
+  });
+  const r = data as { ok?: boolean; error?: string } | null;
+  if (error || r?.error) throw new Error(r?.error || error?.message || 'فشل إرسال الإيميل');
+}
+
 export async function sendText({ conversationId, userId, text, isPrivate, clientId }: SendTextVars) {
       const { data: conv } = await supabase.from('inbox_conversations')
         .select('id, inbox_contacts(phone), inbox_channels(channel_type)').eq('id', conversationId).single();
       const c = conv as unknown as { inbox_contacts: { phone: string | null } | null; inbox_channels: { channel_type: string | null } | null } | null;
       const phone = !isPrivate ? await resolveRecipient(conversationId) : null;
+      // Email conversations reply through the CRM mailbox (email-send logs the message itself).
+      if (!isPrivate && c?.inbox_channels?.channel_type === 'email') { await sendEmailReply(conversationId, text); return; }
       const viaWhatsApp = !isPrivate && !!phone && (c?.inbox_channels?.channel_type ?? 'whatsapp') === 'whatsapp';
       // The id travels with the queued message, so a retry finds the row of the first attempt instead of
       // storing and sending the message a second time.
