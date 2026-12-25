@@ -378,3 +378,42 @@ export function useSetMemberActive() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-team'] }),
   });
 }
+
+export function useRequestPayout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_request_payout', { p_note: null });
+      if (error) {
+        if (/payout_already_requested/.test(error.message)) throw new Error(t('عندك طلب صرف مفتوح بالفعل، وفريقنا بيراجعه.'));
+        if (/nothing_due/.test(error.message)) throw new Error(t('لسه مفيش عمولة معتمدة للصرف.'));
+        throw error;
+      }
+      track('agent_payout_requested', {}, 'agent-account');
+      return data as { amount: number; currency: string };
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['agent-wallet'] }); qc.invalidateQueries({ queryKey: ['agent-home'] }); },
+  });
+}
+
+const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+
+/** A one-page account statement (commissions + transfers) for the agency, as HTML for expo-print. */
+export function statementHtml(agency: { name: string; code: string | null }, w: Wallet, rtl: boolean) {
+  const row = (cells: unknown[]) => `<tr>${cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`;
+  const d = (x: string | null) => (x ? x.slice(0, 10) : '');
+  return `<!DOCTYPE html><html dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><style>
+    body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1f2937;padding:28px;font-size:12px}
+    h1{font-size:20px;margin:0 0 4px} .muted{color:#6b7280} table{width:100%;border-collapse:collapse;margin:10px 0 22px}
+    th,td{border-bottom:1px solid #e5e7eb;padding:7px 6px;text-align:start} th{background:#f3f4f6;font-weight:600}
+    h2{font-size:14px;margin:18px 0 4px}</style></head><body>
+    <h1>StudyLim — ${esc(t('كشف حساب'))}</h1>
+    <div class="muted">${esc(agency.name)}${agency.code ? ` · ${esc(agency.code)}` : ''} · ${new Date().toISOString().slice(0, 10)}</div>
+    <h2>${esc(t('عمولة'))}</h2>
+    <table><tr><th>${esc(t('الطالب'))}</th><th>${esc(t('الحالة'))}</th><th>${esc(t('التاريخ'))}</th><th>${esc(t('المبلغ'))}</th></tr>
+    ${w.commissions.map((c) => row([c.student || '', c.status, d(c.paid || c.due || c.at), money(c.amount, c.currency)])).join('') || row([t('مفيش'), '', '', ''])}</table>
+    <h2>${esc(t('تحويل'))}</h2>
+    <table><tr><th>${esc(t('المرجع'))}</th><th>${esc(t('الحالة'))}</th><th>${esc(t('التاريخ'))}</th><th>${esc(t('المبلغ'))}</th></tr>
+    ${w.payouts.map((p) => row([p.ref || '', p.status, d(p.date || p.at), money(p.amount, p.currency)])).join('') || row([t('مفيش'), '', '', ''])}</table>
+    <div class="muted">İNGAZ DANIŞMANLIK İÇ VE DIŞ TİCARET LTD. ŞTİ. · studylim.com</div></body></html>`;
+}

@@ -5,13 +5,15 @@ import { useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { QrCode } from '@/components/QrCode';
 import { Button, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { money, referralLink, useAgentHome, useReferrals, useWallet } from '@/lib/agentPortal';
+import { money, referralLink, statementHtml, useAgentHome, useReferrals, useRequestPayout, useWallet } from '@/lib/agentPortal';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
 import { useAuth } from '@/lib/auth';
 import { dayLabel } from '@/lib/format';
 import { pushSelfTest } from '@/lib/push';
 import { track } from '@/lib/analytics';
 import { colors, radius } from '@/lib/theme';
-import { chevron, isAr, t } from '@/lib/i18n';
+import { chevron, isAr, isRTL, t } from '@/lib/i18n';
 
 const C_STATUS: Record<string, string> = { pending: t('قيد المراجعة'), approved: t('معتمدة'), due: t('مستحقة'), eligible: t('مستحقة'), paid: t('اتصرفت'), cancelled: t('ملغية'), rejected: t('مرفوضة'), completed: t('اتصرفت') };
 
@@ -31,6 +33,8 @@ export default function AgentAccount() {
   const wallet = useWallet();
   // staff accounts get no wallet (the RPC refuses them)
   const refs = useReferrals();
+  const payout = useRequestPayout();
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [lang, setLang] = useState<'ar' | 'en'>(isAr ? 'ar' : 'en');
   const a = home.data?.agent;
   const link = referralLink(refs.data?.wa || null, a?.code || null, lang);
@@ -81,6 +85,23 @@ export default function AgentAccount() {
         ))}
         {!w?.commissions.length && !w?.payouts.length ? <T size={13} color={colors.muted} style={{ padding: 14 }}>{t('العمولة بتظهر هنا أول ما الطالب يدفع ويتأكد التسجيل.')}</T> : null}
       </Card>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Button title={t('اطلب صرف')} icon="cash-outline" style={{ flex: 1 }} loading={payout.isPending} onPress={() => Alert.alert(t('اطلب صرف'), t('هنبعت طلب صرف بكل العمولة المعتمدة، وفريقنا هيتواصل معاك.'), [
+          { text: t('إلغاء'), style: 'cancel' },
+          { text: t('تمام'), onPress: () => payout.mutate(undefined, {
+            onSuccess: (r) => Alert.alert(t('تم ✅'), t('اتبعت طلب صرف {0}.', money(r.amount, r.currency))),
+            onError: (e) => Alert.alert(t('اطلب صرف'), e instanceof Error ? e.message : ''),
+          }) },
+        ])} />
+        <Button title={t('كشف حساب PDF')} icon="document-text-outline" variant="soft" style={{ flex: 1 }} loading={pdfBusy} disabled={!w} onPress={async () => {
+          if (!w || !a) return;
+          setPdfBusy(true);
+          try {
+            const { uri } = await Print.printToFileAsync({ html: statementHtml({ name: a.company || a.name, code: a.code }, w, isRTL) });
+            await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
+          } catch (e) { Alert.alert(t('كشف حساب PDF'), e instanceof Error ? e.message : ''); } finally { setPdfBusy(false); }
+        }} />
+      </View>
       </> : null}
 
       <SectionTitle>{t('رابطك الخاص')}</SectionTitle>

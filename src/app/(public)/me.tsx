@@ -56,6 +56,7 @@ export default function Me() {
           <Item icon="logo-whatsapp" label={t('كلّم مستشار على واتساب')} onPress={() => Linking.openURL(waLink(t('السلام عليكم، محتاج مساعدة')))} />
           <Item icon="sparkles-outline" label={t('اسأل المساعد الذكي')} onPress={() => router.push('/assistant')} />
           <Item icon="call-outline" label={t('تواصل معنا')} onPress={() => router.push('/contact')} />
+          <Item icon="briefcase-outline" label={t('اشتغل معانا كوكيل')} onPress={() => router.push('/become-agent')} />
         </Card>
       </View>
 

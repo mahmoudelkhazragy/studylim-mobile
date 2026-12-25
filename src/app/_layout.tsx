@@ -123,6 +123,7 @@ function Navigator() {
         <Stack.Screen name="convert/[leadId]" options={{ title: t('تحويل لطلب') }} />
         <Stack.Screen name="stats" options={{ title: t('أدائي') }} />
         <Stack.Screen name="team" options={{ title: t('متابعة الفريق') }} />
+        <Stack.Screen name="staff-search" options={{ title: 'بحث شامل' }} />
         <Stack.Screen name="bot-learning" options={{ title: 'تعليم البوت' }} />
         <Stack.Screen name="agents/index" options={{ title: 'الوكلاء' }} />
         <Stack.Screen name="agents/[id]" options={{ title: 'الوكيل' }} />
@@ -158,6 +159,7 @@ function Navigator() {
       <Stack.Screen name="saved" options={{ title: t('محفوظاتي') }} />
       <Stack.Screen name="compare" options={{ title: t('مقارنة البرامج') }} />
       <Stack.Screen name="search" options={{ title: t('بحث') }} />
+      <Stack.Screen name="become-agent" options={{ title: t('اشتغل معانا كوكيل') }} />
     </Stack>
   );
 }

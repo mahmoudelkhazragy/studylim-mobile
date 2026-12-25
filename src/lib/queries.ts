@@ -98,6 +98,8 @@ export function useConversations(tab: InboxTab, audience: InboxAudience, search:
       if (restricted || tab === 'mine') q = q.eq('assignee_id', userId!);
       if (tab === 'unassigned') q = q.is('assignee_id', null);
       if (tab === 'unread') q = q.gt('unread_count', 0);
+      // snoozed conversations come back by themselves when the time is up (or when searched)
+      if (!clean(search)) q = q.or(`snoozed_until.is.null,snoozed_until.lt.${new Date().toISOString()}`);
       let hot: string[] = [];
       if (tab === 'hot') {
         // most serious customers first (bot lead score ≥ 50 in the last 3 weeks)
@@ -503,5 +505,23 @@ export function useInboxSignals(ids: string[]) {
       if (error) throw error;
       return (data || {}) as Record<string, InboxSignal>;
     },
+  });
+}
+
+/** Swipe actions from the inbox list: mark solved, or snooze for a few hours. */
+export function useQuickConversationAction() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, action }: { id: string; action: 'resolve' | 'snooze' }) => {
+      const patch = action === 'resolve' ? { status: 'resolved' } : { snoozed_until: new Date(Date.now() + 3 * 3600_000).toISOString() };
+      const { error } = await supabase.from('inbox_conversations').update(patch).eq('id', id);
+      if (error) throw error;
+    },
+    onMutate: async ({ id }) => {
+      // drop the row right away; the refetch brings the truth
+      qc.setQueriesData<InfiniteData<Conversation[]>>({ queryKey: ['conversations'] }, (old) =>
+        old ? { ...old, pages: old.pages.map((p) => p.filter((c) => c.id !== id)) } : old);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['conversations'] }),
   });
 }

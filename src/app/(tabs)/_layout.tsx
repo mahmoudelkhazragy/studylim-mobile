@@ -14,6 +14,10 @@ export default function TabsLayout() {
   const { data: myTasks } = useMyTasks();
   useEffect(() => { if (myTasks) syncTaskReminders(myTasks).catch(() => undefined); }, [myTasks]);
   const bell = () => (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Tap onPress={() => router.push('/staff-search')} hitSlop={10} style={{ marginStart: 16 }}>
+      <Icon name="search-outline" size={23} color={colors.brand} />
+    </Tap>
     <Tap onPress={() => router.push('/notifications')} hitSlop={10} style={{ marginHorizontal: 16 }}>
       <Icon name="notifications-outline" size={24} color={colors.brand} />
       {notif > 0 ? (
@@ -22,6 +26,7 @@ export default function TabsLayout() {
         </View>
       ) : null}
     </Tap>
+    </View>
   );
 
   return (

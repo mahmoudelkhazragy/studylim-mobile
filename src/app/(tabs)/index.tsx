@@ -8,8 +8,12 @@ import { Avatar, Badge, Chip, Empty, Loading, SearchBar, T, Tap, UnreadDot } fro
 import { contactName, stageOf } from '@/lib/crm';
 import { listTime } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
-import { useConversations, useInboxSignals, type Conversation, type InboxAudience, type InboxSignal, type InboxTab } from '@/lib/queries';
+import { useConversations, useInboxSignals, useQuickConversationAction, type Conversation, type InboxAudience, type InboxSignal, type InboxTab } from '@/lib/queries';
 import { colors } from '@/lib/theme';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { Alert } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { Icon } from '@/components/ui';
 
 const TABS: { key: InboxTab; label: string }[] = [
   { key: 'all', label: 'الكل' },
@@ -76,6 +80,11 @@ export default function Inbox() {
   const deferred = useDeferredValue(search);
   const q = useConversations(tab, audience, deferred);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
+  const quick = useQuickConversationAction();
+  const act = (id: string, action: 'resolve' | 'snooze') => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+    quick.mutate({ id, action }, { onError: (e) => Alert.alert('ما اتعملش', e instanceof Error ? e.message : '') });
+  };
   const signals = useInboxSignals(useMemo(() => rows.slice(0, 80).map((r) => r.id), [rows]));
   const tabs = inboxScope === 'all' ? TABS : TABS.filter((t) => t.key !== 'unassigned' && t.key !== 'mine');
   const { width } = useWindowDimensions();
@@ -98,7 +107,17 @@ export default function Inbox() {
         <FlashList
           data={rows}
           keyExtractor={(c) => c.id}
-          renderItem={({ item }) => <Row c={item} me={userId} onOpen={onOpen} selected={split && item.id === openId} sig={signals.data?.[item.id]} />}
+          renderItem={({ item }) => (
+            <Swipeable
+              friction={2}
+              overshootRight={false}
+              overshootLeft={false}
+              renderRightActions={(_p, _t, m) => <Tap onPress={() => { m.close(); act(item.id, 'resolve'); }} style={[s.swipe, { backgroundColor: colors.success }]}><Icon name="checkmark-done" size={22} color="#fff" /><T size={12} w="semibold" color="#fff">تم الحل</T></Tap>}
+              renderLeftActions={(_p, _t, m) => <Tap onPress={() => { m.close(); act(item.id, 'snooze'); }} style={[s.swipe, { backgroundColor: colors.warning }]}><Icon name="time-outline" size={22} color="#fff" /><T size={12} w="semibold" color="#fff">أجّل ٣ س</T></Tap>}
+            >
+              <Row c={item} me={userId} onOpen={onOpen} selected={split && item.id === openId} sig={signals.data?.[item.id]} />
+            </Swipeable>
+          )}
           extraData={`${openId}-${signals.dataUpdatedAt}`}
           ItemSeparatorComponent={() => <View style={s.sep} />}
           onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }}
@@ -126,6 +145,7 @@ export default function Inbox() {
 }
 
 const s = StyleSheet.create({
+  swipe: { width: 96, alignItems: 'center', justifyContent: 'center', gap: 4 },
   head: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, gap: 10, backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   row: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.card, alignItems: 'center' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },

@@ -4,7 +4,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Grid, Kpi, PeriodBar } from '@/components/Stats';
 import { Avatar, Badge, Card, Empty, Loading, SectionTitle, T } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { useTeamStats, type Period } from '@/lib/stats';
+import { useTeamLive, useTeamStats, type Period } from '@/lib/stats';
 import { colors } from '@/lib/theme';
 
 export default function Team() {
@@ -12,6 +12,7 @@ export default function Team() {
   const allowed = inboxScope === 'all';
   const [period, setPeriod] = useState<Period>('7d');
   const q = useTeamStats(period, allowed);
+  const live = useTeamLive(allowed);
   if (!allowed) return <Empty icon="lock-closed-outline" title="الشاشة دي للمديرين بس" />;
   const d = q.data;
   return (
@@ -34,6 +35,17 @@ export default function Team() {
                   <Badge label={`${r.openLeads} عميل مفتوح`} fg={colors.brand} bg={colors.brandSoft} />
                   {r.waiting ? <Badge label={`${r.waiting} مستني رد`} fg={colors.warning} bg={colors.warningSoft} /> : null}
                   {r.overdue ? <Badge label={`${r.overdue} مهمة متأخرة`} fg={colors.danger} bg={colors.dangerSoft} /> : null}
+                  {(() => {
+                    const l = live.data?.[r.id];
+                    const seen = l?.last_seen ? (Date.now() - new Date(l.last_seen).getTime()) / 60000 : null;
+                    return (
+                      <>
+                        {seen !== null && seen < 10 ? <Badge label="🟢 أونلاين" fg={colors.success} bg={colors.successSoft} /> : seen !== null && seen < 24 * 60 ? <Badge label={`آخر ظهور ${seen < 60 ? `${Math.round(seen)} د` : `${Math.round(seen / 60)} س`}`} fg={colors.muted} bg={colors.chip} /> : null}
+                        {l?.replies ? <Badge label={`${l.replies} رد النهارده`} fg={colors.info} bg={colors.infoSoft} /> : null}
+                        {l?.avg_min != null ? <Badge label={`متوسط الرد ${l.avg_min < 60 ? `${l.avg_min} د` : `${Math.round(l.avg_min / 60)} س`}`} fg={l.avg_min <= 15 ? colors.success : l.avg_min <= 60 ? colors.warning : colors.danger} bg={l.avg_min <= 15 ? colors.successSoft : l.avg_min <= 60 ? colors.warningSoft : colors.dangerSoft} /> : null}
+                      </>
+                    );
+                  })()}
                 </View>
               </View>
               <View style={{ alignItems: 'flex-end' }}>

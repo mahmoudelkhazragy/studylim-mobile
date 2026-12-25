@@ -87,3 +87,17 @@ export function useTeamStats(period: Period, enabled: boolean) {
     },
   });
 }
+
+/** Today: last seen in the app, replies sent, average minutes from a customer message to the reply. */
+export function useTeamLive(enabled: boolean) {
+  return useQuery({
+    queryKey: ['team-live'],
+    enabled,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_team_live');
+      if (error) throw error;
+      return (data || {}) as Record<string, { last_seen: string | null; replies: number; avg_min: number | null }>;
+    },
+  });
+}
