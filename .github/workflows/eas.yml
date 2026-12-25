@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'update | preview | rollout | rollout-revert | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-metadata | fetch-apk | status'
+        description: 'update | preview | rollout | rollout-revert | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-metadata | fetch-apk | status | build-logs'
         required: true
         default: update
       message:
@@ -90,6 +90,13 @@ jobs:
                            jq --arg id "$APP_ID" --arg kp "$EXPO_ASC_API_KEY_PATH" --arg ki "$EXPO_ASC_KEY_ID" --arg is "$EXPO_ASC_ISSUER_ID" '.submit.production.ios += {ascAppId: $id, ascApiKeyPath: $kp, ascApiKeyId: $ki, ascApiKeyIssuerId: $is}' eas.json > eas.tmp && mv eas.tmp eas.json
                            npx eas-cli@latest submit --platform ios --profile production --latest --non-interactive ;;
             status)        npx eas-cli@latest build:list --limit 6 --non-interactive ;;
+            build-logs)
+              # Why did the latest builds fail? Error summary + the end of each build log.
+              J=$(npx eas-cli@latest build:list --limit 4 --json --non-interactive)
+              echo "$J" | jq -r '.[] | "\(.platform) \(.status) \(.error.errorCode // "") \(.error.message // "")"'
+              for u in $(echo "$J" | jq -r '.[] | select(.status=="ERRORED") | .logFiles[]?'); do
+                echo "===== $u" | cut -c1-80; curl -sL "$u" | grep -v '^\s*$' | grep -iE 'error|fail|❌|warning: ' | tail -60
+              done ;;
             fetch-apk)
               # Wait for the newest Android build on Expo, then publish its APK as the "expo-latest" release.
               for i in $(seq 1 60); do
