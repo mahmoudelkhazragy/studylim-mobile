@@ -2,7 +2,7 @@ import type React from 'react';
 import { Image } from 'expo-image';
 import { memo, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { DEGREES, LANGUAGES, money, PRICE_CAPS, useCountries, useTaxonomy, useUniversities, type Program, type ProgramFilters, type TopicOption, type University } from '@/lib/catalog';
+import { DEGREES, LANGUAGES, money, PRICE_CAPS, programScholarship, scholarshipTerms, useCountries, useTaxonomy, useUniversities, type Program, type ProgramFilters, type TopicOption, type University } from '@/lib/catalog';
 import { Sheet } from './Sheet';
 import { countryLabel } from '@/lib/crm';
 import { colors, radius } from '@/lib/theme';
@@ -19,6 +19,7 @@ export function UniLogo({ url, size = 44 }: { url?: string | null; size?: number
 
 export const ProgramCard = memo(function ProgramCard({ p, selected, onPress, onLongPress }: { p: Program; selected?: boolean; onPress: () => void; onLongPress?: () => void }) {
   const price = p.discounted_price || p.price;
+  const sch = programScholarship(p);
   const discounted = !!(p.discounted_price && p.price && p.discounted_price < p.price);
   return (
     <Tap onPress={onPress} onLongPress={onLongPress} style={[s.card, selected && { borderColor: colors.brand, backgroundColor: colors.selected }]}>
@@ -30,8 +31,8 @@ export const ProgramCard = memo(function ProgramCard({ p, selected, onPress, onL
           {p.degree ? <Badge label={tv(p.degree)} fg={colors.brand} bg={colors.brandSoft} /> : null}
           {p.language ? <Badge label={tv(p.language)} fg="#2F6F9F" bg={colors.infoSoft} /> : null}
           {p.duration ? <Badge label={t('{0} سنوات', p.duration)} fg={colors.muted} bg={colors.bg} /> : null}
-          {p.has_scholarship && p.scholarship_percentage ? <Badge label={t('منحة {0}%', p.scholarship_percentage)} fg={colors.warning} bg={colors.warningSoft} /> : null}
         </View>
+        {sch ? <T size={12.5} w="semibold" color={colors.success}>{t('سعر المنحة')}: {scholarshipTerms(sch)}</T> : null}
       </View>
       <View style={{ alignItems: 'flex-end', gap: 2, minWidth: 64 }}>
         {selected !== undefined ? (

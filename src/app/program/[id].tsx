@@ -5,12 +5,12 @@ import { Alert, Linking, ScrollView, Share, StyleSheet, View } from 'react-nativ
 import { UniLogo } from '@/components/Programs';
 import { Cover } from '@/components/Visual';
 import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { money, programLine, programUrl, useProgram } from '@/lib/catalog';
+import { money, programLine, programScholarship, programUrl, scholarshipTerms, useProgram } from '@/lib/catalog';
 import { useAuth } from '@/lib/auth';
 import { waLink } from '@/lib/public';
 import { toggleCompare, toggleSaved, useSaved } from '@/lib/saved';
 import { colors } from '@/lib/theme';
-import { isAr, lang, loc, noArabic, t, tv } from '@/lib/i18n';
+import { chevron, isAr, lang, loc, noArabic, t, tv } from '@/lib/i18n';
 import { useProgramContent } from '@/lib/content';
 import { FaqList, RichText } from '@/components/RichText';
 
@@ -57,6 +57,7 @@ export default function ProgramDetail() {
   const url = programUrl(p);
   const text = `${programLine(p)}${url ? `\n🔗 ${url}` : ''}`;
   const copy = async () => { await Clipboard.setStringAsync(text); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); };
+  const sch = programScholarship(p);
   const discounted = !!(p.discounted_price && p.price && p.discounted_price < p.price);
 
   return (
@@ -82,7 +83,6 @@ export default function ProgramDetail() {
           <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
             {p.degree ? <Badge label={tv(p.degree)} fg={colors.brand} bg={colors.brandSoft} /> : null}
             {p.language ? <Badge label={tv(p.language)} fg="#2F6F9F" bg={colors.infoSoft} /> : null}
-            {p.has_scholarship && p.scholarship_percentage ? <Badge label={t('منحة {0}%', p.scholarship_percentage)} fg={colors.warning} bg={colors.warningSoft} /> : null}
           </View>
           <View style={s.price}>
             <View style={{ flex: 1 }}>
@@ -91,6 +91,16 @@ export default function ProgramDetail() {
             </View>
             {discounted ? <T size={14} color={colors.faint} style={{ textDecorationLine: 'line-through' }}>{money(p.price, p.price_currency)}</T> : null}
           </View>
+          {sch ? (
+            <Tap onPress={() => router.push(`/scholarship/${sch.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.successSoft, borderRadius: 12, padding: 12 }}>
+              <Icon name="gift-outline" size={22} color={colors.success} />
+              <View style={{ flex: 1 }}>
+                <T size={12} color={colors.muted}>{t('سعر المنحة')}{sch.original ? ` · ${t('بدل {0}', money(sch.original, sch.currency))}` : ''}</T>
+                <T w="bold" size={16} color={colors.success}>{scholarshipTerms(sch)}</T>
+              </View>
+              <Icon name={chevron} size={18} color={colors.success} />
+            </Tap>
+          ) : null}
         </Card>
 
         <Card style={{ paddingVertical: 4 }}>

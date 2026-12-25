@@ -2,7 +2,7 @@ import { router, Stack } from 'expo-router';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { UniLogo } from '@/components/Programs';
 import { Button, Empty, Icon, Loading, T, Tap } from '@/components/ui';
-import { effectivePrice, money, useProgramsByIds, type Program } from '@/lib/catalog';
+import { effectivePrice, money, programScholarship, scholarshipTerms, useProgramsByIds, type Program } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
 import { loc, t, tv } from '@/lib/i18n';
 import { waLink } from '@/lib/public';
@@ -19,7 +19,7 @@ const ROWS: [string, (p: Program) => string][] = [
   ['السعر قبل الخصم', (p) => (p.discounted_price && p.price && p.discounted_price < p.price ? money(p.price, p.price_currency) : '—')],
   ['السعر عند الدفع كاش', (p) => (p.cash_price ? money(p.cash_price, p.price_currency) : '—')],
   ['السنة التحضيرية', (p) => (p.prep_school_fee ? money(p.prep_school_fee, p.price_currency) : '—')],
-  ['منحة', (p) => (p.has_scholarship && p.scholarship_percentage ? `${p.scholarship_percentage}%` : '—')],
+  ['سعر المنحة', (p) => { const x = programScholarship(p); return x ? scholarshipTerms(x) : '—'; }],
 ];
 
 export default function Compare() {
