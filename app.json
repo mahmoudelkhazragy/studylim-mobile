@@ -249,7 +249,8 @@
           ]
         }
       ],
-      "@bacons/apple-targets"
+      "@bacons/apple-targets",
+      "./plugins/android-lint.js"
     ],
     "experiments": {
       "typedRoutes": false
