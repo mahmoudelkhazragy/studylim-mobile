@@ -96,7 +96,7 @@ jobs:
               echo "$J" | jq -r '.[] | "\(.platform) \(.status) \(.error.errorCode // "") \(.error.message // "")"'
               for id in $(echo "$J" | jq -r '.[] | select(.status=="ERRORED") | .id'); do
                 for u in $(curl -s https://api.expo.dev/graphql -H "Authorization: Bearer $EXPO_TOKEN" -H 'content-type: application/json' -d "{\"query\":\"query(\$id: ID!){builds{byId(buildId: \$id){logFiles}}}\",\"variables\":{\"id\":\"$id\"}}" | jq -r '.data.builds.byId.logFiles[]?'); do
-                  echo "===== $id"; curl -sL "$u" | zcat -f | jq -r '.msg? // empty' 2>/dev/null | grep -aiE 'error|fail|e: |what went wrong|unresolved|cannot find|exception' | grep -av 'warning:' | tail -40
+                  echo "===== $id"; curl -sL "$u" -o /tmp/b.log; zcat -f /tmp/b.log > /tmp/b.txt 2>/dev/null || cp /tmp/b.log /tmp/b.txt; grep -a -A30 'What went wrong' /tmp/b.txt | head -60; grep -aE '(^|")e: |error:' /tmp/b.txt | head -25
                 done
               done ;;
             fetch-apk)
