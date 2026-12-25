@@ -114,7 +114,12 @@
           }
         ]
       },
-      "appleTeamId": "6PMY527LP2"
+      "appleTeamId": "6PMY527LP2",
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.studylim.app"
+        ]
+      }
     },
     "android": {
       "package": "com.studylim.app",
@@ -153,6 +158,7 @@
       "output": "single"
     },
     "plugins": [
+      "./plugins/dedupe-app-groups.js",
       "expo-router",
       [
         "expo-localization",
