@@ -113,7 +113,8 @@
             ]
           }
         ]
-      }
+      },
+      "appleTeamId": "6PMY527LP2"
     },
     "android": {
       "package": "com.studylim.app",
@@ -202,7 +203,47 @@
           "cameraPermission": "StudyLim uses the camera so you can photograph your documents and upload them with your application.",
           "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsText": true,
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+            "NSExtensionActivationSupportsImageWithMaxCount": 10,
+            "NSExtensionActivationSupportsFileWithMaxCount": 10
+          },
+          "androidIntentFilters": [
+            "text/*",
+            "image/*",
+            "application/pdf"
+          ],
+          "androidMultiIntentFilters": [
+            "image/*"
+          ],
+          "iosAppGroupIdentifier": "group.com.studylim.app",
+          "iosShareExtensionName": "StudyLimShare"
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Inbox",
+              "label": "StudyLim",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "description": "المحادثات المستنية ومتابعات النهارده",
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
+            }
+          ]
+        }
+      ],
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": false

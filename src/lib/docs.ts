@@ -28,7 +28,7 @@ export const docLabel = (v: string) => DOC_TYPES.find((d) => d.value === v)?.lab
 /** Documents a bachelor applicant normally needs — used to show what is missing. */
 export const CORE_DOCS = ['passport', 'personal_photo', 'high_school_certificate', 'high_school_transcript'];
 
-const CATEGORY: Record<string, string> = {
+export const CATEGORY: Record<string, string> = {
   passport: 'identity', personal_photo: 'identity', id_card: 'identity',
   high_school_certificate: 'academic', high_school_transcript: 'academic', bachelor_certificate: 'academic', bachelor_transcript: 'academic',
   master_certificate: 'academic', master_transcript: 'academic', language_certificate: 'language',

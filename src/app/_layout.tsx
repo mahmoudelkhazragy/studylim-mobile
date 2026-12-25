@@ -24,6 +24,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { colors, fonts } from '@/lib/theme';
 import { hasChosenLanguage, lang, setLanguage, t } from '@/lib/i18n';
+import { ShareIntentProvider } from 'expo-share-intent';
+import { AppState } from 'react-native';
+import { refreshWidgets } from '@/lib/widgets';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 applySavedUpdateChannel();
@@ -72,6 +75,15 @@ function Navigator() {
   useEffect(() => {
     if (ready && session && (role === 'staff' || role === 'agent') && userId) registerPush(userId).catch(() => undefined);
   }, [ready, session, role, userId]);
+
+  // Home-screen widget: refresh its numbers on launch, whenever the app comes back, and every 10 minutes while open.
+  useEffect(() => {
+    if (!ready) return;
+    refreshWidgets();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active' || st === 'background') refreshWidgets(); });
+    const timer = setInterval(refreshWidgets, 10 * 60_000);
+    return () => { sub.remove(); clearInterval(timer); };
+  }, [ready, session, role]);
 
   useEffect(() => {
     // Never keep one person's cached students on the device after sign-out.
@@ -162,6 +174,7 @@ function Navigator() {
       <Stack.Screen name="compare" options={{ title: t('مقارنة البرامج') }} />
       <Stack.Screen name="search" options={{ title: t('بحث') }} />
       <Stack.Screen name="become-agent" options={{ title: t('اشتغل معانا كوكيل') }} />
+      <Stack.Screen name="share-target" options={{ title: t('حفظ الملف في StudyLim') }} />
     </Stack>
   );
 }
@@ -181,6 +194,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
 export default function RootLayout() {
   return (
+    <ShareIntentProvider options={{ resetOnBackground: true }}>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <KeyboardProvider>
@@ -200,5 +214,6 @@ export default function RootLayout() {
         </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
+    </ShareIntentProvider>
   );
 }

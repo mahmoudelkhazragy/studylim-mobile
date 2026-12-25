@@ -4,6 +4,8 @@
  */
 export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
   try {
+    // Files or text shared from another app (WhatsApp, gallery, Files) arrive as studylim://dataUrl=studylimShareKey
+    if (path.includes('dataUrl=')) return '/share-target';
     const url = path.startsWith('http') ? new URL(path) : null;
     if (url && !/(^|\.)studylim\.com$/.test(url.hostname)) return path;
     const pathname = url ? url.pathname : path.replace(/^studylim:\/\//, '/').split('?')[0];
