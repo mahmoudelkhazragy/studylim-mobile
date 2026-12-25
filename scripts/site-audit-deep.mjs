@@ -39,8 +39,11 @@ async function newPage(browser, { throttle = false, mobile = true } = {}) {
   return { page, cdp };
 }
 
-async function measure(browser, name, path) {
-  const { page, cdp } = await newPage(browser, { throttle: true });
+async function measure(owner, name, path, { cold = false, mobile = true } = {}) {
+  // cold = a first visit with nothing cached; warm = a visitor who already opened another page.
+  const ctx = cold ? await owner.createBrowserContext() : null;
+  const browser = ctx || owner;
+  const { page, cdp } = await newPage(browser, { throttle: mobile, mobile });
   const reqs = new Map(); const t0 = Date.now();
   cdp.on('Network.requestWillBeSent', (e) => reqs.set(e.requestId, { url: e.request.url, m: e.request.method, s: e.timestamp, init: e.initiator?.type }));
   cdp.on('Network.responseReceived', (e) => { const r = reqs.get(e.requestId); if (!r) return; const h = Object.fromEntries(Object.entries(e.response.headers).map(([k, v]) => [k.toLowerCase(), v]));
@@ -63,12 +66,15 @@ async function measure(browser, name, path) {
   for (const k of Object.keys(by)) by[k].kb = Math.round(by[k].kb);
   const js = cov.map((c) => ({ url: short(c.url), total: Math.round(c.text.length / 1024), used: Math.round(c.ranges.reduce((s, r) => s + r.end - r.start, 0) / 1024) })).sort((a, b) => (b.total - b.used) - (a.total - a.used));
   const api = list.filter((r) => /supabase\.co/.test(r.url) && /rest|rpc|functions/.test(r.url)).map((r) => ({ url: short(r.url).slice(0, 120), ms: Math.round((r.e - r.s) * 1000), kb: Math.round(r.kb), st: r.st })).sort((a, b) => b.ms - a.ms);
-  result.pages[name] = { path, err, idle, ...v, by, kb: Math.round(list.reduce((s, r) => s + r.kb, 0)), reqs: list.length,
+  const bucket = cold ? (mobile ? 'cold' : 'desktop') : 'pages'; (result[bucket] ||= {});
+  result[bucket][name] = { path, err, idle, ...v, by, kb: Math.round(list.reduce((s, r) => s + r.kb, 0)), reqs: list.length,
     heavy: list.sort((a, b) => b.kb - a.kb).slice(0, 14).map((r) => ({ u: short(r.url), t: r.type, kb: Math.round(r.kb), cc: (r.cc || '').slice(0, 60), cf: r.cf, ce: r.ce })),
     js_total: js.reduce((s, x) => s + x.total, 0), js_used: js.reduce((s, x) => s + x.used, 0), js: js.slice(0, 10), api_n: api.length, api: api.slice(0, 8), hosts: [...new Set(list.map((r) => new URL(r.url).host))] };
   for (const r of list) if (/\/assets\/|\.(woff2?|webp|png|jpe?g|css|js)(\?|$)/.test(r.url)) { const h = new URL(r.url).host; const k = `${h} ${r.type}`; (result.assets[k] ||= {}); const c = `${(r.cc || 'none').slice(0, 60)} | ${r.cf || '-'}`; result.assets[k][c] = (result.assets[k][c] || 0) + 1; }
-  console.log(name, 'LCP', v.lcp, 'FCP', v.fcp, 'idle', idle, 'kb', result.pages[name].kb, 'js', result.pages[name].js_used, '/', result.pages[name].js_total);
+  const m = result[bucket][name];
+  console.log(bucket, name, 'LCP', v.lcp, 'FCP', v.fcp, 'idle', idle, 'kb', m.kb, 'js', m.js_used, '/', m.js_total);
   await page.close();
+  if (ctx) await ctx.close();
 }
 
 async function shot(page, name, full = true) {
@@ -111,7 +117,7 @@ for (const [n, p] of [['med', PAGES.programs_med], ['final', FINAL ? `/ar/progra
 { // type a specialisation the way a student would
   const { page } = await newPage(browser, { mobile: true });
   await page.goto(BASE + '/ar/programs', { waitUntil: 'networkidle2', timeout: 60000 }).catch(() => undefined); await wait(2000);
-  for (const [i, term] of ['الطب البشري', 'طب اسنان', 'صيدله', 'هندسة برمجيات'].entries()) {
+  for (const [i, term] of ['الطب البشري', 'طب اسنان', 'صيدله', 'هندسة برمجيات', 'الطب', 'طب الأسنان'].entries()) {
     const box = await page.evaluateHandle(() => [...document.querySelectorAll('input,button,[role=combobox]')].find((e) => /التخصص/.test(e.placeholder || e.innerText || '')));
     const el = box.asElement(); if (!el) { result.search[`type_${i}`] = 'field not found'; break; }
     await el.click().catch(() => undefined); await wait(500);
@@ -124,6 +130,18 @@ for (const [n, p] of [['med', PAGES.programs_med], ['final', FINAL ? `/ar/progra
   }
   await page.close();
 }
+for (const [i, term] of ['الطب البشري', 'البيروني طب', 'منحة صيدلة'].entries()) { // the "search now" box in the header
+  const { page } = await newPage(browser, { mobile: false });
+  await page.goto(BASE + '/ar', { waitUntil: 'networkidle2', timeout: 60000 }).catch(() => undefined); await wait(1500);
+  const ok = await page.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find((e) => /ابحث الآن|بحث/.test(e.innerText || e.getAttribute('aria-label') || '')); if (b) b.click(); return b ? (b.innerText || b.getAttribute('aria-label')).trim() : null; });
+  await wait(1200);
+  const box = await page.evaluateHandle(() => [...document.querySelectorAll('input')].find((e) => e.offsetParent));
+  const el = box.asElement(); if (el) { await el.click().catch(() => undefined); await page.keyboard.type(term, { delay: 25 }); }
+  await wait(3000);
+  result.search[`site_${i}`] = { term, ok, url: page.url(), text: await page.evaluate(() => (document.querySelector('[role=dialog]')?.innerText || '').slice(0, 900)) };
+  await shot(page, `site-${i}`, false);
+  await page.close();
+}
 
 console.log('== pdf');
 await pdf(browser, 'programs-medicine', PAGES.programs_med, 'PDF');
@@ -131,7 +149,9 @@ if (FINAL) await pdf(browser, 'programs-final', `/ar/programs?university=${FINAL
 await pdf(browser, 'scholarships', '/ar/scholarships', 'PDF');
 
 console.log('== speed');
-for (const [n, p] of Object.entries(PAGES)) await measure(browser, n, p);
+if (process.env.PARTS !== 'cold') for (const [n, p] of Object.entries(PAGES)) await measure(browser, n, p);
+for (const [n, p] of Object.entries(PAGES)) await measure(browser, n, p, { cold: true });
+for (const n of ['home', 'programs', 'program', 'university', 'scholarships', 'article', 'apply']) await measure(browser, n, PAGES[n], { cold: true, mobile: false });
 await browser.close();
 fs.writeFileSync(`${OUT}/result.json`, JSON.stringify(result, null, 1));
 console.log('done');
