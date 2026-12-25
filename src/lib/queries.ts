@@ -136,12 +136,14 @@ export function useInboxRealtime() {
     const ch = supabase
       .channel('m-inbox-list')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'inbox_conversations' }, () => {
-        if (timer.current) clearTimeout(timer.current);
+        if (timer.current) return; // already scheduled: this change rides along (no reset, so updates never starve)
+        // A busy inbox changes every second: batch the changes so the list refreshes at most every ~2.5s.
         timer.current = setTimeout(() => {
+          timer.current = null;
           qc.invalidateQueries({ queryKey: ['conversations'] });
           qc.invalidateQueries({ queryKey: ['unread-total'] });
           qc.invalidateQueries({ queryKey: ['inbox-signals'] });
-        }, 700);
+        }, 2500);
       })
       .subscribe();
     return () => { if (timer.current) clearTimeout(timer.current); supabase.removeChannel(ch); };

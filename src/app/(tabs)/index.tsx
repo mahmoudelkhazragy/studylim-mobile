@@ -79,6 +79,8 @@ export default function Inbox() {
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
   const q = useConversations(tab, audience, deferred);
+  // The spinner shows only for a pull by hand; live updates refresh the list quietly in the background.
+  const [pulling, setPulling] = useState(false);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
   const quick = useQuickConversationAction();
   const act = (id: string, action: 'resolve' | 'snooze') => {
@@ -122,7 +124,7 @@ export default function Inbox() {
           ItemSeparatorComponent={() => <View style={s.sep} />}
           onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }}
           onEndReachedThreshold={0.6}
-          refreshControl={<RefreshControl refreshing={q.isRefetching && !q.isFetchingNextPage} onRefresh={() => { q.refetch(); }} tintColor={colors.brand} colors={[colors.brand]} />}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={async () => { setPulling(true); try { await q.refetch(); } finally { setPulling(false); } }} tintColor={colors.brand} colors={[colors.brand]} />}
           ListFooterComponent={q.isFetchingNextPage ? <Loading /> : <View style={{ height: 24 }} />}
           ListEmptyComponent={q.isError
             ? <Empty icon="cloud-offline-outline" title="تعذر تحميل المحادثات" hint="اسحب للأسفل للمحاولة مرة أخرى" />
