@@ -1,0 +1,24 @@
+# Read-only quality check of the public website (speed, broken links, screenshots). Manual runs only.
+name: Site audit
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Audit
+        run: |
+          mkdir -p /tmp/audit && cp scripts/site-audit.mjs /tmp/audit/ && cd /tmp/audit
+          npm init -y >/dev/null && npm i --no-audit --no-fund puppeteer-core@24 lighthouse@12 chrome-launcher@1 >/dev/null
+          node site-audit.mjs
+      - name: Publish results to the site-audit branch
+        run: |
+          cd /tmp/audit/out && git init -q -b site-audit && git config user.name "site-audit" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Site audit $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site-audit
