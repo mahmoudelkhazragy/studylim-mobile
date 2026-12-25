@@ -220,7 +220,7 @@ function ScholarshipRow({ x, selected, onPress, onLongPress }: { x: Scholarship;
       <T size={12.5} color={colors.muted}>{[loc(x.universities, 'name'), countryLabel(x.country) || x.country, tv(x.degree), tv(x.language)].filter(Boolean).join(' · ')}</T>
       {noArabic(x.short_description) ? <T size={13.5} numberOfLines={3}>{noArabic(x.short_description)}</T> : null}
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        {x.discounted_price ? <T w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)}</T> : null}
+        {x.discounted_price ? <T w="bold" color={colors.brand}>{t('{0} لكل سنوات الدراسة', money(x.discounted_price, x.currency))}</T> : null}
         {x.original_price ? <T size={12} color={colors.faint} style={{ textDecorationLine: 'line-through' }}>{money(x.original_price, x.currency)}</T> : null}
         {x.deadline ? <T size={12} color={colors.danger} style={{ marginStart: 'auto' }}>{t('آخر موعد')}{' '}{dateShort(x.deadline)}</T> : null}
       </View>
