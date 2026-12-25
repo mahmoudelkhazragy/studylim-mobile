@@ -29,6 +29,7 @@ export default function AgentAccount() {
   const { signOut, userId, email } = useAuth();
   const home = useAgentHome();
   const wallet = useWallet();
+  // staff accounts get no wallet (the RPC refuses them)
   const refs = useReferrals();
   const [lang, setLang] = useState<'ar' | 'en'>(isAr ? 'ar' : 'en');
   const a = home.data?.agent;
@@ -52,6 +53,7 @@ export default function AgentAccount() {
         <T size={13} color={colors.muted}>{[a?.code, a?.tier ? t('مستوى {0}', a.tier.name) : null, email].filter(Boolean).join(' · ')}</T>
       </Card>
 
+      {home.data?.is_owner !== false ? <>
       <SectionTitle>{t('محفظتي')}</SectionTitle>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Card style={{ flex: 1, gap: 2 }}><T size={12} color={colors.muted}>{t('مستحق لك')}</T><T w="bold" size={19} color={colors.gold}>{money(home.data?.money.due, cur)}</T></Card>
@@ -79,6 +81,7 @@ export default function AgentAccount() {
         ))}
         {!w?.commissions.length && !w?.payouts.length ? <T size={13} color={colors.muted} style={{ padding: 14 }}>{t('العمولة بتظهر هنا أول ما الطالب يدفع ويتأكد التسجيل.')}</T> : null}
       </Card>
+      </> : null}
 
       <SectionTitle>{t('رابطك الخاص')}</SectionTitle>
       <Card style={{ gap: 12, alignItems: 'stretch' }}>
@@ -98,6 +101,7 @@ export default function AgentAccount() {
       <SectionTitle>{t('الحساب')}</SectionTitle>
       <Card style={{ padding: 0 }}>
         <Item icon="globe-outline" label={t('البوابة الكاملة (العقود، الملفات، الإعدادات)')} onPress={() => router.push('/agent')} />
+        <Item icon="people-outline" label={t('فريقي')} onPress={() => router.push('/agent-team')} />
         <Item icon="language-outline" label={t('اللغة')} onPress={() => router.push('/language')} />
         <Item icon="notifications-outline" label={t('اختبار الإشعارات')} onPress={async () => {
           if (!userId) return;

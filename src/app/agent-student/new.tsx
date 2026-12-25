@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Field, ProgramPicker } from '@/components/AgentBits';
 import { Button, Card, Chip, Icon, SectionTitle, T, Tap } from '@/components/ui';
-import { DOC_TYPES, readPassport, useAgentHome, useCreateStudent, type NewStudent, type PickedDoc, type ProgramHit } from '@/lib/agentPortal';
+import { DOC_TYPES, gradePercent, readPassport, useAgentHome, useCreateStudent, type NewStudent, type PickedDoc, type ProgramHit } from '@/lib/agentPortal';
 import { colors, radius } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 
@@ -118,6 +118,9 @@ export default function NewAgentStudent() {
       <Field label={t('تليفون الطالب (واتساب)')} required value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" placeholder="+20…" />
       <Field label={t('إيميل الطالب')} required value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
       <Field label={t('المعدل / النسبة')} value={f.high_school_gpa} onChangeText={set('high_school_gpa')} placeholder={t('مثلا 85%')} />
+      {(() => { const g = gradePercent(f.high_school_gpa); return g !== null && g < 60 && f.student_type === 'new' ? (
+        <T size={12.5} color={colors.warning}>{t('أقل معدل للبكالوريوس في كل الجامعات 60%. الطالب ده ينفع يقدّم على دبلوم سنتين.')}</T>
+      ) : null; })()}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label={t('طالب جديد')} active={f.student_type === 'new'} onPress={() => set('student_type')('new')} />
         <Chip label={t('تحويل من جامعة')} active={f.student_type === 'transfer'} onPress={() => set('student_type')('transfer')} />

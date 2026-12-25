@@ -29,6 +29,7 @@ export interface AgentHome {
   attention: AppBrief[];
   recent: AppBrief[];
   news: { id: string; title: string; content: string; at: string }[];
+  is_owner?: boolean;
 }
 export interface AppBrief { id: string; student: string; stage: string; at: string; note?: string | null; program: string | null; university: string | null }
 
@@ -311,3 +312,69 @@ export function useUploadDoc(agentId: string | undefined, studentId: string) {
 
 export const money = (n: number | null | undefined, cur?: string | null) =>
   `${Math.round(Number(n || 0)).toLocaleString('en-US')} ${cur || 'USD'}`;
+
+export interface TierProgress {
+  paid: number; year: number;
+  assigned: { name: string; name_en: string | null; color: string | null } | null;
+  earned: { name: string; name_en: string | null; min: number } | null;
+  next: { name: string; name_en: string | null; min: number; left: number } | null;
+  levels: { name: string; name_en: string | null; min: number; color: string | null }[];
+}
+export function useTierProgress() {
+  return useQuery({
+    queryKey: ['agent-tier'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_tier_progress');
+      if (error) throw error;
+      return data as TierProgress;
+    },
+  });
+}
+
+/** Bachelor needs at least 60% in every university (owner rule). Returns the number when it can read one. */
+export function gradePercent(v: string): number | null {
+  const m = v.replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n > 0 && n <= 100 ? n : null;
+}
+
+export interface Team { is_owner: boolean; agent_id: string; members: { user_id: string; name: string | null; email: string | null; role: string; active: boolean; me: boolean; students: number }[] }
+export function useTeam() {
+  return useQuery({
+    queryKey: ['agent-team'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_team');
+      if (error) throw error;
+      return data as Team;
+    },
+  });
+}
+export function useAddStaff() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ agentId, name, email }: { agentId: string; name: string; email: string }) => {
+      const { data, error } = await supabase.functions.invoke('create-agent-user', { body: { agent_id: agentId, role: 'staff', full_name: name.trim(), email: email.trim().toLowerCase() } });
+      const d = data as { success?: boolean; temp_password?: string; error?: string } | null;
+      if (d?.error) throw new Error(d.error);
+      if (error || !d?.success) {
+        let msg = error?.message || t('ما اتعملش');
+        try { const ctx = (error as unknown as { context?: Response })?.context; const j = ctx ? await ctx.json() : null; if (j?.error) msg = j.error; } catch { /* keep */ }
+        throw new Error(msg);
+      }
+      track('agent_staff_added', {}, 'agent-team');
+      return d.temp_password || '';
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-team'] }),
+  });
+}
+export function useSetMemberActive() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ userId, active }: { userId: string; active: boolean }) => {
+      const { error } = await supabase.rpc('app_agent_member_set_active', { p_user: userId, p_active: active });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-team'] }),
+  });
+}

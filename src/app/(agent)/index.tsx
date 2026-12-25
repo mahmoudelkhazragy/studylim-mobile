@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { StageBadge } from '@/components/AgentBits';
 import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { money, useAgentHome, type AppBrief } from '@/lib/agentPortal';
+import { money, useAgentHome, useTierProgress, type AppBrief } from '@/lib/agentPortal';
+import { isAr } from '@/lib/i18n';
 import { dayLabel } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import { chevron, t } from '@/lib/i18n';
@@ -35,6 +36,7 @@ function AppRow({ a, warn }: { a: AppBrief; warn?: boolean }) {
 
 export default function AgentHomeScreen() {
   const q = useAgentHome();
+  const tp = useTierProgress();
   const d = q.data;
   if (q.isLoading) return <Loading />;
   if (!d) return <Empty icon="cloud-offline-outline" title={t('تعذر تحميل البيانات')} hint={q.error instanceof Error ? q.error.message : t('اسحب لتحت وحاول تاني')} />;
@@ -54,8 +56,27 @@ export default function AgentHomeScreen() {
         <Kpi icon="people-outline" label={t('طلابي')} value={d.counts.students} tint={colors.brand} onPress={() => router.push('/(agent)/students')} />
         <Kpi icon="hourglass-outline" label={t('طلبات شغالة')} value={d.counts.active} tint={colors.info} />
         <Kpi icon="ribbon-outline" label={t('قبول')} value={d.counts.accepted} tint={colors.success} />
-        <Kpi icon="wallet-outline" label={t('مستحق لك')} value={money(d.money.due, d.money.currency)} tint={colors.gold} onPress={() => router.push('/(agent)/account')} />
+        {d.is_owner !== false ? <Kpi icon="wallet-outline" label={t('مستحق لك')} value={money(d.money.due, d.money.currency)} tint={colors.gold} onPress={() => router.push('/(agent)/account')} />
+          : <Kpi icon="alert-circle-outline" label={t('مستندات ناقصة')} value={d.counts.missing_docs} tint={colors.warning} />}
       </View>
+
+      {tp.data?.levels?.length ? (() => {
+        const p = tp.data;
+        const nm = (x: { name: string; name_en: string | null } | null | undefined) => (x ? (isAr ? x.name : x.name_en || x.name) : '');
+        const goal = p.next?.min || p.earned?.min || 1;
+        const pct = Math.min(100, Math.round((p.paid / goal) * 100));
+        return (
+          <Card style={{ gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name="trophy-outline" size={20} color={colors.gold} />
+              <T w="semibold" style={{ flex: 1 }}>{t('طلاب دفعوا في {0}: {1}', p.year, p.paid)}</T>
+              {p.earned ? <T size={12.5} w="semibold" color={colors.gold}>{nm(p.earned)}</T> : null}
+            </View>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}><View style={{ height: 8, width: `${pct}%`, backgroundColor: colors.gold }} /></View>
+            <T size={12.5} color={colors.muted}>{p.next ? t('فاضلك {0} طالب وتبقى {1}', p.next.left, nm(p.next)) : t('وصلت لأعلى مستوى 🎉')}</T>
+          </Card>
+        );
+      })() : null}
 
       {d.attention.length ? (
         <View>
