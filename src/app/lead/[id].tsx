@@ -10,6 +10,7 @@ import { CORE_DOCS, DOC_TYPES, docLabel, useDuplicateLeads, useLeadDocuments, us
 import type { Picked } from '@/lib/media';
 import { Sheet, StaffPicker } from '@/components/Sheet';
 import { TaskForm } from '@/components/TaskForm';
+import { Timeline } from '@/components/Timeline';
 import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { countryLabel, LEAD_STAGES, PRIORITY, sourceLabel, stageOf } from '@/lib/crm';
@@ -247,6 +248,11 @@ export default function LeadDetail() {
             })}
             {!deals.isLoading && !deals.data?.length ? <T size={13} color={colors.faint}>لا توجد صفقات بعد</T> : null}
           </View>
+        </View>
+
+        <View>
+          <SectionTitle>السجل الكامل</SectionTitle>
+          <Card><Timeline lead={id} email={l?.email} /></Card>
         </View>
 
         <View>

@@ -72,6 +72,7 @@ export default function Account() {
         <SectionTitle>اختصارات</SectionTitle>
         <Card style={{ paddingVertical: 2 }}>
           <Item icon="notifications-outline" label="الإشعارات" badge={notif} onPress={() => router.push('/notifications')} />
+          <Item icon="mail-outline" label="الإيميل والحملات" onPress={() => router.push('/mail')} />
           <Item icon="stats-chart-outline" label="أدائي" onPress={() => router.push('/stats')} />
           {agentMeta.data && agentMeta.data.scope !== 'none' ? <Item icon="business-outline" label={agentMeta.data.scope === 'all' ? 'الوكلاء' : 'وكلائي'} onPress={() => router.push('/agents')} /> : null}
           {inboxScope === 'all' ? <Item icon="people-circle-outline" label="متابعة الفريق" onPress={() => router.push('/team')} /> : null}

@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Sheet } from '@/components/Sheet';
+import { Timeline } from '@/components/Timeline';
 import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
 import {
   AGENT_STATUS, agentErrorText, openErrorText, toneColors, useAddAgentNote, useAgent, useAgentFollowUp, useApplySuggestion, useArchiveAgent, useAssignAgents, useCreateAgentLogin, useEnrichAgent, useOpenAgentWhatsApp, useToggleAgentLogin, type AgentDetail,
@@ -285,6 +286,9 @@ export default function AgentScreen() {
           <Card style={s.stat}><T w="bold" size={20} color={colors.success}>€{Math.round(d.stats.commissions_total).toLocaleString('en')}</T><T size={12} color={colors.muted}>عمولات</T></Card>
           <Card style={s.stat}><T w="bold" size={20} color={colors.warning}>€{Math.round(d.stats.commissions_pending).toLocaleString('en')}</T><T size={12} color={colors.muted}>مستحقة</T></Card>
         </View>
+
+        <SectionTitle>السجل الكامل</SectionTitle>
+        <Card><Timeline agent={a.id} email={a.email} compact /></Card>
 
         <SectionTitle>البيانات</SectionTitle>
         <Card style={{ paddingVertical: 4 }}>

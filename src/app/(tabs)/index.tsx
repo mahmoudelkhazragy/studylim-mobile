@@ -8,7 +8,7 @@ import { Avatar, Badge, Chip, Empty, Loading, SearchBar, T, Tap, UnreadDot } fro
 import { contactName, stageOf } from '@/lib/crm';
 import { listTime } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
-import { useConversations, useInboxSignals, useQuickConversationAction, type Conversation, type InboxAudience, type InboxSignal, type InboxTab } from '@/lib/queries';
+import { useConversations, useInboxSignals, useQuickConversationAction, type Conversation, type InboxAudience, type InboxChannel, type InboxSignal, type InboxTab } from '@/lib/queries';
 import { colors } from '@/lib/theme';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { Alert } from 'react-native';
@@ -64,6 +64,7 @@ const Row = memo(function Row({ c, me, onOpen, selected, sig }: { c: Conversatio
           {c.assignee_id === me ? <Badge label="لي" fg={colors.brand} bg={colors.brandSoft} /> : !c.assignee_id ? <Badge label="بدون مسؤول" fg={colors.warning} bg={colors.warningSoft} /> : null}
           {c.status === 'resolved' ? <Badge label="تم الحل" fg={colors.success} bg={colors.successSoft} /> : null}
           {disconnected ? <Badge label="الرقم مفصول" fg={colors.danger} bg={colors.dangerSoft} /> : null}
+          {c.inbox_channels?.channel_type === 'email' ? <Badge label="✉️ إيميل" fg={colors.brand} bg={colors.brandSoft} /> : null}
         </View>
       </View>
     </Tap>
@@ -78,7 +79,8 @@ export default function Inbox() {
   const [audience, setAudience] = useState<InboxAudience>('students');
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
-  const q = useConversations(tab, audience, deferred);
+  const [channel, setChannel] = useState<InboxChannel>('all');
+  const q = useConversations(tab, audience, deferred, channel);
   // The spinner shows only for a pull by hand; live updates refresh the list quietly in the background.
   const [pulling, setPulling] = useState(false);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
@@ -103,6 +105,10 @@ export default function Inbox() {
           <View style={{ width: 1, backgroundColor: colors.border, marginHorizontal: 4 }} />
           <Chip label="الطلاب" active={audience === 'students'} onPress={() => setAudience('students')} />
           <Chip label="الوكلاء" active={audience === 'agents'} onPress={() => setAudience('agents')} />
+          <View style={{ width: 1, backgroundColor: colors.border, marginHorizontal: 4 }} />
+          <Chip label="واتساب" active={channel === 'whatsapp'} onPress={() => setChannel(channel === 'whatsapp' ? 'all' : 'whatsapp')} />
+          <Chip label="إيميل" active={channel === 'email'} onPress={() => setChannel(channel === 'email' ? 'all' : 'email')} />
+          <Chip label="✉️ صندوق الإيميل" onPress={() => router.push('/mail')} />
         </ScrollView>
       </View>
       {q.isLoading ? <Loading /> : (

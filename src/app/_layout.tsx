@@ -142,6 +142,13 @@ function Navigator() {
         <Stack.Screen name="agents/edit" options={{ title: 'وكيل جديد', presentation: 'modal' }} />
         <Stack.Screen name="agents/campaign" options={{ title: 'رسالة جماعية للوكلاء' }} />
         <Stack.Screen name="agents/inbox" options={{ title: 'محادثات الوكلاء' }} />
+        <Stack.Screen name="mail/index" options={{ title: 'الإيميل' }} />
+        <Stack.Screen name="mail/compose" options={{ title: 'إيميل جديد', presentation: 'modal' }} />
+        <Stack.Screen name="mail/thread/[id]" options={{ title: 'الإيميل' }} />
+        <Stack.Screen name="mail/campaigns" options={{ title: 'حملات الإيميل' }} />
+        <Stack.Screen name="mail/campaign-new" options={{ title: 'حملة إيميل جديدة' }} />
+        <Stack.Screen name="mail/campaign/[id]" options={{ title: 'الحملة' }} />
+        <Stack.Screen name="mailboxes" options={{ title: 'إيميلات الشركة' }} />
         <Stack.Screen name="agents/offer" options={{ title: 'إرسال عرض للوكيل' }} />
       </Stack.Protected>
       <Stack.Protected guard={isAgent}>

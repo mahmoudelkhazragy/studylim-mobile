@@ -78,23 +78,26 @@ const clean = (s: string) => s.replace(/[%,()*\\]/g, ' ').trim();
 export type InboxTab = 'all' | 'mine' | 'unassigned' | 'unread' | 'hot';
 export type InboxAudience = 'students' | 'agents';
 
-export function useConversations(tab: InboxTab, audience: InboxAudience, search: string) {
+export type InboxChannel = 'all' | 'whatsapp' | 'email';
+export function useConversations(tab: InboxTab, audience: InboxAudience, search: string, channel: InboxChannel = 'all') {
   const { userId, inboxScope } = useAuth();
   const restricted = inboxScope !== 'all';
   return useInfiniteQuery({
-    queryKey: ['conversations', tab, audience, search, userId, restricted],
+    queryKey: ['conversations', tab, audience, search, userId, restricted, channel],
     enabled: !!userId,
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       let q = supabase
         .from('inbox_conversations')
-        .select(CONV_SELECT)
+        .select(channel === 'email' ? CONV_SELECT.replace('inbox_channels(channel_type)', 'inbox_channels!inner(channel_type)') : CONV_SELECT)
         .neq('status', 'closed')
         .is('metadata->>merged_into', null)
         .is('metadata->>internal', null)
         .order('last_message_at', { ascending: false, nullsFirst: false })
         .range(pageParam, pageParam + PAGE - 1);
       q = audience === 'agents' ? q.eq('entity_type', 'agency') : q.or('entity_type.is.null,entity_type.neq.agency');
+      if (channel === 'email') q = q.eq('inbox_channels.channel_type', 'email');
+      if (channel === 'whatsapp') q = q.not('whatsapp_connection_id', 'is', null);
       if (restricted || tab === 'mine') q = q.eq('assignee_id', userId!);
       if (tab === 'unassigned') q = q.is('assignee_id', null);
       if (tab === 'unread') q = q.gt('unread_count', 0);

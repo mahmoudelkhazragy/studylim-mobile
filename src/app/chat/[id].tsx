@@ -206,6 +206,7 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
     <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
       {phone ? <Tap onPress={() => Linking.openURL(`tel:+${phone}`)} hitSlop={8}><Icon name="call-outline" size={22} color={colors.brand} /></Tap> : null}
       {phone ? <Tap onPress={() => Linking.openURL(`https://wa.me/${phone}`)} hitSlop={8}><Icon name="logo-whatsapp" size={22} color={colors.whatsapp} /></Tap> : null}
+      {c?.inbox_channels?.channel_type === 'email' ? <Tap onPress={() => router.push(`/mail/thread/${id}`)} hitSlop={8}><Icon name="mail-open-outline" size={22} color={colors.brand} /></Tap> : null}
       <Tap onPress={() => setMenu(true)} hitSlop={8}><Icon name="ellipsis-vertical" size={22} color={colors.brand} /></Tap>
     </View>
   );
