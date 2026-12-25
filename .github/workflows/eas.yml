@@ -95,7 +95,7 @@ jobs:
               J=$(npx eas-cli@latest build:list --limit 4 --json --non-interactive)
               echo "$J" | jq -r '.[] | "\(.platform) \(.status) \(.error.errorCode // "") \(.error.message // "")"'
               for id in $(echo "$J" | jq -r '.[] | select(.status=="ERRORED") | .id'); do
-                for u in $(npx eas-cli@latest build:view "$id" --json --non-interactive | jq -r '.logFiles[]?'); do
+                for u in $(npx eas-cli@latest build:view "$id" --json | jq -r '.logFiles[]?'); do
                   echo "===== $id"; curl -sL "$u" | grep -v '^\s*$' | grep -iE 'error|fail|❌|e: |what went wrong|unresolved|cannot find' | grep -v 'warning:' | tail -50
                 done
               done ;;
