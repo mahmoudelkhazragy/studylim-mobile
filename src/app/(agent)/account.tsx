@@ -122,6 +122,8 @@ export default function AgentAccount() {
       <SectionTitle>{t('الحساب')}</SectionTitle>
       <Card style={{ padding: 0 }}>
         <Item icon="globe-outline" label={t('البوابة الكاملة (العقود، الملفات، الإعدادات)')} onPress={() => router.push('/agent')} />
+        <Item icon="document-text-outline" label={t('العقود')} onPress={() => router.push('/agent-contract')} />
+        <Item icon="image-outline" label={t('بوستر للسوشيال')} onPress={() => router.push('/agent-poster')} />
         <Item icon="people-outline" label={t('فريقي')} onPress={() => router.push('/agent-team')} />
         <Item icon="language-outline" label={t('اللغة')} onPress={() => router.push('/language')} />
         <Item icon="notifications-outline" label={t('اختبار الإشعارات')} onPress={async () => {

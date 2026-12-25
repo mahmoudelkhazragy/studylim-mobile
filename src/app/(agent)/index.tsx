@@ -4,6 +4,7 @@ import { StageBadge } from '@/components/AgentBits';
 import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { money, useAgentHome, useTierProgress, type AppBrief } from '@/lib/agentPortal';
 import { isAr } from '@/lib/i18n';
+import { useAgentContracts } from '@/lib/contracts';
 import { dayLabel } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import { chevron, t } from '@/lib/i18n';
@@ -37,6 +38,7 @@ function AppRow({ a, warn }: { a: AppBrief; warn?: boolean }) {
 export default function AgentHomeScreen() {
   const q = useAgentHome();
   const tp = useTierProgress();
+  const ct = useAgentContracts();
   const d = q.data;
   if (q.isLoading) return <Loading />;
   if (!d) return <Empty icon="cloud-offline-outline" title={t('تعذر تحميل البيانات')} hint={q.error instanceof Error ? q.error.message : t('اسحب لتحت وحاول تاني')} />;
@@ -51,6 +53,26 @@ export default function AgentHomeScreen() {
         </View>
         <Button title={t('طالب جديد')} icon="person-add" variant="soft" onPress={() => router.push('/agent-student/new')} style={{ paddingHorizontal: 14 }} />
       </View>
+
+      {ct.data && ct.data.is_owner && ct.data.templates.length && !ct.data.contracts.some((c) => c.status === 'active' || c.status === 'pending') ? (
+        <Tap onPress={() => router.push('/agent-contract')} style={[s.refer, { backgroundColor: colors.warningSoft }]}>
+          <Icon name="document-text-outline" size={26} color={colors.warning} />
+          <View style={{ flex: 1 }}>
+            <T w="semibold">{t('وقّع عقد الشراكة')}</T>
+            <T size={12.5} color={colors.muted}>{t('العقد من الموبايل في دقيقتين، وبعد اعتماده العمولات بتتحسب لك.')}</T>
+          </View>
+          <Icon name={chevron} size={18} color={colors.faint} />
+        </Tap>
+      ) : null}
+
+      <Tap onPress={() => router.push('/agent-poster')} style={[s.refer, { backgroundColor: colors.card }]}>
+        <Icon name="image-outline" size={26} color={colors.brand} />
+        <View style={{ flex: 1 }}>
+          <T w="semibold">{t('بوستر للسوشيال')}</T>
+          <T size={12.5} color={colors.muted}>{t('اختار منحة وانشر بوستر إنستغرام أو ستوري باسمك ورقمك.')}</T>
+        </View>
+        <Icon name={chevron} size={18} color={colors.faint} />
+      </Tap>
 
       <View style={s.kpis}>
         <Kpi icon="people-outline" label={t('طلابي')} value={d.counts.students} tint={colors.brand} onPress={() => router.push('/(agent)/students')} />

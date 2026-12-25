@@ -21,7 +21,7 @@ export const stageOf = (s?: string | null) => (s && STAGES[s]) || { label: s ? s
 export const JOURNEY = ['submitted', 'submitted_to_university', 'under_university_review', 'conditional_acceptance', 'final_acceptance', 'payment_confirmed'];
 
 export interface AgentHome {
-  agent: { id: string; name: string; company: string | null; code: string | null; logo: string | null; slug: string | null; country: string | null;
+  agent: { id: string; name: string; company: string | null; code: string | null; logo: string | null; slug: string | null; country: string | null; phone?: string | null; email?: string | null;
     tier: { name: string; name_en: string | null; color: string | null; share: number | null } | null; manager: { name: string } | null };
   counts: { students: number; applications: number; active: number; accepted: number; paid: number; missing_docs: number };
   stages: Record<string, number>;

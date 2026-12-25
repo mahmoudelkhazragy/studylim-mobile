@@ -139,6 +139,8 @@ function Navigator() {
         <Stack.Screen name="agent-student/[id]" options={{ title: t('الطالب') }} />
         <Stack.Screen name="agent-app/[id]" options={{ title: t('الطلب') }} />
         <Stack.Screen name="agent-team" options={{ title: t('فريقي') }} />
+        <Stack.Screen name="agent-contract" options={{ title: t('العقود') }} />
+        <Stack.Screen name="agent-poster" options={{ title: t('بوستر للسوشيال') }} />
       </Stack.Protected>
       <Stack.Protected guard={!isStaff && !isAgent}>
         <Stack.Screen name="(public)" options={{ headerShown: false }} />

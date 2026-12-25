@@ -11,6 +11,8 @@ import {
 import { useStaff } from '@/lib/crmQueries';
 import { dateShort, relativeDue } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
+import * as WebBrowser from 'expo-web-browser';
+import { contractUrl, useReviewContract, useStaffAgentContracts } from '@/lib/contracts';
 
 const ok = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
 
@@ -29,6 +31,33 @@ function InfoRow({ label, value, ltr }: { label: string; value?: string | number
     <View style={s.info}>
       <T size={13} color={colors.muted}>{label}</T>
       <T size={14} w="medium" style={ltr ? { writingDirection: 'ltr' } : undefined} selectable>{String(value)}</T>
+    </View>
+  );
+}
+
+function ContractsSection({ agentId }: { agentId: string }) {
+  const q = useStaffAgentContracts(agentId);
+  const review = useReviewContract(agentId);
+  if (!q.data?.length) return null;
+  return (
+    <View style={{ gap: 8 }}>
+      <SectionTitle>العقود</SectionTitle>
+      <Card style={{ padding: 0 }}>
+        {q.data.map((c) => (
+          <View key={c.id} style={{ padding: 12, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name="document-text-outline" size={20} color={colors.brand} />
+              <T w="semibold" style={{ flex: 1 }}>{c.number || 'عقد'}</T>
+              <T size={12.5} w="semibold" color={c.status === 'active' ? colors.success : c.status === 'pending' ? colors.warning : colors.muted}>{c.status === 'pending' ? 'مستني الاعتماد' : c.status === 'active' ? 'ساري' : c.status === 'rejected' ? 'اترجّع للتعديل' : c.status}</T>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {c.file ? <Button title="عرض PDF" icon="eye-outline" variant="soft" style={{ flex: 1 }} onPress={async () => { try { await WebBrowser.openBrowserAsync(await contractUrl(c.file!)); } catch (e) { Alert.alert('العقد', e instanceof Error ? e.message : ''); } }} /> : null}
+              {c.status === 'pending' ? <Button title="اعتماد" icon="checkmark-circle-outline" style={{ flex: 1 }} loading={review.isPending} onPress={() => Alert.alert('اعتماد العقد', 'العقد هيبقى ساري والوكيل هيوصله إشعار.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'اعتماد', onPress: () => review.mutate({ id: c.id, approve: true }, { onError: (e) => Alert.alert('ما اتعتمدش', e instanceof Error ? e.message : '') }) }])} /> : null}
+              {c.status === 'pending' ? <Button title="رجّعه" variant="danger" style={{ flex: 1 }} onPress={() => Alert.alert('ترجيع العقد', 'الوكيل هيوصله إن العقد محتاج تعديل.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'ترجيع', style: 'destructive', onPress: () => review.mutate({ id: c.id, approve: false, note: 'برجاء مراجعة بيانات العقد وإعادة التوقيع' }) }])} /> : null}
+            </View>
+          </View>
+        ))}
+      </Card>
     </View>
   );
 }
@@ -284,6 +313,7 @@ export default function AgentScreen() {
 
         <FollowUp d={d} />
 
+        <ContractsSection agentId={d.agent.id} />
         <LoginSection d={d} />
 
         <WebData d={d} />
