@@ -22,6 +22,7 @@ const PAGES = {
   agency: '/ar/agency/about', agency_join: '/ar/agency/join', admin_login: '/admin/login',
 };
 if (process.env.EXTRA) for (const kv of process.env.EXTRA.split(' ')) { const [k, v] = kv.split('='); if (k && v) PAGES[k] = v; }
+if (process.env.ONLY) for (const k of Object.keys(PAGES)) if (!process.env.ONLY.split(',').includes(k)) delete PAGES[k];
 const result = { at: new Date().toISOString(), pages: {}, search: {}, pdf: {}, assets: {} };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const short = (u) => u.replace(BASE, '').replace(/^https:\/\/[a-z0-9]+\.supabase\.co/, 'SB:').slice(0, 170);
@@ -69,7 +70,7 @@ async function measure(owner, name, path, { cold = false, mobile = true } = {}) 
   const bucket = cold ? (mobile ? 'cold' : 'desktop') : 'pages'; (result[bucket] ||= {});
   result[bucket][name] = { path, err, idle, ...v, by, kb: Math.round(list.reduce((s, r) => s + r.kb, 0)), reqs: list.length,
     heavy: list.sort((a, b) => b.kb - a.kb).slice(0, 14).map((r) => ({ u: short(r.url), t: r.type, kb: Math.round(r.kb), cc: (r.cc || '').slice(0, 60), cf: r.cf, ce: r.ce })),
-    js_total: js.reduce((s, x) => s + x.total, 0), js_used: js.reduce((s, x) => s + x.used, 0), js: js.slice(0, 10), api_n: api.length, api: api.slice(0, 8), hosts: [...new Set(list.map((r) => new URL(r.url).host))] };
+    js_total: js.reduce((s, x) => s + x.total, 0), js_used: js.reduce((s, x) => s + x.used, 0), js: js.slice(0, 10), api_n: api.length, api: api.slice(0, 8), ...(process.env.ONLY ? { api_all: list.filter((r) => /supabase\.co/.test(r.url) && /rest|rpc|functions/.test(r.url)).map((r) => short(r.url).slice(0, 170)) } : {}), hosts: [...new Set(list.map((r) => new URL(r.url).host))] };
   for (const r of list) if (/\/assets\/|\.(woff2?|webp|png|jpe?g|css|js)(\?|$)/.test(r.url)) { const h = new URL(r.url).host; const k = `${h} ${r.type}`; (result.assets[k] ||= {}); const c = `${(r.cc || 'none').slice(0, 60)} | ${r.cf || '-'}`; result.assets[k][c] = (result.assets[k][c] || 0) + 1; }
   const m = result[bucket][name];
   console.log(bucket, name, 'LCP', v.lcp, 'FCP', v.fcp, 'idle', idle, 'kb', m.kb, 'js', m.js_used, '/', m.js_total);
@@ -103,6 +104,7 @@ async function pdf(browser, name, path, label) {
 
 const browser = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox', '--lang=ar'], headless: 'new', protocolTimeout: 240000 });
 
+if (!process.env.ONLY) {
 console.log('== search');
 for (const [n, p] of [['med', PAGES.programs_med], ['final', FINAL ? `/ar/programs?university=${FINAL}&degree=${enc('بكالوريوس')}` : null]]) {
   if (!p) continue;
@@ -148,10 +150,11 @@ await pdf(browser, 'programs-medicine', PAGES.programs_med, 'PDF');
 if (FINAL) await pdf(browser, 'programs-final', `/ar/programs?university=${FINAL}&degree=${enc('بكالوريوس')}`, 'PDF');
 await pdf(browser, 'scholarships', '/ar/scholarships', 'PDF');
 
+}
 console.log('== speed');
-if (process.env.PARTS !== 'cold') for (const [n, p] of Object.entries(PAGES)) await measure(browser, n, p);
+if (!process.env.ONLY) for (const [n, p] of Object.entries(PAGES)) await measure(browser, n, p);
 for (const [n, p] of Object.entries(PAGES)) await measure(browser, n, p, { cold: true });
-for (const n of ['home', 'programs', 'program', 'university', 'scholarships', 'article', 'apply']) await measure(browser, n, PAGES[n], { cold: true, mobile: false });
+if (!process.env.ONLY) for (const n of ['home', 'programs', 'program', 'university', 'scholarships', 'article', 'apply']) await measure(browser, n, PAGES[n], { cold: true, mobile: false });
 await browser.close();
 fs.writeFileSync(`${OUT}/result.json`, JSON.stringify(result, null, 1));
 console.log('done');
