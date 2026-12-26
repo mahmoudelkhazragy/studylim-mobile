@@ -1,8 +1,8 @@
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius } from '@/lib/theme';
+import { Picture } from './Picture';
 import { Icon, T, type IconName } from './ui';
 
 const PALETTES: [string, string][] = [['#006E7B', '#2C97A3'], ['#20456B', '#3B78A8'], ['#5B3C88', '#8C67B8'], ['#7A4A1F', '#C08A3E'], ['#2C6B47', '#4FA373']];
@@ -14,7 +14,7 @@ export function Cover({ uri, seed, icon = 'school', label, style, children, over
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: a }, style]}>
       {uri ? (
-        <Image source={uri} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} recyclingKey={uri} />
+        <Picture uri={uri} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
       ) : (
         <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 4 }]}>
           <Icon name={icon} size={34} color="rgba(255,255,255,0.85)" />
