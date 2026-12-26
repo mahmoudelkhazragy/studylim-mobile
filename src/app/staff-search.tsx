@@ -29,7 +29,7 @@ export default function StaffSearch() {
   const copy = (p: Prog) => {
     const cur = p.currency || 'USD';
     const lines = [`${p.uni} — ${p.name}${p.degree ? ` (${p.degree})` : ''}${p.language ? ` — ${p.language}` : ''}`,
-      n(p.price) ? `الرسوم السنوية: ${n(p.price)} ${cur}` : null,
+      n(p.price) ? `${/ماجستير|دكتوراه/.test(p.degree || '') ? 'رسوم البرنامج كله' : 'الرسوم السنوية'}: ${n(p.price)} ${cur}` : null,
       n(p.discounted) && p.discounted !== p.price ? `بعد الخصم: ${n(p.discounted)} ${cur}` : null,
       n(p.cash) && p.cash !== p.discounted ? `عند الدفع النقدي: ${n(p.cash)} ${cur}` : null,
       n(p.prep) ? `سنة تحضيري: ${n(p.prep)} ${cur}` : null].filter(Boolean).join('\n');

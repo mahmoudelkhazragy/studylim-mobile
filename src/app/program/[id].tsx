@@ -5,7 +5,7 @@ import { Alert, Linking, ScrollView, Share, StyleSheet, View } from 'react-nativ
 import { UniLogo } from '@/components/Programs';
 import { Cover } from '@/components/Visual';
 import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { money, programLine, programScholarship, programUrl, scholarshipTerms, useProgram } from '@/lib/catalog';
+import { money, programLine, programScholarship, programUrl, scholarshipTerms, useProgram, feeLabel } from '@/lib/catalog';
 import { useAuth } from '@/lib/auth';
 import { waLink } from '@/lib/public';
 import { toggleCompare, toggleSaved, useSaved } from '@/lib/saved';
@@ -86,7 +86,7 @@ export default function ProgramDetail() {
           </View>
           <View style={s.price}>
             <View style={{ flex: 1 }}>
-              <T size={12} color={colors.muted}>{t('الرسوم السنوية')}</T>
+              <T size={12} color={colors.muted}>{feeLabel(p)}</T>
               <T w="bold" size={24} color={colors.brand}>{money(p.discounted_price || p.price, p.price_currency)}</T>
             </View>
             {discounted ? <T size={14} color={colors.faint} style={{ textDecorationLine: 'line-through' }}>{money(p.price, p.price_currency)}</T> : null}
