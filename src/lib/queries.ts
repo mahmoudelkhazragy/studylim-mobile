@@ -1,4 +1,5 @@
 import { type MutateOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { orderWaiting, toWaiting, type WaitingChat } from './replyNow';
 import { useEffect, useRef } from 'react';
 import { useAuth } from './auth';
 import { signUrls, supabase } from './supabase';
@@ -75,10 +76,31 @@ const clean = (s: string) => s.replace(/[%,()*\\]/g, ' ').trim();
 
 /* ───────────────────────── Inbox ───────────────────────── */
 
-export type InboxTab = 'all' | 'mine' | 'unassigned' | 'unread' | 'hot';
+export type InboxTab = 'all' | 'mine' | 'unassigned' | 'unread' | 'hot' | 'waiting';
 export type InboxAudience = 'students' | 'agents';
 
 export type InboxChannel = 'all' | 'whatsapp' | 'email';
+async function waitingIds(assignee: string | null): Promise<string[]> {
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const found: WaitingChat[] = [];
+  for (let from = 0; from < 3000; from += 500) {
+    let q = supabase.from('inbox_conversations')
+      .select('id, agent_id, assignee_id, metadata, last_message_at, inbox_messages(sender_type, content, created_at)')
+      .gte('last_message_at', since).neq('status', 'closed').neq('status', 'resolved')
+      .not('inbox_messages.is_private', 'is', true)
+      .order('last_message_at', { ascending: false }).order('id')
+      .order('created_at', { ascending: false, referencedTable: 'inbox_messages' })
+      .limit(1, { referencedTable: 'inbox_messages' })
+      .range(from, from + 499);
+    if (assignee) q = q.eq('assignee_id', assignee);
+    const { data, error } = await q;
+    if (error) throw error;
+    for (const r of data || []) { const w = toWaiting(r); if (w && !w.closing) found.push(w); }
+    if ((data || []).length < 500) break;
+  }
+  return orderWaiting(found).slice(0, 60).map((w) => w.id);
+}
+
 export function useConversations(tab: InboxTab, audience: InboxAudience, search: string, channel: InboxChannel = 'all') {
   const { userId, inboxScope } = useAuth();
   const restricted = inboxScope !== 'all';
@@ -109,6 +131,13 @@ export function useConversations(tab: InboxTab, audience: InboxAudience, search:
         if (pageParam > 0) return [];
         const { data: ids } = await supabase.rpc('app_hot_conversation_ids', { p_min: 50, p_limit: 60 });
         hot = (ids || []) as string[];
+        if (!hot.length) return [];
+        q = q.in('id', hot);
+      }
+      if (tab === 'waiting') {
+        // the customer wrote last, whether or not somebody opened the chat; today's and readiest customers first
+        if (pageParam > 0) return [];
+        hot = await waitingIds(restricted ? userId! : null);
         if (!hot.length) return [];
         q = q.in('id', hot);
       }

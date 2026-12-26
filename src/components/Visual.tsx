@@ -5,7 +5,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius } from '@/lib/theme';
 import { Icon, T, type IconName } from './ui';
 
-const PALETTES: [string, string][] = [['#1D5A5A', '#3E8F8B'], ['#20456B', '#3B78A8'], ['#5B3C88', '#8C67B8'], ['#7A4A1F', '#C08A3E'], ['#2C6B47', '#4FA373']];
+const PALETTES: [string, string][] = [['#006E7B', '#2C97A3'], ['#20456B', '#3B78A8'], ['#5B3C88', '#8C67B8'], ['#7A4A1F', '#C08A3E'], ['#2C6B47', '#4FA373']];
 const pick = (seed: string) => { let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTES[h % PALETTES.length]; };
 
 /** Photo with a branded fallback, so a card never shows an empty grey box. */
