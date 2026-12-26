@@ -1,17 +1,20 @@
 import { FlashList } from '@shopify/flash-list';
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EMPTY_FILTERS, ProgramCard, ProgramFilterBar, UniLogo } from './Programs';
+import { EMPTY_FILTERS, NoPrograms, ProgramCard, ProgramFilterBar, UniLogo } from './Programs';
 import { Cover } from './Visual';
 import { Sheet } from './Sheet';
 import { Avatar, Badge, Button, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from './ui';
-import { money, offerHtml, usePrograms, type ProgramFilters, useScholarships, useUniversities, useCountries, type Program, type Scholarship, type University } from '@/lib/catalog';
+import { money, usePrograms, type ProgramFilters, useScholarships, useUniversities, useCountries, type Program, type Scholarship, type University } from '@/lib/catalog';
+import type { AgentHome } from '@/lib/agentPortal';
+import { useAuth } from '@/lib/auth';
 import { contactName } from '@/lib/crm';
+import { makeOfferPdf } from '@/lib/offerPdf';
 import { digitsOnly } from '@/lib/format';
 import { sendMedia } from '@/lib/media';
 import { useConversations } from '@/lib/queries';
@@ -66,11 +69,16 @@ function BasketBar({ staff, basket, count, allOn, canAll, onSelectAll, onDone }:
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState<'share' | 'send' | null>(null);
   const [pickConv, setPickConv] = useState(false);
-  const pdf = async (student?: string) => (await Print.printToFileAsync({ html: offerHtml(basket.programs, student, basket.scholarships) })).uri;
+  const { role } = useAuth();
+  const qc = useQueryClient();
+  const pdf = (student?: string) => {
+    const me = role === 'agent' ? qc.getQueryData<AgentHome>(['agent-home'])?.agent : null;
+    return makeOfferPdf(basket.programs, basket.scholarships, student, role === 'agent' ? { name: me?.company || me?.name || '', logo: me?.logo, phone: me?.phone, email: me?.email } : null);
+  };
   const share = async () => {
     setBusy('share');
     try {
-      const uri = await pdf();
+      const { uri } = await pdf();
       if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: t('عرض StudyLim'), UTI: 'com.adobe.pdf' });
       else Alert.alert(t('المشاركة غير متاحة على الجهاز ده'));
     } catch (e) { Alert.alert(t('تعذر تجهيز الـ PDF'), e instanceof Error ? e.message : ''); } finally { setBusy(null); }
@@ -79,8 +87,8 @@ function BasketBar({ staff, basket, count, allOn, canAll, onSelectAll, onDone }:
     setPickConv(false);
     setBusy('send');
     try {
-      const uri = await pdf(name);
-      await sendMedia(conversationId, phone, { uri, name: basket.programs.length ? 'StudyLim-Programs.pdf' : 'StudyLim-Scholarships.pdf', mime: 'application/pdf', kind: 'document' }, t('{0} لـ {1} 📄', basket.programs.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة', name));
+      const file = await pdf(name);
+      await sendMedia(conversationId, phone, { ...file, mime: 'application/pdf', kind: 'document' }, t('{0} لـ {1} 📄', basket.programs.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة', name));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       Alert.alert(t('اتبعت'), t('العرض وصل لمحادثة {0}.', name));
       onDone();
@@ -150,7 +158,7 @@ function ProgramsList({ picking, basket, toggle, onStartPick, onRows, initialTop
           onEndReachedThreshold={0.6}
           refreshControl={<RefreshControl refreshing={q.isRefetching && !q.isFetchingNextPage} onRefresh={() => { q.refetch(); }} tintColor={colors.brand} colors={[colors.brand]} />}
           ListFooterComponent={q.isFetchingNextPage ? <Loading /> : <View style={{ height: 110 }} />}
-          ListEmptyComponent={<Empty icon="school-outline" title={q.isError ? t('تعذر تحميل البرامج') : t('لا توجد برامج بهذه المواصفات')} />}
+          ListEmptyComponent={q.isError ? <Empty icon="school-outline" title={t('تعذر تحميل البرامج')} /> : <NoPrograms f={f} set={setF} />}
           keyboardDismissMode="on-drag"
         />
       )}
@@ -173,7 +181,7 @@ function UniRow({ u }: { u: University }) {
           {u.discount_percentage ? <Badge label={t('خصم {0}%', u.discount_percentage)} fg={colors.warning} bg={colors.warningSoft} /> : null}
         </View>
       </View>
-      {u.min_price ? <View style={{ alignItems: 'flex-end' }}><T size={11} color={colors.muted}>{t('يبدأ من')}</T><T w="bold" color={colors.brand}>{money(u.min_price)}</T></View> : null}
+      {u.min_price ? <View style={{ alignItems: 'flex-end' }}><T size={11} color={colors.muted}>{t('يبدأ من')}</T><T w="bold" color={colors.brand}>{money(u.min_price, u.country_slug === 'north-cyprus' ? 'EUR' : 'USD')}</T></View> : null}
       </View>
     </Tap>
   );

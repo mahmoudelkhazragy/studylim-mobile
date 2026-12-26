@@ -17,7 +17,7 @@ export function useArticles(limit = 50) {
     queryFn: async () => {
       const { data, error } = await supabase.from('articles')
         .select(`id, title, slug, excerpt, cover_image_url, og_image_url, category, published_at, reading_time_minutes, author_name, content, title_en, excerpt_en${locCols('title', 'excerpt')}`)
-        .eq('is_published', true).order('published_at', { ascending: false, nullsFirst: false }).limit(limit);
+        .eq('status', 'published').eq('is_published', true).order('published_at', { ascending: false, nullsFirst: false }).limit(limit);
       if (error) throw error;
       // Lists only need a picture from the body, not the whole article.
       // Outside Arabic, skip articles that have no translation yet instead of showing them in Arabic.
@@ -77,7 +77,7 @@ export function useCatalogCounts() {
       const head = { count: 'exact' as const, head: true };
       const [u, m, sc] = await Promise.all([
         supabase.from('universities').select('id', head),
-        supabase.from('majors').select('id', head).or('is_available.is.null,is_available.eq.true'),
+        supabase.from('majors').select('id', head).eq('status', 'open'),
         supabase.from('scholarships').select('id', head).eq('is_active', true),
       ]);
       return { universities: u.count || 0, programs: m.count || 0, scholarships: sc.count || 0 };

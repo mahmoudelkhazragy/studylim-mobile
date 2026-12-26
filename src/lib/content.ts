@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { lang } from './i18n';
+import { currentQuestions, programTexts } from './shared/programText';
 import { supabase } from './supabase';
 
 /**
@@ -36,10 +37,16 @@ export function useProgramContent(programId?: string | null) {
         const x = f as { question?: L10n; answer?: L10n };
         return { q: pick(x.question), a: pick(x.answer) };
       }).filter((f) => f.q && f.a);
+      // The same rules as the website: old prices and closed dates written in the texts are left out, the page shows today's.
+      const x = programTexts({
+        hero_summary: pick(d.hero_summary as L10n), long_description: pick(d.long_description as L10n), why_choose: pick(d.why_choose as L10n),
+        what_students_study: pick(d.what_students_study as L10n), admission_requirements: pick(d.admission_requirements as L10n), required_documents: pick(d.required_documents as L10n),
+        career_outcomes: pick(d.career_outcomes as L10n), tuition_notes: pick(d.tuition_notes as L10n), important_notes: pick(d.important_notes as L10n),
+      });
       return {
-        title: pick(d.h1 as L10n), summary: pick(d.hero_summary as L10n), about: pick(d.long_description as L10n), why: pick(d.why_choose as L10n),
-        study: pick(d.what_students_study as L10n), admission: pick(d.admission_requirements as L10n), documents: pick(d.required_documents as L10n),
-        careers: pick(d.career_outcomes as L10n), fees: pick(d.tuition_notes as L10n), notes: pick(d.important_notes as L10n), faqs,
+        title: pick(d.h1 as L10n), summary: x.hero_summary || '', about: x.long_description || '', why: x.why_choose || '', study: x.what_students_study || '',
+        admission: x.admission_requirements || '', documents: x.required_documents || '', careers: x.career_outcomes || '', fees: x.tuition_notes || '', notes: x.important_notes || '',
+        faqs: currentQuestions(faqs.map((f) => ({ question: f.q, answer: f.a }))).map((f) => ({ q: f.question, a: f.answer })),
       };
     },
   });

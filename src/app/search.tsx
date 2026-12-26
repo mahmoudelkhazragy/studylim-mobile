@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, Stack } from 'expo-router';
-import { useDeferredValue, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { ProgramCard, UniLogo } from '@/components/Programs';
+import { EMPTY_FILTERS, ProgramCard, UniLogo } from '@/components/Programs';
 import { Cover } from '@/components/Visual';
 import { Empty, Icon, Loading, SearchBar, SectionTitle, T, Tap } from '@/components/ui';
-import { SCH_COLS, UNI_COLS, type Program, type Scholarship, type University } from '@/lib/catalog';
+import { filterScholarships, findPrograms, loadSearchLists, SCH_COLS, UNI_COLS, useSettled, type Program, type Scholarship, type University } from '@/lib/catalog';
+import { readSearch } from '@/lib/majorSearch';
 import { countryLabel } from '@/lib/crm';
 import { chevron, loc, locCols, t, tv, schTitle } from '@/lib/i18n';
 import { articleImage, type Article } from '@/lib/public';
@@ -13,28 +14,29 @@ import { supabase } from '@/lib/supabase';
 import { colors, radius } from '@/lib/theme';
 
 const clean = (s: string) => s.replace(/[%,()*\\]/g, ' ').trim();
-const PROG = `id, name, name_en${locCols('name')}, degree, language, duration, price, discounted_price, price_currency, has_scholarship, scholarship_percentage, country, slug, universities!majors_university_id_fkey(id, name, name_en${locCols('name')}, city, country, logo_url)`;
 
 /** One search across programs, universities, scholarships and articles. */
 export default function Search() {
   const [q, setQ] = useState('');
-  const term = clean(useDeferredValue(q));
+  const term = clean(useSettled(q));
   const r = useQuery({
     queryKey: ['global-search', term],
     enabled: term.length >= 2,
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const like = `%${term}%`;
+      // Majors, universities and scholarships are found in any spelling, and in one text: "اسنان تركي البيروني".
+      const named = readSearch(term, await loadSearchLists()).universityIds;
       const [p, u, sc, a] = await Promise.all([
-        supabase.from('majors').select(PROG).or(`name.ilike.${like},name_en.ilike.${like},faculty.ilike.${like}`).or('is_available.is.null,is_available.eq.true').order('price', { ascending: true, nullsFirst: false }).limit(12),
-        supabase.from('universities').select(UNI_COLS).or(`name.ilike.${like},name_en.ilike.${like},city.ilike.${like}`).limit(8),
-        supabase.from('scholarships').select(SCH_COLS).eq('is_active', true).or(`title.ilike.${like},title_en.ilike.${like}`).limit(6),
-        supabase.from('articles').select(`id, title, slug, excerpt, cover_image_url, og_image_url, category, published_at, reading_time_minutes, author_name, title_en${locCols('title')}`).eq('is_published', true).or(`title.ilike.${like},title_en.ilike.${like},excerpt.ilike.${like}`).limit(6),
+        findPrograms({ ...EMPTY_FILTERS, search: term }, 0, 12),
+        named.length ? supabase.from('universities').select(UNI_COLS).in('id', named) : supabase.from('universities').select(UNI_COLS).or(`name.ilike.${like},name_en.ilike.${like},city.ilike.${like}`).limit(8),
+        supabase.from('scholarships').select(SCH_COLS).eq('is_active', true).order('priority', { ascending: false }).limit(200),
+        supabase.from('articles').select(`id, title, slug, excerpt, cover_image_url, og_image_url, category, published_at, reading_time_minutes, author_name, title_en${locCols('title')}`).eq('status', 'published').eq('is_published', true).or(`title.ilike.${like},title_en.ilike.${like},excerpt.ilike.${like}`).limit(6),
       ]);
       return {
-        programs: (p.data || []) as unknown as Program[],
+        programs: p,
         universities: (u.data || []) as unknown as University[],
-        scholarships: (sc.data || []) as unknown as Scholarship[],
+        scholarships: filterScholarships((sc.data || []) as unknown as Scholarship[], term).slice(0, 6),
         articles: (a.data || []) as unknown as Article[],
       };
     },

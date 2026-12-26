@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { File } from 'expo-file-system';
 import { supabase } from './supabase';
 import { track } from './analytics';
+import { findPrograms } from './catalog';
 import { t } from './i18n';
 
 /* ───────── The agency's own app: home, students, applications, wallet, referrals ───────── */
@@ -155,20 +156,9 @@ export function useProgramSearch(q: string) {
     initialPageParam: 0,
     getNextPageParam: (last: ProgramHit[], all) => (last.length === 30 ? all.length * 30 : undefined),
     queryFn: async ({ pageParam }) => {
-      const s = q.trim().replace(/[%,()]/g, ' ');
-      let query = supabase.from('majors')
-        .select('id, name, name_en, degree, language, university_id, universities!majors_university_id_fkey(name, name_en, country)')
-        .eq('status', 'open').order('name').range(pageParam, pageParam + 29);
-      if (s) {
-        const { data: unis } = await supabase.from('universities').select('id').or(`name.ilike.%${s}%,name_en.ilike.%${s}%`).limit(40);
-        const ids = (unis || []).map((u) => u.id);
-        query = ids.length ? query.or(`name.ilike.%${s}%,name_en.ilike.%${s}%,university_id.in.(${ids.join(',')})`) : query.or(`name.ilike.%${s}%,name_en.ilike.%${s}%`);
-      }
-      const { data, error } = await query;
-      if (error) throw error;
-      type Row = { id: string; name: string; name_en: string | null; degree: string | null; language: string | null; university_id: string; universities: { name: string; name_en: string | null; country: string | null } | null };
-      return ((data || []) as unknown as Row[]).map((r) => ({
-        id: r.id, name: r.name, name_en: r.name_en, degree: r.degree, language: r.language, university_id: r.university_id,
+      const rows = await findPrograms({ search: q, country: null, degree: null, language: null, maxPrice: null }, pageParam, 30);
+      return rows.map((r) => ({
+        id: r.id, name: r.name, name_en: r.name_en, degree: r.degree, language: r.language, university_id: r.university_id || r.universities?.id || '',
         university: r.universities?.name_en || r.universities?.name || '', country: r.universities?.country || null,
       }));
     },
