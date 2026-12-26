@@ -1,13 +1,16 @@
 import type React from 'react';
 import { Image } from 'expo-image';
 import { memo, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
-import { DEGREES, LANGUAGES, money, PRICE_CAPS, programScholarship, scholarshipTerms, useCountries, useTaxonomy, useUniversities, type Program, type ProgramFilters, type TopicOption, type University } from '@/lib/catalog';
+import { Linking, StyleSheet, TextInput, View } from 'react-native';
+import { DEGREES, LANGUAGES, money, PRICE_CAPS, programScholarship, scholarshipTerms, useCountries, useSearchLists, useTaxonomy, useUniversities, type Program, type ProgramFilters, type TopicOption, type University } from '@/lib/catalog';
+import { useAuth } from '@/lib/auth';
+import { waLink } from '@/lib/public';
 import { Sheet } from './Sheet';
 import { countryLabel } from '@/lib/crm';
 import { colors, radius } from '@/lib/theme';
 import { Badge, Icon, Loading, SearchBar, T, Tap } from './ui';
 import { lang, loc, t, tv } from '@/lib/i18n';
+import { closestDepartments, optionScore, otherNames, popularMajors, universityFits } from '@/lib/majorSearch';
 
 export function UniLogo({ url, size = 44 }: { url?: string | null; size?: number }) {
   return (
@@ -77,11 +80,13 @@ function OptionList({ options, value, onPick }: { options: { key: string; label:
 function TopicPicker({ onPick }: { onPick: (t: ProgramFilters['topic']) => void }) {
   const { data = [], isLoading } = useTaxonomy();
   const [q, setQ] = useState('');
+  const lists = useSearchLists();
   const list = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    const rows = t ? data.filter((x) => (x.name_ar || '').includes(q.trim()) || (x.name_en || '').toLowerCase().includes(t) || x.label.toLowerCase().includes(t)) : data.filter((x) => x.kind === 'field');
-    return rows.slice(0, 200);
-  }, [data, q]);
+    const typed = q.trim();
+    if (!typed) return data.filter((x) => x.kind === 'field').slice(0, 200);
+    const names = (x: TopicOption) => [x.label, x.name_ar, x.name_en, ...otherNames(x.name_ar || x.label, lists.data?.synonyms)].filter(Boolean) as string[];
+    return data.map((x) => ({ x, s: optionScore(names(x), typed) })).filter((r) => r.s >= 0.5).sort((a, b) => b.s - a.s).slice(0, 200).map((r) => r.x);
+  }, [data, q, lists.data]);
   return (
     <View style={{ gap: 8 }}>
       <SearchBar value={q} onChange={setQ} placeholder={t('دوّر في التخصصات: أسنان، صيدلة، Computer…')} />
@@ -111,16 +116,18 @@ export function ProgramFilterBar({ f, set }: { f: ProgramFilters; set: (f: Progr
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const tax = useTaxonomy();
   const unis = useUniversities('', null);
-  const term = f.search.trim().toLowerCase();
+  const lists = useSearchLists(focused);
+  const term = f.search.trim();
   // Live suggestions while typing: specialisations and universities you can pick as filters.
   const sugg = useMemo(() => {
     if (!focused || term.length < 2) return { topics: [] as TopicOption[], unis: [] as University[] };
-    const has = (v?: string | null) => !!v && v.toLowerCase().includes(term);
+    // Any spelling and the words students use: "اسنان", "اشعة", "pharmacy", "هاليتش".
+    const names = (x: TopicOption) => [x.label, x.name_ar, x.name_en, ...otherNames(x.name_ar || x.label, lists.data?.synonyms)].filter(Boolean) as string[];
     return {
-      topics: (tax.data || []).filter((x) => has(x.label) || has(x.name_ar) || has(x.name_en)).slice(0, 5),
-      unis: (unis.data || []).filter((u) => has(loc(u, 'name')) || has(u.name) || has(u.name_en) || has(u.city)).slice(0, 4),
+      topics: (tax.data || []).map((x) => ({ x, s: optionScore(names(x), term) })).filter((r) => r.s >= 0.6).sort((a, b) => b.s - a.s).slice(0, 5).map((r) => r.x),
+      unis: (unis.data || []).filter((u) => universityFits(u, term)).slice(0, 4),
     };
-  }, [focused, term, tax.data, unis.data]);
+  }, [focused, term, tax.data, unis.data, lists.data]);
   const pickTopic = (x: TopicOption) => { set({ ...f, topic: { kind: x.kind, id: x.id, label: x.label }, search: '' }); inputRef.current?.blur(); setFocused(false); };
   const pickUni = (u: University) => { set({ ...f, universityId: u.id, universityLabel: loc(u, 'name'), search: '' }); inputRef.current?.blur(); setFocused(false); };
   const showSugg = sugg.topics.length > 0 || sugg.unis.length > 0;
@@ -184,3 +191,29 @@ const s = StyleSheet.create({
   sugg: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12 },
   suggRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });
+
+/** Never a dead end: the nearest majors, or the same text without the other choices. */
+export function NoPrograms({ f, set }: { f: ProgramFilters; set: (f: ProgramFilters) => void }) {
+  const { role } = useAuth();
+  const typed = f.search.trim();
+  const narrowed = !!(f.country || f.degree || f.language || f.topic || f.maxPrice || f.scholarshipOnly || f.universityId);
+  const lists = useSearchLists(!!typed);
+  const near = useMemo(() => {
+    if (!typed) return [];
+    const found = closestDepartments(typed, lang === 'ar' ? lists.data?.departments ?? [] : popularMajors(lang));
+    return found.length ? found : popularMajors(lang).slice(0, 6);
+  }, [typed, lists.data]);
+  return (
+    <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24, gap: 14 }}>
+      <Icon name="school-outline" size={34} color={colors.brand} />
+      <T w="semibold" size={16} style={{ textAlign: 'center' }}>{narrowed ? t('مفيش برنامج بكل الاختيارات دي مع بعض') : t('ملقيناش برنامج بالاسم ده')}</T>
+      {narrowed ? <Tap onPress={() => set({ ...EMPTY_FILTERS, search: f.search })} style={s.fbtn}><T w="medium" size={14} color={colors.brand}>{t('شيل باقي الاختيارات')}</T></Tap> : null}
+      {!narrowed && near.length ? (
+        <View style={[s.wrap, { justifyContent: 'center' }]}>
+          {near.map((m) => <Tap key={m} onPress={() => set({ ...f, search: m })} style={s.fbtn}><T w="medium" size={14}>{m}</T></Tap>)}
+        </View>
+      ) : null}
+      {typed && role !== 'staff' && role !== 'agent' ? <Tap onPress={() => Linking.openURL(waLink(t('السلام عليكم، بدور على {0}', typed)))} style={s.fbtn}><Icon name="logo-whatsapp" size={18} color={colors.success} /><T w="medium" size={14}>{t('اسأل مستشار على واتساب')}</T></Tap> : null}
+    </View>
+  );
+}

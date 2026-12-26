@@ -15,6 +15,7 @@ import { saveActivity } from '@/lib/crmQueries';
 import { saveLeadStatus, saveTaskDone, sendText, type SendTextVars } from '@/lib/queries';
 import { router, Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { track } from '@/lib/analytics';
+import { recordOpenTime } from '@/lib/openTime';
 import { applySavedUpdateChannel } from '@/lib/updateChannel';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -75,7 +76,9 @@ function Navigator() {
   }, [pathname, session]);
 
   useEffect(() => {
-    if (ready && fontsLoaded) SplashScreen.hideAsync().catch(() => undefined);
+    if (!ready || !fontsLoaded) return;
+    SplashScreen.hideAsync().catch(() => undefined);
+    recordOpenTime();
   }, [ready, fontsLoaded]);
 
   useEffect(() => {

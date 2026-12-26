@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useState } from 'react';
 import { isRTL, lang, loc, locCols, t, tv } from './i18n';
-import { findDepartments, majorPattern, type MajorSynonym } from './majorSearch';
+import { filterRows, majorPattern, rankPrograms, readSearch, universityFits, universityNames, type MajorSynonym, type RankRow, type SearchLists, type SearchUniversity } from './majorSearch';
 import { supabase } from './supabase';
 
 export interface Program {
@@ -88,6 +89,8 @@ export interface University {
   discount_percentage: number | null;
   language: string | null;
   slug: string | null;
+  country_slug?: string | null;
+  internal_priority?: string | null;
   description: string | null;
   cover_image_url?: string | null;
 }
@@ -109,23 +112,134 @@ export const DEGREES = ['بكالوريوس', 'دبلوم', 'ماجستير مع
 export const LANGUAGES = ['تركي', 'إنجليزي', '30% إنجليزي', 'عربي'];
 export const PRICE_CAPS = [2000, 3000, 5000, 8000, 12000];
 
-const PROGRAM_SELECT = `id, name, name_en${locCols('name', 'description')}, description_en, degree, language, duration, price, discounted_price, cash_price, price_currency, tuition_term, has_scholarship, scholarship_percentage, faculty, country, city_en, description, requirements, deposit_fee, prep_school_fee, slug, university_id, universities!majors_university_id_fkey(id, name, name_en${locCols('name')}, city, country, logo_url, slug, cover_image_url), scholarship_programs(scholarships(id, is_active, original_price, discounted_price, currency, tags, language)), faculty_ref:faculty_canonical!majors_faculty_id_fkey(name_ar, name_en${locCols('name')})`;
+const PROGRAM_SELECT = `id, name, name_en${locCols('name', 'description')}, description_en, degree, language, duration, price, discounted_price, cash_price, price_currency, tuition_term, has_scholarship, scholarship_percentage, faculty, country, city_en, description, requirements, deposit_fee, prep_school_fee, slug, university_id, universities!majors_university_id_fkey(id, name, name_en${locCols('name')}, city, country, logo_url, slug, cover_image_url, internal_priority), scholarship_programs(scholarships(id, is_active, original_price, discounted_price, currency, tags, language)), faculty_ref:faculty_canonical!majors_faculty_id_fkey(name_ar, name_en${locCols('name')})`;
 const PAGE = 30;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const UNI_COLS = `id, name, name_en${locCols('name', 'description')}, description_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description, cover_image_url, features, accreditations, students_count, website_url`;
+export const UNI_COLS = `id, name, name_en${locCols('name', 'description')}, description_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, country_slug, internal_priority, description, cover_image_url, features, accreditations, students_count, website_url`;
 const clean = (s: string) => s.replace(/[%,()*\\]/g, ' ').trim();
 
-/** Department names and the team's synonym list, read once per run. */
-let majorLists: Promise<{ departments: string[]; synonyms: MajorSynonym[] }> | null = null;
-const loadMajorLists = () => (majorLists ??= (async () => {
+/** Everything the search needs: department names, their other names, and the universities with the core ones first. */
+type ListedUniversity = SearchUniversity & { country: string | null; internal_priority: string | null };
+let searchLists: Promise<SearchLists & { universities: ListedUniversity[] }> | null = null;
+export const loadSearchLists = () => (searchLists ??= (async () => {
   const page = (n: number) => supabase.rpc('get_distinct_major_departments').order('department').range(n * 1000, n * 1000 + 999);
-  const [d, d2, s] = await Promise.all([
+  const [d, d2, syn, uni] = await Promise.all([
     page(0), page(1), // about 1,400 names; the server returns at most 1,000 rows a time
     supabase.from('ai_major_synonyms').select('base_major, synonyms').eq('is_active', true),
+    supabase.from('universities').select(`id, slug, name, name_en, name_tr${lang === 'ar' || lang === 'en' || lang === 'tr' ? '' : `, name_${lang}`}, city, country, country_slug, internal_priority`).order('internal_priority', { ascending: true, nullsFirst: false }).order('name').limit(500),
   ]);
   if (d.error) throw d.error;
-  return { departments: ([...(d.data || []), ...(d2.data || [])] as { department: string | null }[]).map((x) => x.department).filter(Boolean) as string[], synonyms: (s.data || []) as MajorSynonym[] };
-})().catch(() => { majorLists = null; return { departments: [], synonyms: [] }; }));
+  if (uni.error) throw uni.error;
+  return {
+    departments: ([...(d.data || []), ...(d2.data || [])] as { department: string | null }[]).map((x) => x.department).filter(Boolean) as string[],
+    synonyms: (syn.data || []) as MajorSynonym[],
+    universities: (uni.data || []) as unknown as ListedUniversity[],
+  };
+})().catch((e) => { searchLists = null; throw e; }));
+
+export const useSearchLists = (enabled = true) => useQuery({ queryKey: ['search-lists'], enabled, staleTime: Infinity, queryFn: loadSearchLists });
+
+/** Ids of the universities a typed name means, in any spelling. */
+export const universityIdsOf = async (typed: string): Promise<string[]> => (await loadSearchLists()).universities.filter((u) => universityFits(u, typed)).map((u) => u.id);
+
+const MAX_NAMED = 45;
+/** The words that found nothing, for the team's list on the website (Programmes page). Never a phone number or an address. */
+const missed = new Set<string>();
+let missedTimer: ReturnType<typeof setTimeout> | undefined;
+const logMissed = (typed: string) => {
+  const text = typed.replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (__DEV__ || text.length < 2 || missed.has(text) || /\d{5,}|[٠-٩]{5,}|@/.test(text)) return;
+  // Only what the student stopped at, not every half-written word on the way.
+  clearTimeout(missedTimer);
+  missedTimer = setTimeout(() => {
+    missed.add(text);
+    void supabase.from('web_vitals_history').insert({ metric_name: 'search_zero', metric_value: 0, rating: lang, page_url: `/app/programs?q=${text}`, device_type: 'app' }).then(() => undefined, () => undefined);
+  }, 2500);
+};
+
+/** The filters and the typed text ("اسنان تركي البيروني") on any query of programmes. Null = nothing can match. */
+async function programQuery(f: ProgramFilters): Promise<((select: string, count?: boolean) => any) | null> {
+  const term = clean(f.search);
+  const lists = term || f.country ? await loadSearchLists() : null;
+  const m = term && lists ? readSearch(f.search, lists) : null;
+  let ids: string[] | null = null;
+  const only = (next: string[]) => { ids = ids ? ids.filter((x) => next.includes(x)) : next; };
+  if (f.universityId) only([f.universityId]);
+  if (f.country && lists) only((lists.universities as ListedUniversity[]).filter((u) => u.country === f.country).map((u) => u.id));
+  if (m && lists) {
+    if (m.universityIds.length) only(m.universityIds);
+    if (m.cities.length) only(lists.universities.filter((u) => m.cities.includes(u.city || '')).map((u) => u.id));
+    if (m.country) only(lists.universities.filter((u) => u.country_slug === m.country).map((u) => u.id));
+  }
+  if (ids && !(ids as string[]).length) return null;
+  const grants = !!f.scholarshipOnly || !!m?.scholarship;
+  return (select, count) => {
+    let q = supabase.from('majors').select(grants ? select.replace(/scholarship_programs\(scholarships\(/, 'scholarship_programs!inner(scholarships!inner(') : select, count ? { count: 'exact' } : undefined).eq('status', 'open') as any;
+    if (grants) q = q.eq('scholarship_programs.scholarships.is_active', true);
+    if (m?.departments.length && m.departments.length <= MAX_NAMED) q = q.in('department', m.departments);
+    else if (m?.major) {
+      // A wide word ("هندسة" is in 80 departments) or a major we do not list: look for the words themselves.
+      const like = majorPattern(m.major);
+      if (like.length > 3) q = q.or(['name', 'name_en', 'name_tr', 'department', ...(lang !== 'ar' && lang !== 'en' && lang !== 'tr' ? [`name_${lang}`] : [])].map((c) => `${c}.ilike.${like}`).join(','));
+    }
+    if (f.degree) q = q.eq('degree', f.degree); else if (m?.degrees.length) q = q.in('degree', m.degrees);
+    if (f.language) q = q.eq('language', f.language); else if (m?.languages.length) q = q.in('language', m.languages);
+    if (f.maxPrice) q = q.lte('price', f.maxPrice);
+    if (f.topic) q = q.eq(f.topic.kind === 'field' ? 'field_id' : 'faculty_id', f.topic.id);
+    if (ids) q = q.in('university_id', ids);
+    return q;
+  };
+}
+
+const RANK_COLS = 'id, degree, price, discounted_price, cash_price, universities!majors_university_id_fkey(internal_priority), scholarship_programs(scholarships(is_active))';
+type RankSource = { id: string; degree: string | null; price: number | null; discounted_price: number | null; cash_price: number | null; universities: { internal_priority: string | null } | null; scholarship_programs: { scholarships: { is_active: boolean | null } | null }[] | null };
+const RANKED = 3000;
+const ranked = new Map<string, { at: number; ids: Promise<string[] | null> }>();
+/** Every id the filters give, best first: bachelor, the core universities, a scholarship, the price. Null = too many to sort here. */
+const rankedIds = (f: ProgramFilters): Promise<string[] | null> => {
+  const key = JSON.stringify(f), had = ranked.get(key);
+  if (had && Date.now() - had.at < 5 * 60_000) return had.ids;
+  const ids = (async () => {
+    const make = await programQuery(f);
+    if (!make) return [];
+    const page = (from: number, count = false) => make(RANK_COLS, count).order('id').range(from, from + 999);
+    const first = await page(0, true);
+    if (first.error) throw first.error;
+    if ((first.count ?? 0) > RANKED) return null;
+    const more = await Promise.all(Array.from({ length: Math.max(0, Math.ceil((first.count ?? 0) / 1000) - 1) }, (_, i) => page((i + 1) * 1000)));
+    const broken = more.find((r) => r.error);
+    if (broken) throw broken.error;
+    const rows = [first, ...more].flatMap((r) => (r.data || []) as RankSource[]).map((r): RankRow => ({
+      id: r.id, degree: r.degree, priority: r.universities?.internal_priority, grant: !!r.scholarship_programs?.some((x) => x.scholarships?.is_active), price: r.cash_price || r.discounted_price || r.price,
+    }));
+    if (!rows.length && f.search.trim()) logMissed(f.search);
+    return rankPrograms(rows).map((r) => r.id);
+  })();
+  ranked.set(key, { at: Date.now(), ids });
+  ids.catch(() => ranked.delete(key));
+  if (ranked.size > 30) ranked.delete([...ranked.keys()][0]);
+  return ids;
+};
+
+/** The best programmes for a typed text and filters, `limit` at a time. */
+export async function findPrograms(f: ProgramFilters, from = 0, limit = PAGE): Promise<Program[]> {
+  clearTimeout(missedTimer);
+  const filtered = !!(f.search.trim() || f.country || f.universityId || f.topic || f.scholarshipOnly || f.maxPrice || (f.degree && f.language));
+  const ids = filtered ? await rankedIds(f) : null;
+  if (ids) {
+    const wanted = ids.slice(from, from + limit);
+    if (!wanted.length) return [];
+    const { data, error } = await supabase.from('majors').select(PROGRAM_SELECT).in('id', wanted);
+    if (error) throw error;
+    const byId = new Map(((data || []) as unknown as Program[]).map((p) => [p.id, p]));
+    return wanted.map((id) => byId.get(id)).filter(Boolean) as Program[];
+  }
+  const make = await programQuery(f);
+  if (!make) return [];
+  const { data, error } = await make(PROGRAM_SELECT).order('degree').order('universities(internal_priority)', { ascending: true, nullsFirst: false }).order('discounted_price', { ascending: true, nullsFirst: false }).order('id').range(from, from + limit - 1);
+  if (error) throw error;
+  return (data || []) as unknown as Program[];
+}
 
 export function useCountries() {
   return useQuery({
@@ -140,42 +254,21 @@ export function useCountries() {
   });
 }
 
-export function usePrograms(f: ProgramFilters) {
+/** The typed text once the finger rests: one search per word, not one per letter. */
+export function useSettled(text: string, ms = 350): string {
+  const [settled, setSettled] = useState(text);
+  useEffect(() => { const id = setTimeout(() => setSettled(text), text ? ms : 0); return () => clearTimeout(id); }, [text, ms]);
+  return settled;
+}
+
+export function usePrograms(typed: ProgramFilters) {
+  const search = useSettled(typed.search);
+  const f = { ...typed, search };
   return useInfiniteQuery({
     queryKey: ['programs', f],
     initialPageParam: 0,
     staleTime: 5 * 60_000,
-    queryFn: async ({ pageParam }) => {
-      let q = supabase.from('majors').select(f.scholarshipOnly ? PROGRAM_SELECT.replace('scholarship_programs(', 'scholarship_programs!inner(') : PROGRAM_SELECT)
-        .or('is_available.is.null,is_available.eq.true')
-        .order('price', { ascending: true, nullsFirst: false })
-        .range(pageParam, pageParam + PAGE - 1);
-      const term = clean(f.search);
-      // Search the Arabic and English names, the app language's name, and the slug (which contains the university).
-      const slugTerm = term.toLowerCase().replace(/\s+/g, '-');
-if (term) {
-        // The way people write majors ("صيدله", "طب بشري", "pharmacy") -> our department names; long lists would not fit in the address.
-        const { departments, synonyms } = await loadMajorLists();
-        const hits = findDepartments(term, synonyms, departments);
-        const named = hits.length && hits.length <= 40 ? `,department.in.(${hits.map((h) => `"${h.replace(/["\\]/g, '')}"`).join(',')})` : '';
-        const like = majorPattern(term);
-        q = q.or(`name.ilike.${like},name_en.ilike.${like},faculty.ilike.${like},department.ilike.${like},slug.ilike.%${slugTerm}%${lang !== 'ar' && lang !== 'en' ? `,name_${lang}.ilike.${like}` : ''}${named}`);
-      }
-      if (f.degree) q = q.eq('degree', f.degree);
-      if (f.language) q = q.eq('language', f.language);
-      if (f.maxPrice) q = q.lte('price', f.maxPrice);
-      if (f.universityId) q = q.eq('university_id', f.universityId);
-      if (f.topic) q = q.eq(f.topic.kind === 'field' ? 'field_id' : 'faculty_id', f.topic.id);
-      if (f.country) {
-        const { data: unis } = await supabase.from('universities').select('id').eq('country', f.country).limit(500);
-        const ids = (unis || []).map((u: { id: string }) => u.id);
-        if (!ids.length) return [];
-        q = q.in('university_id', ids);
-      }
-      const { data, error } = await q;
-      if (error) throw error;
-      return (data || []) as unknown as Program[];
-    },
+    queryFn: ({ pageParam }) => findPrograms(f, pageParam),
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length * PAGE : undefined),
   });
 }
@@ -223,13 +316,13 @@ export function useProgram(id: string) {
 
 export function useUniversities(search: string, country: string | null) {
   return useQuery({
-    queryKey: ['universities', search, country],
+    queryKey: ['universities', country],
     staleTime: 10 * 60_000,
+    // The typed name is looked up in the rows already here: any spelling finds the university.
+    select: useCallback((rows: University[]) => (search.trim() ? rows.filter((u) => universityFits(u, search)) : rows), [search]),
     queryFn: async () => {
       let q = supabase.from('universities').select(UNI_COLS)
-        .order('is_featured', { ascending: false }).order('name').limit(200);
-      const term = clean(search);
-      if (term) q = q.or(`name.ilike.%${term}%,name_en.ilike.%${term}%,city.ilike.%${term}%`);
+        .order('internal_priority', { ascending: true, nullsFirst: false }).order('name').limit(200);
       if (country) q = q.eq('country', country);
       const { data, error } = await q;
       if (error) throw error;
@@ -250,23 +343,25 @@ export function useUniversity(id: string) {
 
 export interface Scholarship {
   id: string; title: string; country: string; discount_percentage: number; deadline: string | null; degree: string | null; language: string | null;
-  original_price: number | null; discounted_price: number | null; currency: string | null; short_description: string | null; badge_text: string | null; card_image_url?: string | null;
+  original_price: number | null; discounted_price: number | null; currency: string | null; tags?: string[] | null; short_description: string | null; badge_text: string | null; card_image_url?: string | null;
   universities: { id?: string; name: string; name_en?: string | null; cover_image_url?: string | null; logo_url?: string | null } | null;
   university_id?: string | null;
 }
 
-export const SCH_COLS = `id, title, title_en${locCols('title')}, country, discount_percentage, deadline, degree, language, original_price, discounted_price, currency, short_description, badge_text, card_image_url, university_id, universities(id, name, name_en${locCols('name')}, cover_image_url, logo_url)`;
+export const SCH_COLS = `id, title, title_en${locCols('title')}, country, discount_percentage, deadline, degree, language, original_price, discounted_price, currency, tags, short_description, badge_text, card_image_url, university_id, universities(id, slug, name, name_en, name_tr${lang === 'tr' ? '' : locCols('name')}, cover_image_url, logo_url, internal_priority)`;
+
+/** A scholarship "for all programmes" also answers a major that no scholarship names. */
+export const filterScholarships = (rows: Scholarship[], typed: string): Scholarship[] => filterRows(rows, typed,
+  (x) => [x.title, (x as { title_en?: string | null }).title_en, x.language, x.degree, x.country, ...universityNames(x.universities)], (x) => /جميع|كل /.test(x.title || ''));
 
 export function useScholarships(search: string) {
   return useQuery({
-    queryKey: ['scholarships', search],
+    queryKey: ['scholarships'],
     staleTime: 10 * 60_000,
+    select: useCallback((rows: Scholarship[]) => (search.trim() ? filterScholarships(rows, search) : rows), [search]),
     queryFn: async () => {
-      let q = supabase.from('scholarships').select(SCH_COLS)
+      const { data, error } = await supabase.from('scholarships').select(SCH_COLS)
         .eq('is_active', true).order('priority', { ascending: false }).limit(200);
-      const term = clean(search);
-      if (term) q = q.or(`title.ilike.%${term}%,country.ilike.%${term}%`);
-      const { data, error } = await q;
       if (error) throw error;
       return (data || []) as unknown as Scholarship[];
     },
@@ -376,47 +471,6 @@ export function offerText(programs: Program[], studentName?: string, scholarship
   const body = programs.map((p, i) => `${i + 1}) ${programLine(p)}`).join('\n\n');
   const sch = scholarships.length ? `${programs.length ? `\n\n— ${t('المنح المتاحة')} —\n\n` : ''}${scholarships.map((x, i) => `${i + 1}) ${scholarshipLine(x)}`).join('\n\n')}` : '';
   return `${head}\n\n${body}${sch}\n\n${t('الأسعار قابلة للتغيير حسب سياسة الجامعة. للتسجيل أو أي استفسار رد على الرسالة دي 🌟')}`;
-}
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
-
-/** Branded A4 HTML for expo-print → PDF, in the app language. */
-export function offerHtml(programs: Program[], studentName?: string, scholarships: Scholarship[] = []) {
-  const rows = programs.map((p, i) => {
-    const sch = programScholarship(p);
-    const price = effectivePrice(p);
-    const old = p.discounted_price && p.price && p.discounted_price < p.price ? `<s>${money(p.price, p.price_currency)}</s>` : '';
-    return `<tr><td class="n">${i + 1}</td><td><b>${esc(loc(p, 'name'))}</b><div class="m">${esc(uniName(p))}${cityOf(p) ? ` · ${esc(cityOf(p))}` : ''}</div></td>
-      <td>${esc(tv(p.degree) || '—')}</td><td>${esc(tv(p.language) || '—')}</td><td>${p.duration ? esc(yrs(p.duration)) : '—'}</td>
-      <td class="p">${old}<b>${money(price, p.price_currency)}</b></td></tr>${sch ? `<tr class="g"><td></td><td colspan="5"><b>${esc(t('سعر المنحة'))}:</b> ${esc(scholarshipTerms(sch))}${sch.original ? ` <s>${money(sch.original, sch.currency)}</s>` : ''}</td></tr>` : ''}`;
-  }).join('');
-  const schRows = scholarships.map((x, i) => `<tr><td class="n">${i + 1}</td><td><b>${esc(loc(x, 'title'))}</b><div class="m">${esc([loc(x.universities, 'name'), tv(x.country)].filter(Boolean).join(' · '))}</div></td>
-      <td>${esc(tv(x.degree) || '—')}</td><td>${esc(tv(x.language) || '—')}</td><td>${x.deadline ? esc(x.deadline.slice(0, 10)) : '—'}</td>
-      <td class="p"><div class="s">${esc(t('خصم {0}%', x.discount_percentage))}</div>${x.discounted_price ? `${x.original_price ? `<s>${money(x.original_price, x.currency)}</s>` : ''}<b>${money(x.discounted_price, x.currency)}</b>` : ''}</td></tr>`).join('');
-  const date = new Date().toISOString().slice(0, 10);
-  const th = (k: string) => `<th>${esc(t(k))}</th>`;
-  return `<!doctype html><html dir="${isRTL ? 'rtl' : 'ltr'}" lang="${lang}"><head><meta charset="utf-8"><style>
-    @page { size: A4; margin: 16mm 12mm; }
-    body { font-family: -apple-system, 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color:#0F2424; font-size: 11pt; }
-    .head { display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid #006E7B; padding-bottom: 10px; margin-bottom: 14px; }
-    .brand { font-size: 22pt; font-weight: 800; color:#006E7B; letter-spacing: 1px; }
-    .brand small { display:block; font-size: 9pt; color:#C8A24A; letter-spacing: 3px; }
-    h1 { font-size: 15pt; margin: 0 0 4px; } .sub { color:#647676; font-size: 10pt; }
-    table { width:100%; border-collapse: collapse; margin-top: 10px; }
-    th { background:#006E7B; color:#fff; font-weight:600; padding:8px 6px; font-size: 9.5pt; text-align:start; }
-    td { padding:8px 6px; border-bottom:1px solid #E2E8E8; vertical-align: top; font-size: 10pt; }
-    .g td { background:#EAF7EF; color:#14603A; font-size: 9.5pt; padding-top:6px; padding-bottom:6px; } .g s { color:#7C9A88; }
-    .n { color:#93A3A3; width: 18px; } .m { color:#647676; font-size: 9pt; margin-top: 2px; }
-    .p b { color:#006E7B; font-size: 11pt; } .p s { color:#93A3A3; display:block; font-size: 9pt; } .s { color:#C77700; font-size: 9pt; font-weight:600; }
-    .foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid #E2E8E8; color:#647676; font-size: 9pt; line-height: 1.7; }
-  </style></head><body>
-    <div class="head"><div><h1>${esc(programs.length ? t('عرض البرامج الدراسية') : t('عرض المنح الدراسية'))}</h1><div class="sub">${studentName ? `${esc(t('مُعد لـ: {0}', studentName))} · ` : ''}${date}</div></div>
-      <div class="brand">STUDYLIM<small>STUDY ABROAD</small></div></div>
-    ${programs.length ? `<table><thead><tr><th></th>${th('البرنامج والجامعة')}${th('الدرجة')}${th('اللغة')}${th('المدة')}${th('الرسوم')}</tr></thead><tbody>${rows}</tbody></table>` : ''}
-    ${scholarships.length ? `<h2 style="font-size:13pt;margin:18px 0 0;color:#006E7B">${esc(t('المنح الدراسية'))}</h2><table><thead><tr><th></th>${th('المنحة والجامعة')}${th('الدرجة')}${th('اللغة')}${th('آخر موعد')}${th('الخصم والرسوم')}</tr></thead><tbody>${schRows}</tbody></table>` : ''}
-    <div class="foot">${esc(t('رسوم البكالوريوس والدبلوم سنوية، ورسوم الماجستير والدكتوراه للبرنامج كله. وقد تتغير حسب سياسة الجامعة وقت التسجيل.'))}<br/>
-      StudyLim — studylim.com · WhatsApp: +90 555 553 53 85 · info@studylim.com</div>
-  </body></html>`;
 }
 
 const COUNTRY_SLUG: Record<string, string> = { 'تركيا': 'turkey', 'شمال قبرص': 'north-cyprus', 'قبرص': 'north-cyprus', 'ماليزيا': 'malaysia' };

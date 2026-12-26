@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { SendMyLink, StudentPapers } from '@/components/StudentPapers';
 import { Badge, Button, Card, Chip, Icon, Loading, T, Tap } from '@/components/ui';
 import { dealStage } from '@/lib/crmQueries';
 import { dateShort } from '@/lib/format';
@@ -107,7 +108,6 @@ function AppDetails({ code, appId }: { code: string; appId: string }) {
               </Tap>
             );
           })}
-          <Button title={t('ابعت مستند ناقص على واتساب')} icon="logo-whatsapp" variant="soft" onPress={() => Linking.openURL(waLink(t('عايز أبعت مستندات لطلبي {0}', code)))} style={{ height: 44 }} />
         </>
       )}
     </View>
@@ -158,6 +158,8 @@ export default function Track() {
         </Card>
       ) : null}
 
+      {!d?.found && !q.isPending ? <SendMyLink /> : null}
+
       {d?.found ? (
         <>
           <Card style={{ gap: 6 }}>
@@ -166,6 +168,7 @@ export default function Track() {
             {d.deal?.stage ? <Badge label={STEP_LABEL[d.deal.stage] || dealStage(d.deal.stage).label} fg={dealStage(d.deal.stage).fg} bg={dealStage(d.deal.stage).bg} /> : null}
             {d.deal?.updated_at ? <T size={12} color={colors.faint}>{t('آخر تحديث')}{' '}{dateShort(d.deal.updated_at)}</T> : null}
           </Card>
+          <StudentPapers code={code.trim()} />
           {(d.applications || []).map((a) => (
             <Card key={a.id} style={{ gap: 4 }}>
               <T w="semibold" size={15.5}>{loc(a.majors, 'name') || t('البرنامج')}</T>

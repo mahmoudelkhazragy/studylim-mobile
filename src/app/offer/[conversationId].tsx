@@ -1,7 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import * as Print from 'expo-print';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
@@ -9,11 +8,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EMPTY_FILTERS, ProgramCard, ProgramFilterBar } from '@/components/Programs';
 import { Sheet } from '@/components/Sheet';
 import { Button, Empty, Loading, T } from '@/components/ui';
-import { money, offerHtml, offerText, usePrograms, useScholarships, type Program, type Scholarship } from '@/lib/catalog';
+import { money, offerText, usePrograms, useScholarships, type Program, type Scholarship } from '@/lib/catalog';
 import { Badge, Icon, SearchBar, Tap } from '@/components/ui';
 import { contactName } from '@/lib/crm';
 import { digitsOnly } from '@/lib/format';
 import { sendMedia } from '@/lib/media';
+import { makeOfferPdf } from '@/lib/offerPdf';
 import { useConversation, useSendMessage } from '@/lib/queries';
 import { colors } from '@/lib/theme';
 
@@ -70,8 +70,8 @@ export default function Offer() {
     if (!phone) { Alert.alert('لا يوجد رقم واتساب للمحادثة'); return; }
     setBusy('pdf');
     try {
-      const { uri } = await Print.printToFileAsync({ html: offerHtml(picked, student, pickedSch), base64: false });
-      await sendMedia(conversationId, phone, { uri, name: picked.length ? 'StudyLim-Programs.pdf' : 'StudyLim-Scholarships.pdf', mime: 'application/pdf', kind: 'document' }, `${picked.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة'}${student ? ` لـ ${student}` : ''} 📄`);
+      const file = await makeOfferPdf(picked, pickedSch, student);
+      await sendMedia(conversationId, phone, { ...file, mime: 'application/pdf', kind: 'document' }, `${picked.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة'}${student ? ` لـ ${student}` : ''} 📄`);
       qc.invalidateQueries({ queryKey: ['messages', conversationId] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       router.back();

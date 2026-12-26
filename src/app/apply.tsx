@@ -1,14 +1,13 @@
-import * as DocumentPicker from 'expo-document-picker';
-import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, Linking, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { EMPTY_FILTERS, UniLogo } from '@/components/Programs';
 import { Turnstile } from '@/components/Turnstile';
 import { Button, Card, Chip, Icon, SearchBar, T, Tap, type IconName } from '@/components/ui';
 import { usePrograms, useProgram, useUniversity, type Program } from '@/lib/catalog';
 import { lang, loc, t, tv } from '@/lib/i18n';
+import { pickFile, type PickedFile } from '@/lib/pickFile';
 import { waLink } from '@/lib/public';
 import { supabase, SUPABASE_URL } from '@/lib/supabase';
 import { colors, fonts, radius } from '@/lib/theme';
@@ -51,48 +50,6 @@ function ProgramPill({ p, onRemove }: { p: Program; onRemove: () => void }) {
       <Tap onPress={onRemove} hitSlop={8}><Icon name="close-circle" size={22} color={colors.faint} /></Tap>
     </View>
   );
-}
-
-type Picked = { uri: string; name: string; mimeType?: string | null; size?: number | null };
-
-/** Let the student choose: photo library, camera, or a file (PDF) from Files. */
-function chooseSource(): Promise<'library' | 'camera' | 'files' | null> {
-  return new Promise((resolve) => {
-    const opts = [t('صورة من الألبوم'), t('تصوير بالكاميرا'), t('ملف PDF أو من الملفات'), t('إلغاء')];
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions({ options: opts, cancelButtonIndex: 3 }, (i) => resolve((['library', 'camera', 'files', null] as const)[i] ?? null));
-    } else {
-      Alert.alert(t('ارفع المستند'), undefined, [
-        { text: opts[0], onPress: () => resolve('library') },
-        { text: opts[1], onPress: () => resolve('camera') },
-        { text: opts[2], onPress: () => resolve('files') },
-        { text: opts[3], style: 'cancel', onPress: () => resolve(null) },
-      ], { cancelable: true, onDismiss: () => resolve(null) });
-    }
-  });
-}
-
-async function pickFile(): Promise<Picked | null> {
-  const src = Platform.OS === 'web' ? 'files' : await chooseSource();
-  if (!src) return null;
-  if (src === 'files') {
-    const r = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'], copyToCacheDirectory: true, multiple: false });
-    return r.canceled || !r.assets?.[0] ? null : r.assets[0];
-  }
-  const perm = src === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!perm.granted) {
-    Alert.alert(t('محتاجين إذن'), src === 'camera' ? t('اسمح للتطبيق باستخدام الكاميرا من الإعدادات عشان تصوّر المستند.') : t('اسمح للتطبيق بالوصول للصور من الإعدادات عشان تختار المستند.'), [
-      { text: t('إلغاء'), style: 'cancel' }, { text: t('الإعدادات'), onPress: () => Linking.openSettings() },
-    ]);
-    return null;
-  }
-  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8, allowsEditing: false };
-  const r = src === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-  if (r.canceled || !r.assets?.[0]) return null;
-  const a = r.assets[0];
-  const m = a.mimeType && /png|webp/.test(a.mimeType) ? a.mimeType : 'image/jpeg';
-  const ext = m === 'image/png' ? 'png' : m === 'image/webp' ? 'webp' : 'jpg';
-  return { uri: a.uri, name: `photo-${Date.now()}.${ext}`, mimeType: m, size: a.fileSize ?? null };
 }
 
 export default function Apply() {
