@@ -31,14 +31,28 @@ export interface Program {
   universities: { id: string; name: string; name_en: string | null; city: string | null; country: string | null; logo_url: string | null; slug: string | null; cover_image_url?: string | null } | null;
 }
 
-interface RawScholarship { id: string; is_active: boolean | null; original_price: number | null; discounted_price: number | null; currency: string | null; tags: string[] | null }
+interface RawScholarship { id: string; is_active: boolean | null; original_price: number | null; discounted_price: number | null; currency: string | null; tags: string[] | null; language?: string | null }
 export interface ProgramScholarship { id: string; price: number; original: number | null; currency: string; annualFee: number | null; allInclusive: boolean }
+
+const LANG_WORDS = [/عرب|arab/i, /[إا]نجليزي|english|ingiliz/i, /ترك|turk|türk/i];
+function languageFit(offer?: string | null, program?: string | null): number {
+  const s = LANG_WORDS.filter((r) => r.test(offer || ''));
+  const q = LANG_WORDS.filter((r) => r.test(program || ''));
+  if (!s.length || !q.length) return 1;
+  if (!q.some((r) => s.includes(r))) return 0;
+  return s.length === q.length ? 2 : 1;
+}
 
 /** The programme's scholarship: one total for all study years. With several, the cheapest one. Tags: annual_fee:890, all_inclusive. */
 export function programScholarship(p: Program): ProgramScholarship | null {
   let best: ProgramScholarship | null = null;
+  let bestFit = -1;
   for (const { scholarships: x } of p.scholarship_programs || []) {
-    if (!x || x.is_active === false || !x.discounted_price || (best && best.price <= x.discounted_price)) continue;
+    if (!x || x.is_active === false || !x.discounted_price) continue;
+    // An offer written for the programme's own language comes before a general one or one for another language.
+    const fit = languageFit(x.language, p.language);
+    if (best && (fit < bestFit || (fit === bestFit && best.price <= x.discounted_price))) continue;
+    bestFit = fit;
     const fee = (x.tags || []).map((k) => /^annual_fee:(\d+)$/.exec(k)?.[1]).find(Boolean);
     best = {
       id: x.id, price: x.discounted_price, currency: x.currency || 'USD', annualFee: fee ? Number(fee) : null, allInclusive: !!x.tags?.includes('all_inclusive'),
@@ -95,7 +109,7 @@ export const DEGREES = ['بكالوريوس', 'دبلوم', 'ماجستير مع
 export const LANGUAGES = ['تركي', 'إنجليزي', '30% إنجليزي', 'عربي'];
 export const PRICE_CAPS = [2000, 3000, 5000, 8000, 12000];
 
-const PROGRAM_SELECT = `id, name, name_en${locCols('name', 'description')}, description_en, degree, language, duration, price, discounted_price, cash_price, price_currency, tuition_term, has_scholarship, scholarship_percentage, faculty, country, city_en, description, requirements, deposit_fee, prep_school_fee, slug, university_id, universities!majors_university_id_fkey(id, name, name_en${locCols('name')}, city, country, logo_url, slug, cover_image_url), scholarship_programs(scholarships(id, is_active, original_price, discounted_price, currency, tags)), faculty_ref:faculty_canonical!majors_faculty_id_fkey(name_ar, name_en${locCols('name')})`;
+const PROGRAM_SELECT = `id, name, name_en${locCols('name', 'description')}, description_en, degree, language, duration, price, discounted_price, cash_price, price_currency, tuition_term, has_scholarship, scholarship_percentage, faculty, country, city_en, description, requirements, deposit_fee, prep_school_fee, slug, university_id, universities!majors_university_id_fkey(id, name, name_en${locCols('name')}, city, country, logo_url, slug, cover_image_url), scholarship_programs(scholarships(id, is_active, original_price, discounted_price, currency, tags, language)), faculty_ref:faculty_canonical!majors_faculty_id_fkey(name_ar, name_en${locCols('name')})`;
 const PAGE = 30;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const UNI_COLS = `id, name, name_en${locCols('name', 'description')}, description_en, country, city, logo_url, min_price, max_price, majors_count, ranking, established_year, discount_percentage, language, slug, description, cover_image_url, features, accreditations, students_count, website_url`;
