@@ -44,7 +44,7 @@ export async function makeOfferPdf(programs: Program[], scholarships: Scholarshi
     ...head, items, qr: opens ? qrData(opens) : null, qrOpens: agent ? 'whatsapp' : 'offer',
     reference: `${agent ? 'AG' : 'SL'}-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`,
     brand: agent ? { name: agent.name, logo: agent.logo?.startsWith('http') ? agent.logo : null, phone: agent.phone, email: agent.email }
-      : { name: 'StudyLim', logo: 'https://studylim.com/logo-horizontal.png', phone: `+${WHATSAPP}`, email: 'info@studylim.com', site: 'studylim.com' },
+      : { name: 'StudyLim', logo: 'https://studylim.com/logo-horizontal.png?v=2', phone: `+${WHATSAPP}`, email: 'info@studylim.com', site: 'studylim.com' },
   });
   const { uri } = await Print.printToFileAsync({ html, width: OFFER_PAGE.width, height: OFFER_PAGE.height, margins: { top: 0, bottom: 0, left: 0, right: 0 } });
   const name = offerFileName(head);

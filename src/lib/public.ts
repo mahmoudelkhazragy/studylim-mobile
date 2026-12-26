@@ -60,7 +60,7 @@ export const articleImage = (a: { cover_image_url?: string | null; og_image_url?
 
 /** HTML page for an article, styled like the app (RTL, app font sizes, light/dark). */
 export function articleHtml(title: string, body: string, dark: boolean) {
-  const bg = dark ? '#0E1515' : '#FFFFFF', fg = dark ? '#E8F0EF' : '#0F2424', mut = dark ? '#9AB0AF' : '#647676', link = dark ? '#3FA3A0' : '#1D5A5A', line = dark ? '#263434' : '#E2E8E8';
+  const bg = dark ? '#0E1515' : '#FFFFFF', fg = dark ? '#E8F0EF' : '#0F2424', mut = dark ? '#9AB0AF' : '#647676', link = dark ? '#3FA3A0' : '#006E7B', line = dark ? '#263434' : '#E2E8E8';
   return `<!doctype html><html dir="${isRTL ? 'rtl' : 'ltr'}" lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0;padding:16px 18px 48px;background:${bg};color:${fg};font-family:-apple-system,'Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;font-size:17px;line-height:1.85;word-wrap:break-word}
 h1{font-size:24px;line-height:1.45;margin:4px 0 14px}h2{font-size:20px;margin:26px 0 8px}h3{font-size:18px;margin:20px 0 6px}
