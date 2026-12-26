@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type MutateOptions, onlineManager } from '@tanstack/react-query';
 import { useAuth } from './auth';
 import { supabase } from './supabase';
 
@@ -262,18 +262,30 @@ export function useLeadActivities(leadId: string) {
   });
 }
 
+export interface ActivityVars { leadId: string; userId: string | null; type: 'note' | 'call' | 'whatsapp' | 'meeting'; title: string; description?: string; at: string }
+export async function saveActivity(v: ActivityVars) {
+  const type = v.type === 'call' ? 'call_logged' : v.type === 'whatsapp' ? 'whatsapp_sent' : 'note';
+  const { error } = await supabase.from('crm_activities').insert({ lead_id: v.leadId, type, title: v.title, description: v.description || null, created_by: v.userId, created_at: v.at });
+  if (error) throw error;
+  await supabase.from('leads').update({ last_activity_at: v.at }).eq('id', v.leadId);
+}
+/** A note or a logged call. Without a connection it waits in the app and goes out by itself later, with its real time. */
 export function useAddActivity(leadId: string) {
   const qc = useQueryClient();
   const { userId } = useAuth();
-  return useMutation({
-    mutationFn: async (v: { type: 'note' | 'call' | 'whatsapp' | 'meeting'; title: string; description?: string }) => {
-      const type = v.type === 'call' ? 'call_logged' : v.type === 'whatsapp' ? 'whatsapp_sent' : 'note';
-      const { error } = await supabase.from('crm_activities').insert({ lead_id: leadId, type, title: v.title, description: v.description || null, created_by: userId });
-      if (error) throw error;
-      await supabase.from('leads').update({ last_activity_at: new Date().toISOString() }).eq('id', leadId);
-    },
+  const m = useMutation<void, Error, ActivityVars>({
+    mutationKey: ['add-activity'],
+    mutationFn: saveActivity,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['lead-activities', leadId] }),
   });
+  return {
+    ...m,
+    mutate: (v: Pick<ActivityVars, 'type' | 'title' | 'description'>, opts?: MutateOptions<void, Error, ActivityVars>) => {
+      const vars = { ...v, leadId, userId, at: new Date().toISOString() };
+      m.mutate(vars, opts);
+      if (!onlineManager.isOnline()) opts?.onSuccess?.(undefined, vars, undefined, undefined as never);
+    },
+  };
 }
 
 export interface LeadTask { id: string; title: string; due_date: string | null; status: string; priority: string | null }

@@ -9,6 +9,7 @@ const RAW: Record<string, [string, string, string, string, string, string]> = {
   "الرسوم": ["Fees", "Ücret", "Стоимость", "شهریه", "Töleg", "Toʻlov"],
   "رسوم البرنامج كله": ["Fees for the whole program", "Programın tamamının ücreti", "Стоимость всей программы", "هزینه کل دوره", "Tutuş programmanyň tölegi", "Butun dastur toʻlovi"],
   "للبرنامج كله": ["for the whole program", "programın tamamı", "за всю программу", "برای کل دوره", "tutuş programma üçin", "butun dastur uchun"],
+  "بدون إنترنت. {0} في الانتظار، هيتبعتوا لوحدهم": ["Offline. {0} waiting, they will be sent automatically", "Çevrimdışı. {0} beklemede, otomatik gönderilecek", "Нет сети. {0} в очереди, отправятся автоматически", "آفلاین. {0} در انتظار، خودکار ارسال می‌شود", "Oflaýn. {0} garaşýar, awtomatik iberiler", "Oflayn. {0} ta kutilmoqda, avtomatik yuboriladi"],
   "{0} سنوات": ["{0} years", "{0} yıl", "{0} лет", "{0} سال", "{0} ýyl", "{0} yil"],
   "منحة {0}%": ["{0}% scholarship", "%{0} burs", "Стипендия {0}%", "بورسیه {0}٪", "{0}% stipendiýa", "{0}% grant"],
   "الكل": ["All", "Tümü", "Все", "همه", "Hemmesi", "Barchasi"],

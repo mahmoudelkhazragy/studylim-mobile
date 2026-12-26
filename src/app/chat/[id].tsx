@@ -34,7 +34,7 @@ export default function ChatRoute() {
 }
 
 /** The conversation screen. `embedded` = shown inside the inbox on a wide screen (iPad), with its own header bar. */
-export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?: boolean; initialDraft?: string }) {
+export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id: string; embedded?: boolean; initialDraft?: string; topOffset?: number; onSent?: () => void }) {
   const { userId } = useAuth();
   const insets = useSafeAreaInsets();
   const conv = useConversation(id);
@@ -129,6 +129,7 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
     setText('');
+    if (!note) onSent?.();
     send.mutate({ text: t, isPrivate: note }, {
       onError: (e) => Alert.alert('لم تُرسل الرسالة', e instanceof Error ? e.message : 'حاول مرة أخرى'),
     });
@@ -139,6 +140,7 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
     setUploading(p.kind === 'audio' ? 'جاري إرسال الرسالة الصوتية…' : p.kind === 'image' ? 'جاري رفع الصورة…' : 'جاري رفع الملف…');
     try {
       await sendMedia(id, phone, p, caption);
+      onSent?.();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     } catch (e) {
       Alert.alert('لم يُرسل الملف', e instanceof Error ? e.message : 'حاول مرة أخرى');
@@ -241,7 +243,7 @@ export function ChatView({ id, embedded, initialDraft }: { id: string; embedded?
         </View>
       ) : null}
 
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} keyboardVerticalOffset={embedded ? insets.top + 56 + 49 : insets.top + 56}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} keyboardVerticalOffset={insets.top + 56 + (topOffset ?? (embedded ? 49 : 0))}>
         {msgs.isLoading ? <Loading /> : (
           <FlatList
             data={items}

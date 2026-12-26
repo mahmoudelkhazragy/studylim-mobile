@@ -80,13 +80,16 @@ export type InboxTab = 'all' | 'mine' | 'unassigned' | 'unread' | 'hot' | 'waiti
 export type InboxAudience = 'students' | 'agents';
 
 export type InboxChannel = 'all' | 'whatsapp' | 'email';
-async function waitingIds(assignee: string | null): Promise<string[]> {
+/** The customers who wrote last, today's and readiest first. A customer put off until later is left out until his time comes. */
+export async function waitingChats(assignee: string | null): Promise<WaitingChat[]> {
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
   const found: WaitingChat[] = [];
   for (let from = 0; from < 3000; from += 500) {
     let q = supabase.from('inbox_conversations')
-      .select('id, agent_id, assignee_id, metadata, last_message_at, inbox_messages(sender_type, content, created_at)')
+      .select('id, agent_id, assignee_id, metadata, last_message_at, inbox_contacts(name, phone), inbox_messages(sender_type, content, created_at)')
       .gte('last_message_at', since).neq('status', 'closed').neq('status', 'resolved')
+      .or(`snoozed_until.is.null,snoozed_until.lt.${new Date().toISOString()}`)
+      .is('metadata->>merged_into', null).is('metadata->>internal', null)
       .not('inbox_messages.is_private', 'is', true)
       .order('last_message_at', { ascending: false }).order('id')
       .order('created_at', { ascending: false, referencedTable: 'inbox_messages' })
@@ -98,7 +101,27 @@ async function waitingIds(assignee: string | null): Promise<string[]> {
     for (const r of data || []) { const w = toWaiting(r); if (w && !w.closing) found.push(w); }
     if ((data || []).length < 500) break;
   }
-  return orderWaiting(found).slice(0, 60).map((w) => w.id);
+  return orderWaiting(found).slice(0, 60);
+}
+
+export function useWaitingChats() {
+  const { userId, inboxScope } = useAuth();
+  return useQuery({ queryKey: ['waiting-chats', userId, inboxScope], enabled: !!userId, queryFn: () => waitingChats(inboxScope === 'all' ? null : userId!) });
+}
+
+/** Replies this person sent since midnight. */
+export function useMyRepliesToday() {
+  const { userId } = useAuth();
+  return useQuery({
+    queryKey: ['my-replies-today', userId], enabled: !!userId,
+    queryFn: async () => {
+      const from = new Date(); from.setHours(0, 0, 0, 0);
+      const { count, error } = await supabase.from('inbox_messages').select('id', { count: 'exact', head: true })
+        .eq('sender_id', userId!).eq('sender_type', 'agent').not('is_private', 'is', true).gte('created_at', from.toISOString());
+      if (error) throw error;
+      return count || 0;
+    },
+  });
 }
 
 export function useConversations(tab: InboxTab, audience: InboxAudience, search: string, channel: InboxChannel = 'all') {
@@ -137,7 +160,7 @@ export function useConversations(tab: InboxTab, audience: InboxAudience, search:
       if (tab === 'waiting') {
         // the customer wrote last, whether or not somebody opened the chat; today's and readiest customers first
         if (pageParam > 0) return [];
-        hot = await waitingIds(restricted ? userId! : null);
+        hot = (await waitingChats(restricted ? userId! : null)).map((w) => w.id);
         if (!hot.length) return [];
         q = q.in('id', hot);
       }
@@ -502,19 +525,26 @@ export function useLeadConversation(leadId: string) {
   });
 }
 
+/** Writes that may be made without a connection: their data travels with them, so they still go out after a restart. */
+export interface LeadStatusVars { leadId: string; status: string }
+export async function saveLeadStatus({ leadId, status }: LeadStatusVars) {
+  const { error } = await supabase.from('leads').update({ status }).eq('id', leadId);
+  if (error) throw error;
+}
 export function useUpdateLeadStatus(leadId: string) {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (status: string) => {
-      const { error } = await supabase.from('leads').update({ status }).eq('id', leadId);
-      if (error) throw error;
-    },
+  const m = useMutation<void, Error, LeadStatusVars>({
+    mutationKey: ['lead-status'],
+    mutationFn: saveLeadStatus,
+    onMutate: ({ status }) => { qc.setQueryData<Lead | null>(['lead', leadId], (old) => (old ? { ...old, status } : old)); },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['lead', leadId] });
       qc.invalidateQueries({ queryKey: ['leads'] });
       qc.invalidateQueries({ queryKey: ['lead-counts'] });
     },
+    onError: () => qc.invalidateQueries({ queryKey: ['lead', leadId] }),
   });
+  return { ...m, mutate: (status: string, opts?: MutateOptions<void, Error, LeadStatusVars>) => m.mutate({ leadId, status }, opts) };
 }
 
 /* ───────────────────────── Tasks ───────────────────────── */
@@ -537,19 +567,24 @@ export function useMyTasks() {
   });
 }
 
+export interface TaskDoneVars { id: string; userId: string | null; at: string }
+export async function saveTaskDone({ id, userId, at }: TaskDoneVars) {
+  const { error } = await supabase.from('crm_tasks').update({ status: 'done', completed_at: at, completed_by: userId }).eq('id', id);
+  if (error) throw error;
+}
 export function useCompleteTask() {
   const qc = useQueryClient();
   const { userId } = useAuth();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('crm_tasks').update({ status: 'done', completed_at: new Date().toISOString(), completed_by: userId }).eq('id', id);
-      if (error) throw error;
-    },
-    onMutate: (id) => {
+  const m = useMutation<void, Error, TaskDoneVars>({
+    mutationKey: ['task-done'],
+    mutationFn: saveTaskDone,
+    onMutate: ({ id }) => {
       qc.setQueryData<Task[]>(['tasks', userId], (old) => (old || []).filter((t) => t.id !== id));
+      qc.setQueriesData<{ id: string }[]>({ queryKey: ['lead-tasks'] }, (old) => (Array.isArray(old) ? old.filter((t) => t.id !== id) : old));
     },
-    onError: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
+    onError: () => { qc.invalidateQueries({ queryKey: ['tasks'] }); qc.invalidateQueries({ queryKey: ['lead-tasks'] }); },
   });
+  return { ...m, mutate: (id: string, opts?: MutateOptions<void, Error, TaskDoneVars>) => m.mutate({ id, userId, at: new Date().toISOString() }, opts) };
 }
 
 /** Waiting-since (customer wrote last) and bot lead score for the visible conversations. */
@@ -573,8 +608,8 @@ export function useInboxSignals(ids: string[]) {
 export function useQuickConversationAction() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, action }: { id: string; action: 'resolve' | 'snooze' }) => {
-      const patch = action === 'resolve' ? { status: 'resolved' } : { snoozed_until: new Date(Date.now() + 3 * 3600_000).toISOString() };
+    mutationFn: async ({ id, action, until }: { id: string; action: 'resolve' | 'snooze'; until?: Date }) => {
+      const patch = action === 'resolve' ? { status: 'resolved' } : { snoozed_until: (until ?? new Date(Date.now() + 3 * 3600_000)).toISOString() };
       const { error } = await supabase.from('inbox_conversations').update(patch).eq('id', id);
       if (error) throw error;
     },

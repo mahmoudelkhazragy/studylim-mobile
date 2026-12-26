@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
@@ -81,7 +81,7 @@ export default function LeadDetail() {
     if (source === 'camera') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) { Alert.alert('الكاميرا', 'اسمح للتطبيق باستخدام الكاميرا من الإعدادات.'); return; }
-      const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
+      const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8, allowsEditing: Platform.OS === 'android' /* iOS only offers a square crop */ });
       const a = r.canceled ? null : r.assets[0];
       if (a) file = { uri: a.uri, name: a.fileName || `${type}-${Date.now()}.jpg`, mime: a.mimeType || 'image/jpeg', kind: 'image' };
     } else {

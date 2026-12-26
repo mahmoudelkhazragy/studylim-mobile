@@ -112,6 +112,12 @@ export default function Inbox() {
           <Chip label="✉️ صندوق الإيميل" onPress={() => router.push('/mail')} />
         </ScrollView>
       </View>
+      {tab === 'waiting' && rows.length ? (
+        <Tap onPress={() => router.push('/advisor')} style={s.advisor}>
+          <Icon name="play-circle" size={22} color="#fff" />
+          <T w="semibold" color="#fff" style={{ flex: 1 }}>ابدأ الرد عليهم واحد ورا التاني</T>
+        </Tap>
+      ) : null}
       {q.isLoading ? <Loading /> : (
         <FlashList
           data={rows}
@@ -154,6 +160,7 @@ export default function Inbox() {
 }
 
 const s = StyleSheet.create({
+  advisor: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginVertical: 10, paddingHorizontal: 16, minHeight: 48, borderRadius: 12, backgroundColor: colors.brand },
   swipe: { width: 96, alignItems: 'center', justifyContent: 'center', gap: 4 },
   head: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, gap: 10, backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   row: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.card, alignItems: 'center' },
