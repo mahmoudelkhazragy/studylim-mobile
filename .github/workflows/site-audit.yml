@@ -1,4 +1,4 @@
-# Read-only quality check of the public website (speed, broken links, screenshots, exported PDFs). Manual runs only.
+# Read-only quality check of the public website (speed, broken links, screenshots, exported PDFs). By hand, and every Monday morning for the main pages with speed limits.
 name: Site audit
 on:
   workflow_dispatch:
@@ -17,6 +17,8 @@ on:
       extra:
         description: 'Extra pages for deep mode: name=/path name2=/path2'
         required: false
+  schedule:
+    - cron: '17 4 * * 1'
 permissions:
   contents: write
 jobs:
@@ -29,20 +31,24 @@ jobs:
         with: { node-version: 22 }
       - name: Audit
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'deep' }}
           FINAL_ID: ${{ inputs.final_id }}
           EXTRA: ${{ inputs.extra }}
-          ONLY: ${{ inputs.only }}
+          ONLY: ${{ inputs.only || (github.event_name == 'schedule' && 'home,programs,program,university,scholarships,scholarship,article,apply') || '' }}
         run: |
           mkdir -p /tmp/audit && cp scripts/site-audit*.mjs /tmp/audit/ && cd /tmp/audit
           npm init -y >/dev/null && npm i --no-audit --no-fund puppeteer-core@24 lighthouse@12 chrome-launcher@1 >/dev/null
           if [ "$MODE" = deep ]; then node site-audit-deep.mjs; else node site-audit.mjs; fi
       - name: Publish results to the results branch
         env:
-          MODE: ${{ inputs.mode }}
-          ONLY: ${{ inputs.only }}
+          MODE: ${{ inputs.mode || 'deep' }}
+          ONLY: ${{ inputs.only || (github.event_name == 'schedule' && 'home,programs,program,university,scholarships,scholarship,article,apply') || '' }}
         run: |
           B=site-audit; [ "$MODE" = deep ] && B=site-audit-deep; [ -n "$ONLY" ] && B=site-audit-one
           cd /tmp/audit/out && git init -q -b "$B" && git config user.name "site-audit" && git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -qm "Site audit $(date -u +%F)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$B"
+      # Last, so the results are saved also when a page is too slow. A failed run sends the owner an e-mail from GitHub.
+      - name: Limits
+        if: github.event_name == 'schedule'
+        run: node scripts/site-limits.mjs /tmp/audit/out/result.json >> "$GITHUB_STEP_SUMMARY"
