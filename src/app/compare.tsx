@@ -2,7 +2,7 @@ import { router, Stack } from 'expo-router';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { UniLogo } from '@/components/Programs';
 import { Button, Empty, Icon, Loading, T, Tap } from '@/components/ui';
-import { effectivePrice, money, programScholarship, scholarshipTerms, useProgramsByIds, type Program } from '@/lib/catalog';
+import { effectivePrice, money, programScholarship, scholarshipTerms, useProgramsByIds, type Program, feeUnit } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
 import { loc, t, tv } from '@/lib/i18n';
 import { waLink } from '@/lib/public';
@@ -15,7 +15,7 @@ const ROWS: [string, (p: Program) => string][] = [
   ['الدرجة', (p) => tv(p.degree)],
   ['اللغة', (p) => tv(p.language)],
   ['المدة', (p) => (p.duration ? t('{0} سنوات', p.duration) : '—')],
-  ['الرسوم السنوية', (p) => money(effectivePrice(p), p.price_currency)],
+  ['الرسوم', (p) => `${money(effectivePrice(p), p.price_currency)} ${feeUnit(p)}`],
   ['السعر قبل الخصم', (p) => (p.discounted_price && p.price && p.discounted_price < p.price ? money(p.price, p.price_currency) : '—')],
   ['السعر عند الدفع كاش', (p) => (p.cash_price ? money(p.cash_price, p.price_currency) : '—')],
   ['السنة التحضيرية', (p) => (p.prep_school_fee ? money(p.prep_school_fee, p.price_currency) : '—')],

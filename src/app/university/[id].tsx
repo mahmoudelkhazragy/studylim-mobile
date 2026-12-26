@@ -142,7 +142,7 @@ export default function UniversityDetail() {
           <View style={{ flex: 1, gap: 2 }}>
             <T w="semibold" size={14.5} numberOfLines={2}>{schTitle(x)}</T>
             <T size={12.5} color={colors.muted}>{[tv(x.degree), tv(x.language)].filter(Boolean).join(' · ')}</T>
-            {x.discounted_price ? <T size={13} w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)} {t('سنوياً')}</T> : null}
+            {x.discounted_price ? <T size={13} w="bold" color={colors.brand}>{t('{0} لكل سنوات الدراسة', money(x.discounted_price, x.currency))}</T> : null}
           </View>
           <Icon name={isAr ? 'chevron-back' : 'chevron-forward'} size={18} color={colors.faint} />
         </Tap>

@@ -143,7 +143,7 @@ export default function Home() {
                 <View style={{ padding: 12, gap: 2 }}>
                   <T w="semibold" size={14} numberOfLines={2}>{schTitle(x)}</T>
                   <T size={12} color={colors.muted} numberOfLines={1}>{[loc(x.universities, 'name'), tv(x.degree)].filter(Boolean).join(' · ')}</T>
-                  {x.discounted_price ? <T size={13} w="bold" color={colors.brand}>{money(x.discounted_price, x.currency)}{' '}{t('سنوياً')}</T> : null}
+                  {x.discounted_price ? <T size={13} w="bold" color={colors.brand}>{t('{0} لكل سنوات الدراسة', money(x.discounted_price, x.currency))}</T> : null}
                 </View>
               </Tap>
             ))}

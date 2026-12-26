@@ -349,6 +349,11 @@ export function money(n: number | null | undefined, cur?: string | null) {
   return `${sym}${Math.round(Number(n)).toLocaleString('en-US')}`;
 }
 
+/** Bachelor and associate prices are yearly; a master's or a PhD price is one total for the whole programme. */
+export const isPostgraduate = (degree?: string | null) => /ماجستير|دكتوراه/.test(degree || '');
+export const feeLabel = (p: { degree?: string | null }) => (isPostgraduate(p.degree) ? t('رسوم البرنامج كله') : t('الرسوم السنوية'));
+export const feeUnit = (p: { degree?: string | null }) => (isPostgraduate(p.degree) ? t('للبرنامج كله') : t('سنوياً'));
+
 export const effectivePrice = (p: Program) => p.discounted_price || p.price;
 
 const yrs = (n: number) => t('{0} سنوات', n);
@@ -359,7 +364,7 @@ export function programLine(p: Program) {
   const sch = programScholarship(p);
   const price = effectivePrice(p);
   const before = p.discounted_price && p.price && p.discounted_price < p.price ? ` (${t('بدل {0}', money(p.price, p.price_currency))})` : '';
-  return `🎓 ${loc(p, 'name')}${p.degree ? ` — ${tv(p.degree)}` : ''}\n🏛 ${uniName(p)}${cityOf(p) ? ` · ${cityOf(p)}` : ''}\n🗣 ${tv(p.language) || '—'}${p.duration ? ` · ${yrs(p.duration)}` : ''}\n💰 ${money(price, p.price_currency)} ${t('سنوياً')}${before}${sch ? `\n⭐ ${t('سعر المنحة')}: ${scholarshipTerms(sch)}${sch.original ? ` (${t('بدل {0}', money(sch.original, sch.currency))})` : ''}` : ''}`;
+  return `🎓 ${loc(p, 'name')}${p.degree ? ` — ${tv(p.degree)}` : ''}\n🏛 ${uniName(p)}${cityOf(p) ? ` · ${cityOf(p)}` : ''}\n🗣 ${tv(p.language) || '—'}${p.duration ? ` · ${yrs(p.duration)}` : ''}\n💰 ${money(price, p.price_currency)} ${feeUnit(p)}${before}${sch ? `\n⭐ ${t('سعر المنحة')}: ${scholarshipTerms(sch)}${sch.original ? ` (${t('بدل {0}', money(sch.original, sch.currency))})` : ''}` : ''}`;
 }
 
 export function scholarshipLine(x: Scholarship) {
@@ -370,7 +375,7 @@ export function offerText(programs: Program[], studentName?: string, scholarship
   const head = `📋 ${programs.length ? t('عرض البرامج الدراسية') : t('عرض المنح الدراسية')} — StudyLim${studentName ? `\n${t('مُعد خصيصاً لـ: {0}', studentName)}` : ''}`;
   const body = programs.map((p, i) => `${i + 1}) ${programLine(p)}`).join('\n\n');
   const sch = scholarships.length ? `${programs.length ? `\n\n— ${t('المنح المتاحة')} —\n\n` : ''}${scholarships.map((x, i) => `${i + 1}) ${scholarshipLine(x)}`).join('\n\n')}` : '';
-  return `${head}\n\n${body}${sch}\n\n${t('الأسعار سنوية وقابلة للتغيير حسب سياسة الجامعة. للتسجيل أو أي استفسار رد على الرسالة دي 🌟')}`;
+  return `${head}\n\n${body}${sch}\n\n${t('الأسعار قابلة للتغيير حسب سياسة الجامعة. للتسجيل أو أي استفسار رد على الرسالة دي 🌟')}`;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
@@ -407,9 +412,9 @@ export function offerHtml(programs: Program[], studentName?: string, scholarship
   </style></head><body>
     <div class="head"><div><h1>${esc(programs.length ? t('عرض البرامج الدراسية') : t('عرض المنح الدراسية'))}</h1><div class="sub">${studentName ? `${esc(t('مُعد لـ: {0}', studentName))} · ` : ''}${date}</div></div>
       <div class="brand">STUDYLIM<small>STUDY ABROAD</small></div></div>
-    ${programs.length ? `<table><thead><tr><th></th>${th('البرنامج والجامعة')}${th('الدرجة')}${th('اللغة')}${th('المدة')}${th('الرسوم السنوية')}</tr></thead><tbody>${rows}</tbody></table>` : ''}
+    ${programs.length ? `<table><thead><tr><th></th>${th('البرنامج والجامعة')}${th('الدرجة')}${th('اللغة')}${th('المدة')}${th('الرسوم')}</tr></thead><tbody>${rows}</tbody></table>` : ''}
     ${scholarships.length ? `<h2 style="font-size:13pt;margin:18px 0 0;color:#006E7B">${esc(t('المنح الدراسية'))}</h2><table><thead><tr><th></th>${th('المنحة والجامعة')}${th('الدرجة')}${th('اللغة')}${th('آخر موعد')}${th('الخصم والرسوم')}</tr></thead><tbody>${schRows}</tbody></table>` : ''}
-    <div class="foot">${esc(t('الأسعار سنوية بالدولار ما لم يُذكر غير ذلك، وقد تتغير حسب سياسة الجامعة وقت التسجيل.'))}<br/>
+    <div class="foot">${esc(t('رسوم البكالوريوس والدبلوم سنوية، ورسوم الماجستير والدكتوراه للبرنامج كله. وقد تتغير حسب سياسة الجامعة وقت التسجيل.'))}<br/>
       StudyLim — studylim.com · WhatsApp: +90 555 553 53 85 · info@studylim.com</div>
   </body></html>`;
 }
