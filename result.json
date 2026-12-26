@@ -1,0 +1,4914 @@
+{
+ "at": "2026-12-26T20:56:04.912Z",
+ "pages": {},
+ "search": {},
+ "pdf": {},
+ "assets": {
+  "studylim.com Script": {
+   "public, max-age=31536000, immutable | MISS": 215,
+   "public, max-age=31536000, immutable | HIT": 895,
+   "private, max-age=0, no-store, no-cache, must-revalidate, pos | -": 17
+  },
+  "studylim.com Stylesheet": {
+   "public, max-age=31536000, immutable | MISS": 2,
+   "public, max-age=31536000, immutable | HIT": 16
+  },
+  "studylim.com Font": {
+   "public, max-age=31536000 | HIT": 47,
+   "public, max-age=31536000 | MISS": 3
+  },
+  "studylim.com Image": {
+   "public, max-age=31536000 | HIT": 35,
+   "public, max-age=31536000 | MISS": 5,
+   "public, max-age=31536000, immutable | MISS": 3
+  },
+  "www.googletagmanager.com Script": {
+   "private, max-age=900 | -": 2
+  },
+  "challenges.cloudflare.com Script": {
+   "max-age=31536000, stale-if-error=10800, stale-while-revalida | -": 1
+  },
+  "scripts.clarity.ms Script": {
+   "public, max-age=86400 | -": 2
+  },
+  "ozipyhqaehqwobeorqjd.supabase.co Image": {
+   "public, max-age=31536000 | HIT": 21,
+   "public, max-age=3600 | HIT": 1
+  }
+ },
+ "cold": {
+  "home": {
+   "path": "/ar",
+   "err": null,
+   "idle": 6614,
+   "lcp": 1632,
+   "cls": 0.010133535369940662,
+   "el": "IMG ",
+   "url": "https://studylim.com/images/hero-student-400.webp",
+   "tbt": 1154,
+   "fcp": 1252,
+   "ttfb": 528,
+   "dom": 984,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Image": {
+     "n": 2,
+     "kb": 31
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Script": {
+     "n": 59,
+     "kb": 426
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 6,
+     "kb": 15
+    },
+    "Preflight": {
+     "n": 6,
+     "kb": 0
+    }
+   },
+   "kb": 621,
+   "reqs": 82,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a702fdaba945689d",
+     "t": "Script",
+     "kb": 19,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "MISS"
+    },
+    {
+     "u": "/assets/program-search-BkJEKfTa.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/uiCommonTranslations-Dphniaot.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-DRTDv5hK.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1060,
+   "js_used": 531,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 127
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 71
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 7
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a702fdaba945689d",
+     "total": 49,
+     "used": 33
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/agencyMarketing-DTn_OdGt.js",
+     "total": 12,
+     "used": 1
+    },
+    {
+     "url": "/assets/toaster-BwVQc_XY.js",
+     "total": 13,
+     "used": 4
+    }
+   ],
+   "api_n": 12,
+   "api": [
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 484,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 420,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 408,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/universities?select=id%2Cslug%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Ccity%2Cco",
+     "ms": 372,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/rpc/get_public_stats",
+     "ms": 368,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/majors?select=university_id%2Cprice%2Clanguage&university_id=in.%28289798df-4538-46ba-b8f7-13ca52332c97%2Cc7",
+     "ms": 193,
+     "kb": 5,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 103,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 62,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/majors?select=university_id%2Cprice%2Clanguage&university_id=in.%28289798df-4538-46ba-b8f7-13ca52332c97%2Cc71f6d2b-113f-4139-837e-7a51c3dac33e%2Cec34f622-f5a4",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/universities?select=id%2Cslug%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Ccity%2Ccountry%2Ccountry_slug%2Clogo_url%2Ccover_image_url&",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/rpc/get_public_stats",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/rpc/get_public_stats",
+    "SB:/rest/v1/universities?select=id%2Cslug%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Ccity%2Ccountry%2Ccountry_slug%2Clogo_url%2Ccover_image_url&",
+    "SB:/rest/v1/majors?select=university_id%2Cprice%2Clanguage&university_id=in.%28289798df-4538-46ba-b8f7-13ca52332c97%2Cc71f6d2b-113f-4139-837e-7a51c3dac33e%2Cec34f622-f5a4"
+   ],
+   "hosts": [
+    "studylim.com",
+    "static.cloudflareinsights.com",
+    "ozipyhqaehqwobeorqjd.supabase.co"
+   ],
+   "text": "✨ 56 جامعة شريكة في تركيا وقبرص\nرحلتك الأكاديمية تبدأ من تركيا\n\nاستشارة مجانية • 7,500+ تخصص • دعم بـ 7 لغات\n\nتواصل عبر واتساب\nتصفّح الجامعات\nتقييم 4.9/5 من الطلاب\nابحث عن جامعتك المناسبة\n\nاكتب التخصص أو الجامعة أو الاثنين معًا، بأي كتابة\n\nابحث عن تخصص أو جامعة\nبحث\nالأكثر طلبًا\nالطب\nطب الأسنان\nالصيدلة\nالتمريض\nالعلاج الطبيعي وإعادة التأهيل\nهندسة الحاسوب\nمساعد ستديليم\n\nمرحباً! 👋 كيف يمكنني مساعدتك في رحلتك التعليمية؟\n\nمتصل الآن\nواتساب\n\nمدعوم ببيانات ستديليم\n\nمرحباً! 👋 كيف يمكنني مساعدتك في رحلتك التعليمية؟\nما هي أفضل الجامعات في تركيا؟\nكم تكلفة دراسة الطب؟\nهل توجد منح دراسية؟\n0\nجامعة\n0+\nتخصص\n0\nلغات\n0\nدول\nلماذا StudyLim؟\n\nخيارك الأذكى للدراسة في تركيا\n\n🎓\nخبرة أكاديمية\n\nمنذ 2014 في الإرشاد الأكاديمي المتخصص\n\n💰\nخدمات مجانية 100%\n\nجميع خدماتنا الأساسية مجانية بالكامل\n\n🤝\nشركاء رسميون\n\nشراكات معتمدة مع الجامعات التركية\n\n🌍\nدعم بـ 7 لغات\n\nعربي، إنجليزي، تركي، روسي، فارسي، تركماني، أوزبكي\n\n📱\nمتابعة شخصية\n\nمستشار أكاديمي مخصص لكل طالب\n\n⚡\nرد سريع\n\nرد على استفسارك خلال ساعة واحدة\n\nجامعات مختارة بعناية\n\nأفضل الجامعات التركية الشريكة معنا\n\nجامعة البيروني\nاسطنبول\n87+\nتخصص\n$3,000\nمن\n2\nلغة\nعرض ملف الجامعة\nجامعة اسطنبول جيليشيم\nاسطنبول\n206+\nتخصص\n$3,000\nمن\n2\nلغة\nعرض ملف الجامعة\nجامعة اسطنبول ايدن\nاسطنبول\n291+\nتخصص\n$3,000\nمن\n4\nلغة\nعرض ملف الجامعة\nجامعة اسطنبول ميديبول\nاسطنبول\n127+\nتخصص\n$3,250\nمن\n3\nلغة\nعرض ملف الجامعة\nجامعة بهتشه شهير\nاسطنبول\n202+\nتخصص\n$3,500\nمن\n2\nلغة\nعرض ملف الجامعة\nجامعة اسطنبول أطلس\nاسطنبول\n87+\nتخصص\n$2,900\nمن\n2\nلغة\nعرض ملف الجامعة\nاستعرض كل الجامعات (56)\nالتخصصات الأكثر طلباً\n\nاختر من أبرز التخصصات المتاحة\n\nالصيدلة\nاستكشف →\nالطب\nاستكشف →\nطب الأسنان\nاستكشف →\nالهندسة\nاستكشف →\nعلوم الحاسوب\nاستكشف →\nالحقوق\nاستكشف →\nإدارة الأعمال\nاستكشف →\nالعمارة\nاستكشف →\nاستكشف كل التخصصات (7,500+)"
+  },
+  "programs": {
+   "path": "/ar/programs",
+   "err": null,
+   "idle": 6596,
+   "lcp": 800,
+   "cls": 0.0006750046722405272,
+   "el": "P ابحث في 7,500+ برنامج في 56 جامعة: السعر السنوي، ولغة الدراس",
+   "url": "",
+   "tbt": 292,
+   "fcp": 800,
+   "ttfb": 582,
+   "dom": 889,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 8
+    },
+    "Script": {
+     "n": 91,
+     "kb": 480
+    },
+    "Image": {
+     "n": 2,
+     "kb": 31
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 9,
+     "kb": 35
+    },
+    "Preflight": {
+     "n": 9,
+     "kb": 0
+    }
+   },
+   "kb": 696,
+   "reqs": 120,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "MISS"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "MISS"
+    },
+    {
+     "u": "/ar/programs",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a702fdeb18461135",
+     "t": "Script",
+     "kb": 19,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28country%2Ccity%29&o",
+     "t": "Fetch",
+     "kb": 19,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "MISS"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "MISS"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "MISS"
+    },
+    {
+     "u": "/assets/program-search-BkJEKfTa.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/uiCommonTranslations-Dphniaot.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1149,
+   "js_used": 544,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 131
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 70
+    },
+    {
+     "url": "/assets/select-di_5pdci.js",
+     "total": 22,
+     "used": 3
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "/assets/command-CyPqDpEn.js",
+     "total": 14,
+     "used": 1
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 11
+    }
+   ],
+   "api_n": 18,
+   "api": [
+    {
+     "url": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2C",
+     "ms": 609,
+     "kb": 19,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/majors?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cdescription%2Cdescript",
+     "ms": 462,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 433,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/majors?select=id&status=eq.open",
+     "ms": 408,
+     "kb": 1,
+     "st": 206
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fprograms&is_active=eq.true",
+     "ms": 405,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/rpc/get_public_stats",
+     "ms": 404,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 397,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 394,
+     "kb": 2,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28country%2Ccity%29&o",
+    "SB:/rest/v1/majors?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cdescription%2Cdescription_en%2Cdescription_tr%2Cdescription_ru%2Cdescrip",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/scholarship_programs?select=program_id%2Cscholarships%21inner%28id%2Cis_active%2Coriginal_price%2Cdiscounted_price%2Ccurrency%2Ctags%2Clanguage%29%2Cmajors%21",
+    "SB:/rest/v1/rpc/get_public_stats",
+    "SB:/rest/v1/majors?select=id&status=eq.open",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fprograms&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fprograms&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28country%2Ccity%29&o",
+    "SB:/rest/v1/rpc/get_public_stats",
+    "SB:/rest/v1/majors?select=id&status=eq.open",
+    "SB:/rest/v1/majors?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cdescription%2Cdescription_en%2Cdescription_tr%2Cdescription_ru%2Cdescrip",
+    "SB:/rest/v1/scholarship_programs?select=program_id%2Cscholarships%21inner%28id%2Cis_active%2Coriginal_price%2Cdiscounted_price%2Ccurrency%2Ctags%2Clanguage%29%2Cmajors%21"
+   ],
+   "hosts": [
+    "studylim.com",
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "static.cloudflareinsights.com"
+   ],
+   "text": "التخصصات والبرامج الدراسية\n\n7,560 برنامج مفتوح في 56 جامعة، بالأسعار والمنح\n\nابحث عن تخصص أو جامعة\nبحث\nفلاتر\nعليها منحة\nبكالوريوس\nماجستير\nدبلوم\nإنجليزي\nتركي\n\n7,534 برنامج\n\nتصدير PDF (7534)\nالترجمة الإنجليزية، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nالترجمة والتفسير باللغة الإنجليزية، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nبرنامج تطوير البرمجيات، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nاكتب تخصصك ومعدلك واحصل على عرضك بالمنح في دقيقة\n←\nعلاج النطق واللغة، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nالتغذية وعلم التغذية، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nالعلاج الوظيفي، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nالهندسة الكهربائية والإلكترونية، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nتنمية الطفل، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nعلم السمعيات، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nعلاج النطق واللغة، إنجليزي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nفن الطهي وفنون الطهي، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nالإرشاد والتوجيه النفسي، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$3,600\n$4,000\nفي السنة\nسجل الآن\nقارن\nالسابق\n1\n2\n3\n4\n5\nالتالي"
+  },
+  "blog": {
+   "path": "/ar/blog",
+   "err": null,
+   "idle": 5493,
+   "lcp": 4344,
+   "cls": 0.017536668089216327,
+   "el": "DIV ",
+   "url": "https://studylim.com/placeholder.svg",
+   "tbt": 211,
+   "fcp": 552,
+   "ttfb": 349,
+   "dom": 553,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Script": {
+     "n": 64,
+     "kb": 454
+    },
+    "Image": {
+     "n": 3,
+     "kb": 33
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 5,
+     "kb": 9
+    },
+    "Preflight": {
+     "n": 6,
+     "kb": 0
+    }
+   },
+   "kb": 644,
+   "reqs": 87,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-motion-RZI65Jqm.js",
+     "t": "Script",
+     "kb": 47,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/blog",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a702fe29aad5d539",
+     "t": "Script",
+     "kb": 19,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/uiCommonTranslations-Dphniaot.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-DRTDv5hK.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1148,
+   "js_used": 518,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 128
+    },
+    {
+     "url": "/assets/vendor-motion-RZI65Jqm.js",
+     "total": 124,
+     "used": 37
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 70
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 7
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a702fe29aad5d539",
+     "total": 47,
+     "used": 32
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    }
+   ],
+   "api_n": 11,
+   "api": [
+    {
+     "url": "SB:/rest/v1/articles?select=category&category=not.is.null",
+     "ms": 373,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fblog&is_active=eq.true",
+     "ms": 362,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 348,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 342,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 188,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fblog&is_active=eq.true",
+     "ms": 33,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 18,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 17,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/articles?select=category&category=not.is.null",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fblog&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fblog&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/articles?select=*%2Carticle_authors%28*%29&status=eq.published&order=published_at.desc",
+    "SB:/rest/v1/articles?select=category&category=not.is.null"
+   ],
+   "hosts": [
+    "studylim.com",
+    "static.cloudflareinsights.com",
+    "ozipyhqaehqwobeorqjd.supabase.co"
+   ],
+   "text": "تخطي إلى المحتوى\nالمدونة\nالمدونة\n\nمقالات ونصائح حول الدراسة في الخارج والجامعات والتخصصات\n\nالكل\nأدلة الدراسة\nأحدث المقالات\nأدلة الدراسة\nالجامعات التركية المعترف بها في سوريا 2027: كيف تتأكد وكيف تعادل شهادتك\n\nجامعات تركيا وقبرص الشمالية التي أعلنت وزارة التعليم العالي السورية الاعتراف بها، وشروط معادلة الشهادة، والأوراق الخمس المطلوبة.\n\nندى أحمد\n3\n26‏/12‏/2026\nأدلة الدراسة\nالأوراق المطلوبة للتسجيل في الجامعات التركية الخاصة 2027\n\nما تحتاجه عند التقديم، وما تحتاجه عند التسجيل بعد الوصول، وكيف تصدّق شهادتك حسب بلدك.\n\nندى أحمد\n3\n26‏/12‏/2026\nأدلة الدراسة\nالمنح في الجامعات التركية الخاصة 2027: ماذا تغطي وكيف تدفع؟\n\nسعر المنحة يغطي كل سنوات التخصص ويُدفع مرة واحدة. تعرف على ما يشمله، وما لا يشمله، ومتى يكون أوفر من الدفع السنوي.\n\nندى أحمد\n3\n26‏/12‏/2026\nأدلة الدراسة\nالإقامة الطلابية في تركيا 2027: الأوراق والخطوات والمواعيد\n\nأوراق إقامة الطالب في تركيا، وخطوات التقديم، والمواعيد التي لا تتجاوزها، من موقع إدارة الهجرة التركية.\n\nندى أحمد\n2\n26‏/12‏/2026\nأدلة الدراسة\nالدراسة في تركيا أم قبرص الشمالية؟ مقارنة 2027\n\nمقارنة الأسعار والاعتراف واللغة والحياة بين جامعات إسطنبول وقبرص الشمالية، ومتى يناسبك كل اختيار.\n\nندى أحمد\n7\n26‏/12‏/2026\nأدلة الدراسة\nسنة اللغة في تركيا 2027: السعر والمدة ومن يُعفى منها\n\nأسعار سنة اللغة في 8 جامعات، والفرق بين التركية والإنجليزية، وطرق الإعفاء.\n\nندى أحمد\n10\n26‏/12‏/2026\nأدلة الدراسة\nالقبول في الجامعات التركية الخاصة حسب المعدل 2027\n\nالحد الأدنى للتقديم، وما الذي يغيره المعدل فعلًا، وأسعار 10 تخصصات مطلوبة في الجامعات التركية الخاصة.\n\nمحمود الخزرجي\n8\n26‏/12‏/2026\nأدلة الدراسة\nدراسة الهندسة في تركيا 2027: أسعار كل التخصصات الهندسية\n\nأسعار كل تخصص هندسي في الجامعات التركية الخاصة، وأسعار هندسة الحاسوب جامعة بجامعة بالتركية والإنجليزية.\n\nمحمود الخزرجي\n12\n26‏/12‏/2026\nأدلة الدراسة\nشروط دراسة الصيدلة في تركيا 2027: المعدل واللغة والتكلفة\n\nالمعدل المطلوب، ولغة الدراسة، والأوراق، والتكلفة حتى التخرج، والفرق بين الصيدلة والطب وطب الأسنان.\n\nندى أحمد\n90\n17‏/12‏/2026\nأدلة الدراسة\nتكاليف الدراسة في تركيا 2027: الرسوم حسب التخصص والجامعة\n\nالرسوم السنوية لكل تخصص في الجامعات التركية الخاصة، وأسعار الجامعات جنبًا إلى جنب، والإجمالي حتى التخرج، والسكن والمعيشة.\n\nمحمود الخزرجي\n78\n16‏/12‏/2026\nأدلة الدراسة\nدليل أفضل التخصصات الطبية في تركيا 2027\n\nتعرف على أفضل التخصصات الطبية في تركيا لعام 2027/2028، واكتشف الشروط والتكاليف وأهم الجامعات التركية. احصل على استشارتك المجانية الآن من StudyLim وابدأ رحلتك.\n\nندى أحمد\n85\n16‏/12‏/2026\nأدلة الدراسة\nشروط دراسة طب الأسنان في تركيا 2027: المعدل واللغة والتكلفة\n\nالمعدل المطلوب، ولغة الدراسة، والأوراق، والتكلفة حتى ا"
+  },
+  "about": {
+   "path": "/ar/about",
+   "err": null,
+   "idle": 5693,
+   "lcp": 4608,
+   "cls": 0.0002653525756211848,
+   "el": "DIV ",
+   "url": "https://studylim.com/placeholder.svg",
+   "tbt": 204,
+   "fcp": 776,
+   "ttfb": 514,
+   "dom": 564,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Image": {
+     "n": 3,
+     "kb": 33
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Script": {
+     "n": 60,
+     "kb": 453
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 4,
+     "kb": 8
+    },
+    "Preflight": {
+     "n": 4,
+     "kb": 0
+    }
+   },
+   "kb": 643,
+   "reqs": 80,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-motion-RZI65Jqm.js",
+     "t": "Script",
+     "kb": 47,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/about",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a702fe616f17ffd4",
+     "t": "Script",
+     "kb": 17,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/uiCommonTranslations-Dphniaot.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-DRTDv5hK.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1148,
+   "js_used": 520,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 127
+    },
+    {
+     "url": "/assets/vendor-motion-RZI65Jqm.js",
+     "total": 124,
+     "used": 37
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 70
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 5
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a702fe616f17ffd4",
+     "total": 43,
+     "used": 29
+    }
+   ],
+   "api_n": 8,
+   "api": [
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fabout&is_active=eq.true",
+     "ms": 671,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 390,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 373,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 364,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fabout&is_active=eq.true",
+     "ms": 50,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 24,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 19,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 11,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fabout&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fabout&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc"
+   ],
+   "hosts": [
+    "studylim.com",
+    "static.cloudflareinsights.com",
+    "ozipyhqaehqwobeorqjd.supabase.co"
+   ],
+   "text": "StudyLim\nمن نحن\n\nStudyLim منصة للطلاب العرب الذين يريدون الدراسة في الجامعات الخاصة في تركيا وقبرص الشمالية. بدأنا عام 2014، ومكتبنا في إسطنبول.\n\nجامعة خاصة\n56\nبرنامج دراسي\n7,500+\nنساعد الطلاب منذ\n2014\nماذا نقدم للطالب؟\nأسعار واضحة\n\nكل برنامج في الموقع له صفحة فيها سعره المعلن، وسعره بعد الخصم أو بالدفع النقدي، ولغة الدراسة وعدد السنوات.\n\nتقديم مجاني\n\nنراجع أوراقك ونرسل طلبك إلى الجامعة ونتابع الرد. لا يدفع الطالب شيئًا مقابل هذه الخدمة.\n\nالمنح\n\nسعر واحد يغطي كل سنوات الدراسة في برامج محددة، وعدد المقاعد محدود. تجد الشروط وآخر موعد في صفحة كل منحة.\n\nبعد القبول\n\nنساعدك في التسجيل في الجامعة، والسكن الطلابي، وملف الإقامة.\n\nالشركة\n\nتدير StudyLim شركة İNGAZ DANIŞMANLIK İÇ VE DIŞ TİCARET LİMİTED ŞİRKETİ، المسجلة في تركيا منذ 2019.\n\nعنوان المكتب: İkitelli OSB, Atatürk Bulvarı No:50, Kat:1, Ofis:7, Başakşehir / İstanbul\nنحن وكيل معتمد لدى هذه الجامعات:\nجامعة البيروني\nجامعة اسطنبول ايدن\nجامعة اسطنبول جيليشيم\nجامعة اسطنبول أطلس\nجامعة بيكينت\nمن يكتب المحتوى؟\n\nمحمود الخزرجي، مؤسس StudyLim، وندى أحمد، مستشارة تعليمية. أسعار البرامج والمنح في الصفحات تأتي من نظام StudyLim مباشرة.\n\nاسألنا عن تخصصك\nسجل الآن\nتواصل معنا على واتساب"
+  },
+  "contact": {
+   "path": "/ar/contact",
+   "err": null,
+   "idle": 6167,
+   "lcp": 4724,
+   "cls": 0.0011132161990394622,
+   "el": "DIV ",
+   "url": "https://studylim.com/placeholder.svg",
+   "tbt": 218,
+   "fcp": 792,
+   "ttfb": 520,
+   "dom": 635,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Image": {
+     "n": 3,
+     "kb": 33
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Script": {
+     "n": 64,
+     "kb": 494
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 4,
+     "kb": 8
+    },
+    "Preflight": {
+     "n": 4,
+     "kb": 0
+    }
+   },
+   "kb": 684,
+   "reqs": 84,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-motion-RZI65Jqm.js",
+     "t": "Script",
+     "kb": 47,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-forms-DlrmxuMy.js",
+     "t": "Script",
+     "kb": 25,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/ar/contact",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a702fe9ad8679bf6",
+     "t": "Script",
+     "kb": 18,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/ContactPage-BTAHNNnE.js",
+     "t": "Script",
+     "kb": 14,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1261,
+   "js_used": 566,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 128
+    },
+    {
+     "url": "/assets/vendor-motion-RZI65Jqm.js",
+     "total": 124,
+     "used": 37
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 71
+    },
+    {
+     "url": "/assets/vendor-forms-DlrmxuMy.js",
+     "total": 76,
+     "used": 9
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 5
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    }
+   ],
+   "api_n": 8,
+   "api": [
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fcontact&is_active=eq.true",
+     "ms": 704,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 393,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 377,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 195,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fcontact&is_active=eq.true",
+     "ms": 43,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 28,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 26,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 21,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fcontact&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fcontact&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc"
+   ],
+   "hosts": [
+    "studylim.com",
+    "static.cloudflareinsights.com",
+    "ozipyhqaehqwobeorqjd.supabase.co"
+   ],
+   "text": "تخطي إلى المحتوى\nالرئيسية\nتواصل معنا\nتواصل معنا\nتواصل معنا\n\nفريقنا جاهز للإجابة على أسئلتك ومساعدتك في اختيار أفضل برنامج دراسي يناسبك.\n\nواتساب\n\nالرد الفوري عبر واتساب\n\n+905555535385\n\nاتصل بنا\n\nتحدث مباشرة مع مستشار\n\n+905555535385\n\nالبريد الإلكتروني\n\nراسلنا في أي وقت\n\ninfo@studylim.com\n\nأرسل لنا رسالة\n\nسنرد عليك خلال 24 ساعة في أيام العمل.\n\nالاسم الكامل *\nرقم الهاتف / واتساب *\nالبريد الإلكتروني\nالتخصص أو البلد المهتم به\nرسالتك\n\n0/1000\n\nإرسال الرسالة\nمعلومات التواصل\n\nمكتبنا\n\nİkitelli OSB, Atatürk Bulvarı No:50, Kat:1, Ofis:7, Başakşehir / İstanbul\n\nساعات العمل\n\nالإثنين - السبت: 9:00 ص - 7:00 م\n\n+905555535385\ninfo@studylim.com\n\nتابعنا\n\nموقعنا على الخريطة\nافتح في خرائط جوجل\nأسئلة شائعة\nمتى يصلني الرد؟\nهل الاستشارة والتقديم مجانيان؟\nماذا أرسل حتى تعطوني سعرًا صحيحًا؟\nهل يمكنني زيارة المكتب؟\nبأي لغة تردون؟\nجاهز لبدء رحلتك الدراسية؟\n\nاملأ نموذج التقديم السريع وسنتواصل معك خلال ساعات.\n\nابدأ التقديم الآن\nهل أنت وكيل تعليمي؟\n\nانضم لشبكة StudyLim وابدأ كسب العمولات اليوم\n\nانضم كشريك\nتحدث معنا\nستديليم | الدراسة في تركيا – الجامعات، التخصصات والمنح\n\nStudyLim منصتك المتكاملة للدراسة في تركيا. قارن بين الجامعات، استكشف التخصصات والمنح الدراسية، واحصل على استشارة مجانية للتقديم بثقة.\n\nاشترك بالنشرة البريدية\n\nاحصل على آخر المنح والقبولات الجامعية أسبوعياً\n\nروابط سريعة\nمن نحن\nالجامعات\nالتخصصات\nالمنح الدراسية\nالمدونة\nقدّم الآن\nتتبع طلبك\nبوابة الوكلاء\nالشركاء\nمن نحن\nلماذا StudyLim\nانضم إلى شركاء StudyLim\nدخول الشركاء\nالدراسة في\n🇹🇷\nتركيا\n🇲🇾\nماليزيا\n🇨🇾\nقبرص الشمالية\n🇪🇬\nمصر\n🇯🇴\nالأردن\nأسعار التخصصات\nالطب\nطب الأسنان\nالصيدلة\nالتمريض\nالعلاج الطبيعي\nعلم النفس\nهندسة الحاسوب\nهندسة البرمجيات\nتواصل معنا\n+905555535385\ninfo@studylim.com\nإسطنبول، تركيا\nاللغة\n🇸🇦 العربية\n🇬🇧 English\n🇹🇷 Türkçe\n🇷🇺 Русский\n🇮🇷 فارسی\n🇹🇲 Türkmen\n🇺🇿 O'zbek\n56 جامعة شريكة\nوكالة معتمدة رسمياً\nدفع آمن SSL\nتقييم 4.9/5\n\nوكيل معتمد لجامعات: بيروني، إسطنبول آيدن، جيليشيم، أطلس، بيكنت\n\nStudyLim تتبع شركة İNGAZ DANIŞMANLIK İÇ VE DIŞ TİCARET LİMİTED ŞİRKETİ · İkitelli OSB, Atatürk Bulvarı No:50 Kat:1 Ofis:7, Başakşehir / İstanbul\n\n© 2026 ستديليم | الدراسة في تركيا – الجامعات، التخصصات والمنح . جميع الحقوق محفوظة.\n\nسياسة الخصوصية\nالشروط والأحكام\nسياسة الخصوصية\nشروط الاستخدام\nحذف الحساب"
+  },
+  "track": {
+   "path": "/ar/track",
+   "err": null,
+   "idle": 5385,
+   "lcp": 4372,
+   "cls": 0.0003541759895503073,
+   "el": "P اكتب رقم واتساب المسجّل عندنا، ونرسل لك رابط ملفك عليه.",
+   "url": "",
+   "tbt": 179,
+   "fcp": 576,
+   "ttfb": 321,
+   "dom": 490,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Image": {
+     "n": 3,
+     "kb": 36
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Script": {
+     "n": 61,
+     "kb": 495
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Preflight": {
+     "n": 4,
+     "kb": 0
+    },
+    "Fetch": {
+     "n": 4,
+     "kb": 8
+    }
+   },
+   "kb": 689,
+   "reqs": 81,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-motion-RZI65Jqm.js",
+     "t": "Script",
+     "kb": 47,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/i18n-agency-VSSfiY1g.js",
+     "t": "Script",
+     "kb": 27,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/ar/track",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/assets/vendor-date-fns-ChfyJV_f.js",
+     "t": "Script",
+     "kb": 18,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a702fed6aebe771e",
+     "t": "Script",
+     "kb": 17,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    }
+   ],
+   "js_total": 1256,
+   "js_used": 553,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 128
+    },
+    {
+     "url": "/assets/vendor-motion-RZI65Jqm.js",
+     "total": 124,
+     "used": 39
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 69
+    },
+    {
+     "url": "/assets/i18n-agency-VSSfiY1g.js",
+     "total": 51,
+     "used": 2
+    },
+    {
+     "url": "/assets/TrackApplication-PbjzPH-D.js",
+     "total": 34,
+     "used": 10
+    },
+    {
+     "url": "/assets/vendor-date-fns-ChfyJV_f.js",
+     "total": 58,
+     "used": 35
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 5
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    }
+   ],
+   "api_n": 8,
+   "api": [
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Ftrack&is_active=eq.true",
+     "ms": 613,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 382,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 239,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 199,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Ftrack&is_active=eq.true",
+     "ms": 37,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 27,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 17,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 9,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Ftrack&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Ftrack&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc"
+   ],
+   "hosts": [
+    "studylim.com",
+    "static.cloudflareinsights.com",
+    "ozipyhqaehqwobeorqjd.supabase.co"
+   ],
+   "text": "تخطي إلى المحتوى\nتتبع طلبك\n\nأدخل كود تتبع الملف أو رقم التقديم الموجود في رسالتنا لك\n\nليس معك الرابط أو الكود؟\n\nاكتب رقم واتساب المسجّل عندنا، ونرسل لك رابط ملفك عليه.\n\nرقم واتساب مع مفتاح الدولة\nأرسل الرابط\nهل أنت وكيل تعليمي؟\n\nانضم لشبكة StudyLim وابدأ كسب العمولات اليوم\n\nانضم كشريك\nتحدث معنا\nستديليم | الدراسة في تركيا – الجامعات، التخصصات والمنح\n\nStudyLim منصتك المتكاملة للدراسة في تركيا. قارن بين الجامعات، استكشف التخصصات والمنح الدراسية، واحصل على استشارة مجانية للتقديم بثقة.\n\nاشترك بالنشرة البريدية\n\nاحصل على آخر المنح والقبولات الجامعية أسبوعياً\n\nروابط سريعة\nمن نحن\nالجامعات\nالتخصصات\nالمنح الدراسية\nالمدونة\nقدّم الآن\nتتبع طلبك\nبوابة الوكلاء\nالشركاء\nمن نحن\nلماذا StudyLim\nانضم إلى شركاء StudyLim\nدخول الشركاء\nالدراسة في\n🇹🇷\nتركيا\n🇲🇾\nماليزيا\n🇨🇾\nقبرص الشمالية\n🇪🇬\nمصر\n🇯🇴\nالأردن\nأسعار التخصصات\nالطب\nطب الأسنان\nالصيدلة\nالتمريض\nالعلاج الطبيعي\nعلم النفس\nهندسة الحاسوب\nهندسة البرمجيات\nتواصل معنا\n+905555535385\ninfo@studylim.com\nإسطنبول، تركيا\nاللغة\n🇸🇦 العربية\n🇬🇧 English\n🇹🇷 Türkçe\n🇷🇺 Русский\n🇮🇷 فارسی\n🇹🇲 Türkmen\n🇺🇿 O'zbek\n56 جامعة شريكة\nوكالة معتمدة رسمياً\nدفع آمن SSL\nتقييم 4.9/5\n\nوكيل معتمد لجامعات: بيروني، إسطنبول آيدن، جيليشيم، أطلس، بيكنت\n\nStudyLim تتبع شركة İNGAZ DANIŞMANLIK İÇ VE DIŞ TİCARET LİMİTED ŞİRKETİ · İkitelli OSB, Atatürk Bulvarı No:50 Kat:1 Ofis:7, Başakşehir / İstanbul\n\n© 2026 ستديليم | الدراسة في تركيا – الجامعات، التخصصات والمنح . جميع الحقوق محفوظة.\n\nسياسة الخصوصية\nالشروط والأحكام\nسياسة الخصوصية\nشروط الاستخدام\nحذف الحساب"
+  },
+  "apply": {
+   "path": "/ar/apply",
+   "err": null,
+   "idle": 8623,
+   "lcp": 476,
+   "cls": 0.004579803595998201,
+   "el": "H2 تقديم طلب الدراسة",
+   "url": "",
+   "tbt": 237,
+   "fcp": 476,
+   "ttfb": 260,
+   "dom": 548,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Script": {
+     "n": 87,
+     "kb": 701
+    },
+    "Image": {
+     "n": 4,
+     "kb": 37
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 6,
+     "kb": 28
+    },
+    "Preflight": {
+     "n": 5,
+     "kb": 0
+    }
+   },
+   "kb": 915,
+   "reqs": 111,
+   "heavy": [
+    {
+     "u": "https://www.googletagmanager.com/gtm.js?id=GTM-5DCTT997",
+     "t": "Script",
+     "kb": 157,
+     "cc": "private, max-age=900",
+     "ce": "zstd"
+    },
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "https://challenges.cloudflare.com/turnstile/v0/g/17ee31ac63b7/api.js",
+     "t": "Script",
+     "kb": 29,
+     "cc": "max-age=31536000, stale-if-error=10800, stale-while-revalida",
+     "ce": "br"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/i18n-agency-VSSfiY1g.js",
+     "t": "Script",
+     "kb": 27,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "https://scripts.clarity.ms/0.8.82-beta/clarity.js",
+     "t": "Script",
+     "kb": 25,
+     "cc": "public, max-age=86400",
+     "ce": "br"
+    },
+    {
+     "u": "/ar/apply",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a702ff0e298cf643",
+     "t": "Script",
+     "kb": 19,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28country%2Ccity%29&o",
+     "t": "Fetch",
+     "kb": 19,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1790,
+   "js_used": 721,
+   "js": [
+    {
+     "url": "https://www.googletagmanager.com/gtm.js?id=GTM-5DCTT997",
+     "total": 444,
+     "used": 122
+    },
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 129
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 71
+    },
+    {
+     "url": "https://challenges.cloudflare.com/turnstile/v0/api.js",
+     "total": 89,
+     "used": 33
+    },
+    {
+     "url": "/assets/i18n-agency-VSSfiY1g.js",
+     "total": 51,
+     "used": 8
+    },
+    {
+     "url": "https://scripts.clarity.ms/0.8.82-beta/clarity.js",
+     "total": 72,
+     "used": 34
+    },
+    {
+     "url": "/assets/ApplyWizard-DozyxUyQ.js",
+     "total": 38,
+     "used": 16
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 5
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    }
+   ],
+   "api_n": 11,
+   "api": [
+    {
+     "url": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2C",
+     "ms": 620,
+     "kb": 19,
+     "st": 200
+    },
+    {
+     "url": "SB:/functions/v1/apply-wizard-capture/healthz",
+     "ms": 518,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 226,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 207,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fapply&is_active=eq.true",
+     "ms": 201,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 200,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 58,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fapply&is_active=eq.true",
+     "ms": 33,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28country%2Ccity%29&o",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/functions/v1/apply-wizard-capture/healthz",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fapply&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fapply&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28country%2Ccity%29&o"
+   ],
+   "hosts": [
+    "www.googletagmanager.com",
+    "studylim.com",
+    "challenges.cloudflare.com",
+    "scripts.clarity.ms",
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "static.cloudflareinsights.com",
+    "www.clarity.ms",
+    "c.clarity.ms"
+   ],
+   "text": "تقديم طلب الدراسة\n\nاملأ البيانات التالية للتقديم على برنامج دراسي\n\nالمعلومات الأساسية\n1 / 5\n\nالمعلومات الأساسية\n\nأدخل بياناتك الشخصية للتواصل\n\nنوع الطالب *\nطالب جديد\nطالب محول\nالاسم الكامل *\nالبريد الإلكتروني\nرقم الهاتف *\nرقم الواتساب\nالتالي"
+  },
+  "uni": {
+   "path": "/ar/universities/turkey/biruni-university",
+   "err": null,
+   "idle": 6621,
+   "lcp": 2848,
+   "cls": 0.001966112469828413,
+   "el": "H2 الدراسة في جامعة البيروني",
+   "url": "",
+   "tbt": 424,
+   "fcp": 1364,
+   "ttfb": 277,
+   "dom": 1694,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Preflight": {
+     "n": 11,
+     "kb": 0
+    },
+    "Script": {
+     "n": 97,
+     "kb": 535
+    },
+    "Fetch": {
+     "n": 11,
+     "kb": 61
+    },
+    "Image": {
+     "n": 4,
+     "kb": 47
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Stylesheet": {
+     "n": 2,
+     "kb": 44
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    }
+   },
+   "kb": 793,
+   "reqs": 133,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/WidgetRenderer-DyoOYytt.js",
+     "t": "Script",
+     "kb": 28,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "SB:/rest/v1/universities?select=*,majors:majors!majors_university_id_fkey(id,name,name_en,name_tr,name_ru,name_fa,name_tk,name_uz,degree,duration,language,price,discounte",
+     "t": "Fetch",
+     "kb": 26,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/ar/universities/turkey/biruni-university",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a702ff5a0a473443",
+     "t": "Script",
+     "kb": 19,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/rest/v1/university_extended_info?select=id%2Cuniversity_id%2Cimportant_dates%2Crequired_documents%2Clanguage_requirements%2Cpayment_policy%2Cregistration_policy%2Cadm",
+     "t": "Fetch",
+     "kb": 16,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    }
+   ],
+   "js_total": 1290,
+   "js_used": 612,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 133
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 72
+    },
+    {
+     "url": "/assets/WidgetRenderer-DyoOYytt.js",
+     "total": 77,
+     "used": 14
+    },
+    {
+     "url": "/assets/select-di_5pdci.js",
+     "total": 22,
+     "used": 3
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 8
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    }
+   ],
+   "api_n": 22,
+   "api": [
+    {
+     "url": "SB:/rest/v1/universities?select=*,majors:majors!majors_university_id_fkey(id,name,name_en,name_tr,name_ru,name_fa,name_t",
+     "ms": 2451,
+     "kb": 26,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/university_extended_info?select=id%2Cuniversity_id%2Cimportant_dates%2Crequired_documents%2Clanguage_require",
+     "ms": 534,
+     "kb": 16,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/articles?select=id%2Ctitle%2Ctitle_en%2Cslug%2Ccover_image_url%2Cexcerpt%2Cpublished_at%2Ccategory&status=eq",
+     "ms": 393,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 363,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/pages?select=*&id=eq.63a347a9-7b25-490b-b1a5-eeebaf5acc4f",
+     "ms": 349,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_pages?select=*&entity_type=eq.university&entity_id=eq.c71f6d2b-113f-4139-837e-7a51c3dac33e",
+     "ms": 254,
+     "kb": 3,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Funiversities%2Fturkey%2Fbiruni-university&is_active=eq",
+     "ms": 250,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 241,
+     "kb": 4,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/universities?select=*,majors:majors!majors_university_id_fkey(id,name,name_en,name_tr,name_ru,name_fa,name_tk,name_uz,degree,duration,language,price,discounte",
+    "SB:/rest/v1/university_extended_info?select=id%2Cuniversity_id%2Cimportant_dates%2Crequired_documents%2Clanguage_requirements%2Cpayment_policy%2Cregistration_policy%2Cadm",
+    "SB:/rest/v1/pages?select=*&id=eq.63a347a9-7b25-490b-b1a5-eeebaf5acc4f",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/seo_pages?select=*&entity_type=eq.university&entity_id=eq.c71f6d2b-113f-4139-837e-7a51c3dac33e",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/scholarship_programs?select=program_id%2Cscholarships%21inner%28id%2Cis_active%2Coriginal_price%2Cdiscounted_price%2Ccurrency%2Ctags%2Clanguage%29%2Cmajors%21",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/articles?select=id%2Ctitle%2Ctitle_en%2Cslug%2Ccover_image_url%2Cexcerpt%2Cpublished_at%2Ccategory&status=eq.published&or=%28title.ilike.%25%D8%AC%D8%A7%D9%85",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Funiversities%2Fturkey%2Fbiruni-university&is_active=eq.true",
+    "SB:/rest/v1/university_gallery?select=*&university_id=eq.c71f6d2b-113f-4139-837e-7a51c3dac33e&order=sort_order.asc",
+    "SB:/rest/v1/universities?select=*,majors:majors!majors_university_id_fkey(id,name,name_en,name_tr,name_ru,name_fa,name_tk,name_uz,degree,duration,language,price,discounte",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Funiversities%2Fturkey%2Fbiruni-university&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/university_gallery?select=*&university_id=eq.c71f6d2b-113f-4139-837e-7a51c3dac33e&order=sort_order.asc",
+    "SB:/rest/v1/university_extended_info?select=id%2Cuniversity_id%2Cimportant_dates%2Crequired_documents%2Clanguage_requirements%2Cpayment_policy%2Cregistration_policy%2Cadm",
+    "SB:/rest/v1/articles?select=id%2Ctitle%2Ctitle_en%2Cslug%2Ccover_image_url%2Cexcerpt%2Cpublished_at%2Ccategory&status=eq.published&or=%28title.ilike.%25%D8%AC%D8%A7%D9%85",
+    "SB:/rest/v1/pages?select=*&id=eq.63a347a9-7b25-490b-b1a5-eeebaf5acc4f",
+    "SB:/rest/v1/seo_pages?select=*&entity_type=eq.university&entity_id=eq.c71f6d2b-113f-4139-837e-7a51c3dac33e",
+    "SB:/rest/v1/scholarship_programs?select=program_id%2Cscholarships%21inner%28id%2Cis_active%2Coriginal_price%2Cdiscounted_price%2Ccurrency%2Ctags%2Clanguage%29%2Cmajors%21"
+   ],
+   "hosts": [
+    "studylim.com",
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "static.cloudflareinsights.com"
+   ],
+   "text": "الرئيسية\nالجامعات\nجامعة البيروني\nالدراسة في جامعة البيروني\n\nاسطنبول، تركيا\n\n113 برنامج متاح · لغة الدراسة: تركي وإنجليزي · تأسست عام 2014\n\nالمنح تبدأ من\n$22,000\nلكل سنوات الدراسة\nالرسوم تبدأ من\n$2,500\nفي السنة بدون منحة\nسجل الآن\nWhatsApp\nأضف للمقارنة\nالموقع الرسمي\nالبرامج الدراسية\nالتعريف بالجامعة\nالمنح المتاحة\nالسكن الجامعي\nالحرم الجامعي\nاعترافات\nالحياة الطلابية\nبكالوريوس (39)\nدبلوم (26)\nماجستير مع أطروحة (22)\nماجستير بدون أطروحة (8)\nدكتوراه (18)\nتركي\nإنجليزي\nالطب، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 6 سنوات\n$17,100\n$19,000\nفي السنة بدون منحة\n\nسعر المنحة، لكل سنوات الدراسة\n$51,000\n\nبدلًا من $102,000سنة اللغة لمن يحتاجها: $1,600\n\nسجل الآن\nقارن\nالطب، إنجليزي\nجامعة البيروني، اسطنبول\nبكالوريوس، 6 سنوات\n$18,900\n$21,000\nفي السنة بدون منحة\n\nسعر المنحة، لكل سنوات الدراسة\n$60,000\n\nبدلًا من $120,000سنة اللغة لمن يحتاجها: $6,000\n\nسجل الآن\nقارن\nطب الأسنان، إنجليزي\nجامعة البيروني، اسطنبول\nبكالوريوس، 5 سنوات\n$18,900\n$21,000\nفي السنة بدون منحة\n\nسعر المنحة، لكل سنوات الدراسة\n$51,000\n\nبدلًا من $102,000سنة اللغة لمن يحتاجها: $6,000\n\nسجل الآن\nقارن\nطب الأسنان، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 5 سنوات\n$17,100\n$19,000\nفي السنة بدون منحة\n\nسعر المنحة، لكل سنوات الدراسة\n$48,000\n\nبدلًا من $96,000سنة اللغة لمن يحتاجها: $1,600\n\nسجل الآن\nقارن\nالصيدلة، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 5 سنوات\n$9,000\n$10,000\nفي السنة بدون منحة\n\nسعر المنحة، لكل سنوات الدراسة\n$22,000\n\nبدلًا من $44,000سنة اللغة لمن يحتاجها: $1,600\n\nسجل الآن\nقارن\nالصيدلة، إنجليزي\nجامعة البيروني، اسطنبول\nبكالوريوس، 5 سنوات\n$10,800\n$12,000\nفي السنة بدون منحة\n\nسعر المنحة، لكل سنوات الدراسة\n$24,000\n\nبدلًا من $48,000سنة اللغة لمن يحتاجها: $6,000\n\nسجل الآن\nقارن\nالتمريض، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$4,500\n$5,000\nفي السنة\nسجل الآن\nقارن\nالتمريض، إنجليزي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$4,500\n$5,000\nفي السنة\nسجل الآن\nقارن\nالعلاج الطبيعي وإعادة التأهيل، تركي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$4,500\n$5,000\nفي السنة\nسجل الآن\nقارن\nالعلاج الطبيعي وإعادة التأهيل، إنجليزي\nجامعة البيروني، اسطنبول\nبكالوريوس، 4 سنوات\n$4,500\n$5,000\nفي السنة\nسجل الآن\nقارن\nاعرض المزيد (29)"
+  },
+  "unis": {
+   "path": "/ar/universities",
+   "err": null,
+   "idle": 14020,
+   "lcp": 4840,
+   "cls": 0.004810253625989809,
+   "el": "DIV ",
+   "url": "https://studylim.com/placeholder.svg",
+   "tbt": 363,
+   "fcp": 692,
+   "ttfb": 483,
+   "dom": 1190,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Script": {
+     "n": 83,
+     "kb": 684
+    },
+    "Image": {
+     "n": 12,
+     "kb": 812
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 4,
+     "kb": 3
+    },
+    "Fetch": {
+     "n": 15,
+     "kb": 368
+    },
+    "Preflight": {
+     "n": 14,
+     "kb": 0
+    }
+   },
+   "kb": 2014,
+   "reqs": 135,
+   "heavy": [
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770984461177.webp",
+     "t": "Image",
+     "kb": 235,
+     "cc": "public, max-age=3600",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770813484479.webp",
+     "t": "Image",
+     "kb": 203,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "https://www.googletagmanager.com/gtm.js?id=GTM-5DCTT997",
+     "t": "Script",
+     "kb": 157,
+     "cc": "private, max-age=900",
+     "ce": "zstd"
+    },
+    {
+     "u": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28department%2Cfacult",
+     "t": "Fetch",
+     "kb": 142,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28department%2Cfacult",
+     "t": "Fetch",
+     "kb": 127,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770028339837.webp",
+     "t": "Image",
+     "kb": 102,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770028344504.webp",
+     "t": "Image",
+     "kb": 101,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1769368230807.webp",
+     "t": "Image",
+     "kb": 90,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-motion-RZI65Jqm.js",
+     "t": "Script",
+     "kb": 47,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "SB:/rest/v1/majors?select=university_id%2Cname%2Cdegree%2Clanguage%2Cfaculty%2Cprice%2Cdiscounted_price",
+     "t": "Fetch",
+     "kb": 42,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    }
+   ],
+   "js_total": 1755,
+   "js_used": 802,
+   "js": [
+    {
+     "url": "https://www.googletagmanager.com/gtm.js?id=GTM-5DCTT997",
+     "total": 444,
+     "used": 188
+    },
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 130
+    },
+    {
+     "url": "/assets/vendor-motion-RZI65Jqm.js",
+     "total": 124,
+     "used": 41
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 73
+    },
+    {
+     "url": "https://scripts.clarity.ms/0.8.82-beta/clarity.js",
+     "total": 72,
+     "used": 39
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 7
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a702ff98feb1984a",
+     "total": 47,
+     "used": 32
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    }
+   ],
+   "api_n": 27,
+   "api": [
+    {
+     "url": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2C",
+     "ms": 4529,
+     "kb": 127,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2C",
+     "ms": 2550,
+     "kb": 142,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/majors?select=university_id%2Cname%2Cdegree%2Clanguage%2Cfaculty%2Cprice%2Cdiscounted_price",
+     "ms": 844,
+     "kb": 42,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2C",
+     "ms": 767,
+     "kb": 19,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/rpc/get_public_stats",
+     "ms": 430,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/universities?select=*&order=name.asc",
+     "ms": 380,
+     "kb": 13,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/ai_major_synonyms?select=base_major%2Csynonyms&is_active=eq.true",
+     "ms": 256,
+     "kb": 13,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cslug%2Ccountry%2",
+     "ms": 249,
+     "kb": 2,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28department%2Cfacult",
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28department%2Cfacult",
+    "SB:/rest/v1/majors?select=university_id%2Cname%2Cdegree%2Clanguage%2Cfaculty%2Cprice%2Cdiscounted_price",
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28country%2Ccity%29&o",
+    "SB:/rest/v1/universities?select=*&order=name.asc",
+    "SB:/rest/v1/ai_major_synonyms?select=base_major%2Csynonyms&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/majors?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cdegree%2Cdepartment%2Cuniversity%3Auniversities%21majors_university_id_f",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cslug%2Ccountry%2Ccountry_slug%2Ccity&limit=6",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/rpc/get_public_stats",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Funiversities&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Funiversities&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/rpc/get_public_stats",
+    "SB:/rest/v1/rpc/get_majors_filter_meta",
+    "SB:/rest/v1/ai_major_synonyms?select=base_major%2Csynonyms&is_active=eq.true",
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28department%2Cfacult",
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28country%2Ccity%29&o",
+    "SB:/rest/v1/majors?select=university_id%2Cname%2Cdegree%2Clanguage%2Cfaculty%2Cprice%2Cdiscounted_price",
+    "SB:/rest/v1/universities?select=*&order=name.asc",
+    "SB:/rest/v1/admin_translation_bank?select=id%2Centity_type%2Centity_id%2Cfield_key%2Csource_value%2Car%2Cen%2Ctr%2Cru%2Cfa%2Ctk%2Cuz&entity_type=in.%28department%2Cfacult",
+    "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cslug%2Ccountry%2Ccountry_slug%2Ccity&limit=6",
+    "SB:/rest/v1/majors?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cdegree%2Cdepartment%2Cuniversity%3Auniversities%21majors_university_id_f"
+   ],
+   "hosts": [
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "www.googletagmanager.com",
+    "studylim.com",
+    "scripts.clarity.ms",
+    "static.cloudflareinsights.com",
+    "www.clarity.ms",
+    "c.clarity.ms",
+    "e.clarity.ms",
+    "www.google.com",
+    "ad.doubleclick.net"
+   ],
+   "text": "تخطي إلى المحتوى\n56+ جامعة\nالجامعات\n\nاكتشف أفضل الجامعات واختر الجامعة المناسبة لمستقبلك الأكاديمي\n\n56+\n\nجامعة\n\n7,560+\n\nبرنامج\n\n2\n\nالدولة\n\n41%\n\nمتوسط الخصم\n\nتصفية النتائج\nإخفاء الفلاتر\nترتيب حسب:\nالاسم\nقارن\nخصم 58%\nجامعة البيروني\nاسطنبول، تركيا\n9 تخصص\nتركي/إنجليزي\nتبدأ من $3,000\nقارن\nخصم 38%\nجامعة اسطنبول ايدن\nاسطنبول، تركيا\n46 تخصص\nتركي/إنجليزي/عربي\nتبدأ من $3,000\nقارن\nخصم 15%\nجامعة اسطنبول جيليشيم\nاسطنبول، تركيا\n25 تخصص\nتركي/إنجليزي\nتبدأ من $3,000\nقارن\nخصم 63%\nجامعة بهتشه شهير\nاسطنبول، تركيا\n47 تخصص\nتركي/إنجليزي\nتبدأ من $3,500\nقارن\nخصم 75%\nجامعة استينيا\nاسطنبول، تركيا\n19 تخصص\nتركي/إنجليزي\nتبدأ من $2,700\nقارن\nخصم 20%\nجامعة اسطنبول ميديبول\nاسطنبول، تركيا\n26 تخصص\nتركي/إنجليزي\nتبدأ من $3,250\nقارن\nخصم 10%\nجامعة اسطنبول أطلس\nاسطنبول، تركيا\n8 تخصص\nتركي/إنجليزي\nتبدأ من $4,050\nقارن\nخصم 75%\nجامعة فاينال الدولية\nكيرينيا، شمال قبرص\n18 تخصص\nإنجليزي/تركي\nتبدأ من €1,575\nقارن\nخصم 65%\nجامعة ابن خلدون\nاسطنبول، تركيا\n13 تخصص\nإنجليزي/تركي\nتبدأ من $5,200\nقارن\nخصم 73%\nجامعة اتيليم\nأنقرة، تركيا\n3 تخصص\nإنجليزي/تركي\nتبدأ من $6,500\nقارن\nخصم 61%\nجامعة اريل\nاسطنبول، تركيا\n41 تخصص\nتركي/إنجليزي\nتبدأ من $2,500\nقارن\nخصم 6%\nجامعة ازمير الاقتصادية\nإزمير، تركيا\n1 تخصص\nإنجليزي/تركي\nتبدأ من $15,000\nالسابق\n1\n2\n3\n4\n5\nالتالي\nاستكشف المزيد\nبرامج قد تهمك\nالسمعيات (حرم كافاجيك)\nدبلوم - جامعة اسطنبول ميديبول\nإدارة الأعمال (ماجستير في إدارة الأعمال)\nماجستير مع أطروحة - جامعة بهتشه شهير قبرص\nإدارة الأعمال\nماجستير بدون أطروحة - جامعة بيكينت\nإدارة الأعمال\nدكتوراه - جامعة اسطنبول ايدن\nإدارة الأعمال\nدكتوراه - جامعة الشرق الأدنى\nبرمجة الحاسوب\nدبلوم - جامعة اسطنبول ايدن\nجامعات ذات صلة\nجامعة الخليج\nاسطنبول, تركيا\nجامعة شرق البحر الأبيض المتوسط\nفاماغوستا, شمال قبرص\nجامعة كوجالي للصحة والتكنولوجيا\nكوجالي, تركيا\nجامعة جيدك\nاسطنبول, تركيا\nجامعة أوستيم التقنية\nأنقرة, تركيا\nجامعة قبرص الدولية\nلفكوشا, شمال قبرص\nوجهات شائعة\nجامعات تركيا\nدراسة الطب\nدراسة الهندسة\nالمنح الدراسية\nإدارة الأعمال\nهل أنت وكيل تعليمي؟\n\nانضم لشبكة StudyLim وابدأ كسب العمولات اليوم\n\nانضم كشريك\nتحدث معنا\nستديليم | الدراسة في تركيا – الجامعات، التخصصات والمنح\n\nStudyLim منصتك المتكاملة للدراسة في تركيا. قارن بين الجامعات، استكشف التخصصات والمنح الدراسية، واحصل على استشارة مجانية للتقديم بثقة.\n\nاشترك بالنشرة البريدية\n\nاحصل على آخر المنح والقبولات الجامعية أسبوعياً\n\nروابط سريعة\nمن نحن\nالجامعات\nالتخصصات\nالمنح الدراسية\nالمدونة\nقدّم الآن\nتتبع طلبك\nبوابة الوكلاء\nالشركاء\nمن نحن\nلماذا StudyLim\nانضم إلى شركاء StudyLim\nدخول الشركاء\nالدراسة في\n🇹🇷\nتركيا\n🇲🇾\nماليزيا\n🇨🇾\nقبرص الشمالية\n🇪🇬\nمصر\n🇯🇴\nالأردن\nأسعار التخصصات\nالطب\nطب الأسنان\nالصيدلة\nالتمريض\nال"
+  },
+  "unisch": {
+   "path": "/ar/universities/turkey/biruni-university/scholarships",
+   "err": null,
+   "idle": 5036,
+   "lcp": 3704,
+   "cls": 0.002009954320029902,
+   "el": "P في نظام StudyLim الآن 6 منح مفتوحة في جامعة البيروني. سعر ال",
+   "url": "",
+   "tbt": 242,
+   "fcp": 1220,
+   "ttfb": 473,
+   "dom": 678,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Preflight": {
+     "n": 5,
+     "kb": 0
+    },
+    "Script": {
+     "n": 61,
+     "kb": 413
+    },
+    "Fetch": {
+     "n": 5,
+     "kb": 11
+    },
+    "Image": {
+     "n": 3,
+     "kb": 42
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    }
+   },
+   "kb": 615,
+   "reqs": 83,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/universities/turkey/biruni-university/scholarships",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a70300066fae1528",
+     "t": "Script",
+     "kb": 18,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/uiCommonTranslations-Dphniaot.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-DRTDv5hK.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "t": "Script",
+     "kb": 10,
+     "cc": "public, max-age=86400",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1040,
+   "js_used": 495,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 128
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 70
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 8
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70300066fae1528",
+     "total": 44,
+     "used": 30
+    },
+    {
+     "url": "/assets/agencyMarketing-DTn_OdGt.js",
+     "total": 12,
+     "used": 1
+    }
+   ],
+   "api_n": 10,
+   "api": [
+    {
+     "url": "SB:/rest/v1/universities?select=id,name,name_en,name_tr,slug,country_slug,logo_url,cover_image_url,scholarships:scholars",
+     "ms": 815,
+     "kb": 3,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 418,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 402,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Funiversities%2Fturkey%2Fbiruni-university%2Fscholarshi",
+     "ms": 372,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 354,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/universities?select=id,name,name_en,name_tr,slug,country_slug,logo_url,cover_image_url,scholarships:scholars",
+     "ms": 53,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 33,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 30,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/universities?select=id,name,name_en,name_tr,slug,country_slug,logo_url,cover_image_url,scholarships:scholarships!scholarships_university_id_fkey(id,slug,count",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Funiversities%2Fturkey%2Fbiruni-university%2Fscholarships&is_active=eq.true",
+    "SB:/rest/v1/universities?select=id,name,name_en,name_tr,slug,country_slug,logo_url,cover_image_url,scholarships:scholarships!scholarships_university_id_fkey(id,slug,count",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Funiversities%2Fturkey%2Fbiruni-university%2Fscholarships&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc"
+   ],
+   "hosts": [
+    "studylim.com",
+    "static.cloudflareinsights.com",
+    "ozipyhqaehqwobeorqjd.supabase.co"
+   ],
+   "text": "منح جامعة البيروني 2027\n\nفي نظام StudyLim الآن 6 منح مفتوحة في جامعة البيروني. سعر المنحة مبلغ واحد يغطي رسوم كل سنوات الدراسة، ويبدأ من 22,000$. من لا يدفع المبلغ مرة واحدة يدرس بالسعر السنوي العادي.\n\nالمنح المفتوحة الآن\nمنحة الصيدلة بالتركية\n\nآخر موعد: 30 نوفمبر 2027\n\n22,000$ لكل سنوات الدراسة\nبدلًا من 44,000$\n\nقدّم\nمنحة الصيدلة بالإنجليزية\n\nآخر موعد: 30 نوفمبر 2027\n\n24,000$ لكل سنوات الدراسة\nبدلًا من 48,000$\n\nقدّم\nمنحة طب الأسنان بالتركية\n\nآخر موعد: 30 نوفمبر 2027\n\n48,000$ لكل سنوات الدراسة\nبدلًا من 96,000$\n\nقدّم\nمنحة طب الأسنان بالإنجليزية\n\nآخر موعد: 30 نوفمبر 2027\n\n51,000$ لكل سنوات الدراسة\nبدلًا من 102,000$\n\nقدّم\nمنحة الطب البشري بالتركية\n\nآخر موعد: 30 نوفمبر 2027\n\n51,000$ لكل سنوات الدراسة\nبدلًا من 102,000$\n\nقدّم\nمنحة الطب البشري بالإنجليزية\n\nآخر موعد: 30 نوفمبر 2027\n\n60,000$ لكل سنوات الدراسة\nبدلًا من 120,000$\n\nقدّم\nالمنحة أم الدفع السنوي؟ الحساب حتى التخرج\n\nالدفع السنوي محسوب بأقل سعر يدفعه الطالب، نقدًا أو بعد الخصم، مضروبًا في عدد السنوات.\n\nالبرنامج\tالإجمالي بالدفع السنوي\tسعر المنحة لكل السنوات\nالطب\nالإنجليزية\n\t113,400$\n18,900$ × 6\n\t60,000$\nتوفر 53,400$\n\nالطب\nالتركية\n\t102,600$\n17,100$ × 6\n\t51,000$\nتوفر 51,600$\n\nطب الأسنان\nالإنجليزية\n\t94,500$\n18,900$ × 5\n\t51,000$\nتوفر 43,500$\n\nطب الأسنان\nالتركية\n\t85,500$\n17,100$ × 5\n\t48,000$\nتوفر 37,500$\n\nالصيدلة\nالإنجليزية\n\t54,000$\n10,800$ × 5\n\t24,000$\nتوفر 30,000$\n\nالصيدلة\nالتركية\n\t45,000$\n9,000$ × 5\n\t22,000$\nتوفر 23,000$\nماذا يغطي سعر المنحة؟\nرسوم كل سنوات التخصص\nنعم\nسنة اللغة التحضيرية\nلا، إلا إذا كتب عرض الجامعة غير ذلك\nالسكن والمعيشة\nلا\nالتأمين الصحي والإقامة\nلا\nخطوات الحصول على المنحة\nاختر المنحة وتأكد أن برنامجك ولغة الدراسة ضمنها.\nأرسل صورة جواز السفر والشهادة أو كشف الدرجات لمراجعة الملف.\nيصدر لك قبول مبدئي من الجامعة.\nتوقّع عقد المنحة، وفيه المبلغ والسنوات التي يغطيها.\nتدفع المبلغ وتأخذ إيصالًا، ثم يصدر القبول النهائي.\nأسئلة شائعة\nكم سعر المنحة في جامعة البيروني؟\n\nتبدأ من 22,000$ لكل سنوات الدراسة. المنح المفتوحة: منحة الصيدلة بالتركية، منحة الصيدلة بالإنجليزية، منحة طب الأسنان بالتركية، منحة طب الأسنان بالإنجليزية، منحة الطب البشري بالتركية، منحة الطب البشري بالإنجليزية.\n\nهل المنحة أوفر من الدفع السنوي؟\n\nنعم، في كل البرامج التي تشملها المنح المفتوحة الآن. مثلًا الطب بالإنجليزية: الدفع السنوي 113,400$ حتى التخرج، ومع المنحة 60,000$.\n\nهل يمكن تقسيط سعر المنحة؟\n\nلا، يُدفع مرة واحدة. من يريد توزيع الدفع يدرس بالسعر السنوي العادي.\n\nما المعدل المطلوب؟\n\nالحد الأدنى الذي نقدّم به على البكالوريوس هو 60% في الثانوية، وبعض التخصصات الطبية تطلب أكثر. القرار النهائي للجامعة.\n\nما آخر موعد للتقديم؟\n\n30 نوفمبر 2027، "
+  },
+  "schol": {
+   "path": "/ar/scholarships",
+   "err": null,
+   "idle": 5275,
+   "lcp": 520,
+   "cls": 0.000404384577373167,
+   "el": "H2 المنح الدراسية في تركيا وقبرص 2027",
+   "url": "",
+   "tbt": 188,
+   "fcp": 520,
+   "ttfb": 309,
+   "dom": 1410,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 8
+    },
+    "Preflight": {
+     "n": 6,
+     "kb": 0
+    },
+    "Script": {
+     "n": 72,
+     "kb": 445
+    },
+    "Fetch": {
+     "n": 6,
+     "kb": 27
+    },
+    "Image": {
+     "n": 7,
+     "kb": 173
+    },
+    "Font": {
+     "n": 3,
+     "kb": 78
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    }
+   },
+   "kb": 796,
+   "reqs": 100,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770028339837.webp",
+     "t": "Image",
+     "kb": 102,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 34,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1769368226618.webp",
+     "t": "Image",
+     "kb": 24,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/scholarships",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a703003b2a49b279",
+     "t": "Script",
+     "kb": 19,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "SB:/rest/v1/scholarships?select=id,title,title_en,title_tr,title_ru,title_fa,title_tk,title_uz,country,country_slug,city,slug,discount_percentage,deadline,university_id,p",
+     "t": "Fetch",
+     "kb": 17,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    }
+   ],
+   "js_total": 1097,
+   "js_used": 525,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 130
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 71
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a703003b2a49b279",
+     "total": 46,
+     "used": 32
+    },
+    {
+     "url": "/assets/command-CyPqDpEn.js",
+     "total": 14,
+     "used": 1
+    },
+    {
+     "url": "/assets/agencyMarketing-DTn_OdGt.js",
+     "total": 12,
+     "used": 1
+    }
+   ],
+   "api_n": 12,
+   "api": [
+    {
+     "url": "SB:/rest/v1/scholarships?select=id,title,title_en,title_tr,title_ru,title_fa,title_tk,title_uz,country,country_slug,city",
+     "ms": 1752,
+     "kb": 17,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 410,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fscholarships&is_active=eq.true",
+     "ms": 391,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 293,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/scholarships?select=id%2Cscholarship_type%2Cdiscount_percentage%2Cuniversity_id&is_active=eq.true",
+     "ms": 257,
+     "kb": 3,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 232,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/scholarships?select=id,title,title_en,title_tr,title_ru,title_fa,title_tk,title_uz,country,country_slug,city",
+     "ms": 40,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/scholarships?select=id%2Cscholarship_type%2Cdiscount_percentage%2Cuniversity_id&is_active=eq.true",
+     "ms": 20,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/scholarships?select=id,title,title_en,title_tr,title_ru,title_fa,title_tk,title_uz,country,country_slug,city,slug,discount_percentage,deadline,university_id,p",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/scholarships?select=id%2Cscholarship_type%2Cdiscount_percentage%2Cuniversity_id&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fscholarships&is_active=eq.true",
+    "SB:/rest/v1/scholarships?select=id,title,title_en,title_tr,title_ru,title_fa,title_tk,title_uz,country,country_slug,city,slug,discount_percentage,deadline,university_id,p",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fscholarships&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/scholarships?select=id%2Cscholarship_type%2Cdiscount_percentage%2Cuniversity_id&is_active=eq.true"
+   ],
+   "hosts": [
+    "studylim.com",
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "static.cloudflareinsights.com"
+   ],
+   "text": "تخطي إلى المحتوى\nالمنح الدراسية في تركيا وقبرص 2027\n\nسعر المنحة مبلغ واحد يغطي كل سنوات الدراسة. اختر تخصصك وجامعتك وقدّم.\n\nفلاتر متقدمة\n\n47 منحة متاحة\n\nتحميل PDF\nمنحة جميع التخصصات بالتركية\nجامعة اسطنبول جيليشيم، اسطنبول\nبكالوريوس، تركي\nآخر موعد: 31 أكتوبر 2027 · 10 مقعد\n\nسعر المنحة، لكل سنوات الدراسة\n$6,500\n\nبدلًا من $14,000\n\nتقدم للمنحة الآن\nمنحة الطب البشري وطب الأسنان بالإنجليزية أو التركية\nجامعة اسطنبول أطلس، اسطنبول\nبكالوريوس، إنجليزي أو تركي, تركي, إنجليزي\nآخر موعد: 30 أكتوبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$38,000\n\nبدلًا من $80,000\n\nتقدم للمنحة الآن\nمنحة الطب البشري بالتركية\nجامعة استينيا، اسطنبول\nبكالوريوس، تركي\nآخر موعد: 30 أكتوبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$50,000\n\nبدلًا من $100,000\n\nتقدم للمنحة الآن\nمنحة جميع التخصصات بالإنجليزية أو التركية\nجامعة بيكوز، اسطنبول\nبكالوريوس، إنجليزي أو تركي, تركي, إنجليزي\nآخر موعد: 30 أكتوبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$5,000\n\nبدلًا من $10,000\n\nتقدم للمنحة الآن\nمنحة العلاج الطبيعي وإعادة التأهيل بالتركية\nجامعة اسطنبول ايدن، اسطنبول\nبكالوريوس، تركي\nآخر موعد: 30 نوفمبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$12,000\n\nبدلًا من $24,000\n\nتقدم للمنحة الآن\nمنحة طب الأسنان بالتركية\nجامعة اسطنبول جيليشيم، اسطنبول\nبكالوريوس، تركي\nآخر موعد: 30 نوفمبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$30,000\n\nبدلًا من $60,000\n\nتقدم للمنحة الآن\nمنحة طب الأسنان بالإنجليزية\nجامعة اسطنبول جيليشيم، اسطنبول\nبكالوريوس، إنجليزي\nآخر موعد: 30 نوفمبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$40,000\n\nبدلًا من $80,000\n\nتقدم للمنحة الآن\nمنحة طب الأسنان بالتركية\nجامعة البيروني، اسطنبول\nبكالوريوس، تركي\nآخر موعد: 30 نوفمبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$48,000\n\nبدلًا من $96,000\n\nتقدم للمنحة الآن\nمنحة الطب البشري بالتركية\nجامعة البيروني، اسطنبول\nبكالوريوس، تركي\nآخر موعد: 30 نوفمبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$51,000\n\nبدلًا من $102,000\n\nتقدم للمنحة الآن\nمنحة جميع التخصصات بالإنجليزية أو التركية\nجامعة نيشان تاشي، اسطنبول\nبكالوريوس، تركي، إنجليزي, إنجليزي, تركي\nآخر موعد: 30 أكتوبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$6,500\n\nبدلًا من $13,000\n\nتقدم للمنحة الآن\nمنحة الطب البشري بالإنجليزية\nجامعة اسطنبول ايدن، اسطنبول\nبكالوريوس، إنجليزي\nآخر موعد: 30 أكتوبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$58,000\n\nبدلًا من $116,000\n\nتقدم للمنحة الآن\nمنحة هندسة الكمبيوتر والبرمجيات وتصميم الألعاب\nجامعة اسطنبول ايدن، اسطنبول\nبكالوريوس، إنجليزي\nآخر موعد: 30 أكتوبر 2027\n\nسعر المنحة، لكل سنوات الدراسة\n$11,000\n\nبدلًا من $22,000\n\nتقدم للمنحة الآن\nمنحة الطب البشري بالتركية\nجامعة يني يوزيل، اسطنبول\nبكالوريوس، تركي\nآخر موعد: 30 أكتوبر 2027\n\nسعر المنحة، لكل سنوا"
+  },
+  "country": {
+   "path": "/ar/study-in/turkey",
+   "err": null,
+   "idle": 7539,
+   "lcp": 536,
+   "cls": 0.00833374649635954,
+   "el": "P احصل على استشارة مجانية عبر واتساب أو Google Meet لمعرفة الت",
+   "url": "",
+   "tbt": 303,
+   "fcp": 536,
+   "ttfb": 329,
+   "dom": 1962,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Script": {
+     "n": 70,
+     "kb": 449
+    },
+    "Image": {
+     "n": 9,
+     "kb": 558
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 9,
+     "kb": 28
+    },
+    "Preflight": {
+     "n": 9,
+     "kb": 0
+    }
+   },
+   "kb": 1184,
+   "reqs": 106,
+   "heavy": [
+    {
+     "u": "/assets/hero-students-CwQ6CHSa.webp",
+     "t": "Image",
+     "kb": 151,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS"
+    },
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770028339837.webp",
+     "t": "Image",
+     "kb": 102,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770028344504.webp",
+     "t": "Image",
+     "kb": 101,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1769368230807.webp",
+     "t": "Image",
+     "kb": 90,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/offer-pickup-BQ_r86B9.webp",
+     "t": "Image",
+     "kb": 32,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/offer-acceptance-BvFwM9Gj.webp",
+     "t": "Image",
+     "kb": 28,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1769368226618.webp",
+     "t": "Image",
+     "kb": 24,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/study-in/turkey",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/assets/CountryHub-DjCThcpH.js",
+     "t": "Script",
+     "kb": 18,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1121,
+   "js_used": 553,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 129
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 71
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 7
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70300714e0b3d6e",
+     "total": 43,
+     "used": 30
+    },
+    {
+     "url": "/assets/agencyMarketing-DTn_OdGt.js",
+     "total": 12,
+     "used": 1
+    }
+   ],
+   "api_n": 18,
+   "api": [
+    {
+     "url": "SB:/rest/v1/articles?select=content%2Cfaqs%2Cupdated_at%2Clast_updated_at%2Carticle_authors%28slug%2Cname%2Cname_en%29&s",
+     "ms": 592,
+     "kb": 7,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/scholarships?select=id%2Ctitle%2Ctitle_en%2Cslug%2Ccountry%2Ccountry_slug%2Cdiscount_percentage%2Coriginal_p",
+     "ms": 543,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Ccity%2Ccountry%2Ccountry_slug%2Cslug%2Clogo_url%2Cis_featured%2Cmi",
+     "ms": 518,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 509,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/scholarships?select=id%2Ctitle%2Ctitle_en%2Ctitle_tr%2Clanguage%2Cdegree%2Ccountry%2Ccountry_slug%2Cslug%2Cd",
+     "ms": 481,
+     "kb": 3,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 418,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 374,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fstudy-in%2Fturkey&is_active=eq.true",
+     "ms": 363,
+     "kb": 1,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/articles?select=content%2Cfaqs%2Cupdated_at%2Clast_updated_at%2Carticle_authors%28slug%2Cname%2Cname_en%29&slug=eq.study-in-turkey-guide",
+    "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Ccity%2Ccountry%2Ccountry_slug%2Cslug%2Clogo_url%2Cis_featured%2Cmin_price%2Cmajors_count&or=%28country_slug.eq.turke",
+    "SB:/rest/v1/scholarships?select=id%2Ctitle%2Ctitle_en%2Cslug%2Ccountry%2Ccountry_slug%2Cdiscount_percentage%2Coriginal_price%2Cdiscounted_price%2Cdeadline%2Cbadge_text%2C",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/scholarships?select=id%2Ctitle%2Ctitle_en%2Ctitle_tr%2Clanguage%2Cdegree%2Ccountry%2Ccountry_slug%2Cslug%2Cdiscount_percentage%2Cdiscounted_price%2Ccurrency%2",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Ccity%2Ccountry%2Ccountry_slug%2Cslug%2Clogo_url%2Ccover_image_url%2Cmin_price&slug=in.%28biruni-university%2Cistanbu",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fstudy-in%2Fturkey&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fstudy-in%2Fturkey&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Ccity%2Ccountry%2Ccountry_slug%2Cslug%2Clogo_url%2Ccover_image_url%2Cmin_price&slug=in.%28biruni-university%2Cistanbu",
+    "SB:/rest/v1/scholarships?select=id%2Ctitle%2Ctitle_en%2Cslug%2Ccountry%2Ccountry_slug%2Cdiscount_percentage%2Coriginal_price%2Cdiscounted_price%2Cdeadline%2Cbadge_text%2C",
+    "SB:/rest/v1/articles?select=content%2Cfaqs%2Cupdated_at%2Clast_updated_at%2Carticle_authors%28slug%2Cname%2Cname_en%29&slug=eq.study-in-turkey-guide",
+    "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Ccity%2Ccountry%2Ccountry_slug%2Cslug%2Clogo_url%2Cis_featured%2Cmin_price%2Cmajors_count&or=%28country_slug.eq.turke",
+    "SB:/rest/v1/scholarships?select=id%2Ctitle%2Ctitle_en%2Ctitle_tr%2Clanguage%2Cdegree%2Ccountry%2Ccountry_slug%2Cslug%2Cdiscount_percentage%2Cdiscounted_price%2Ccurrency%2"
+   ],
+   "hosts": [
+    "studylim.com",
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "static.cloudflareinsights.com"
+   ],
+   "text": "تخطي إلى المحتوى\nاستقبال مجاني من المطار للطلاب الجدد\nالتقديم مفتوح لعام 2027-2028🇹🇷 الدراسة في تركيا · موسم 2027\nالدراسة في تركيا 2027\n\nاختر تخصصك صح وابدأ الدراسة في تركيا بقبول مبدئي مجاني\n\nاحصل على استشارة مجانية عبر واتساب أو Google Meet لمعرفة التخصص المناسب لك، أفضل الجامعات التركية الخاصة، لغة الدراسة الأنسب، الرسوم، المنح الجزئية، وعروض الدفع المسبق، ثم نساعدك في الحصول على قبول مبدئي مجاني.\n\n⚡\nاحصل على قبولك خلال 24 ساعة\n✈️\nاستقبال مجاني من المطار للطلاب الجدد\n🎁\nخصم إضافي حتى 50% على جامعات مختارة\nتواصل واتساب الآن\nاحجز موعد عبر واتساب\nاتصل بنا\nاستشارة مجانية\nاختيار التخصص أولًا\nقبول مبدئي مجاني\nمنح جزئية\nعروض دفع مسبق\nترشيح حسب الميزانية\nدعم عبر واتساب\nدعم بعد الوصول\n5,000+\n\nطالب وُضعوا في جامعات تركيا\n\n47\n\nجامعة شريكة معتمدة\n\n10+\n\nسنوات خبرة في القبولات\n\n98%\n\nنسبة قبول لطلابنا\n\nاستشارة مجانية 100%\nبدون رسوم خفية\nاتفاقيات شراكة رسمية\nدعم متواصل قبل وبعد الوصول\n⚡ عرض محدود\nعروض محدودة لدفعة 2027\n\nاحجز مقعدك اليوم ووفّر آلاف الدولارات. تواصل مع مستشارك في أقل من 5 دقائق عبر واتساب.\n\nعرض محدود\nقبول جامعي خلال 24 ساعة\n\nأرسل جواز سفرك وشهادتك اليوم، واستلم قبولاً رسمياً من جامعة تركية خاصة مرموقة غداً.\n\nاحصل على قبولي الآن\nعرض محدود\nاستقبال من المطار مجاناً + شريحة هاتف\n\nفريقنا يستقبلك في مطار إسطنبول ويساعدك في الشريحة والتنقل والليلة الأولى — بدون أي قلق.\n\nاحجز استقبالاً مجانياً\nعرض محدود\nخصم إضافي حتى 50%\n\nبعض الجامعات تقدم خصومات إضافية حتى 50% على القسط السنوي للمتقدمين مبكراً. تحقق من تأهلك اليوم.\n\nتحقق من تأهلي للخصم\nعرض محدود\nخصم 10% للتسجيل المبكر\n\nسجّل قبل انتهاء الموعد في الجامعات المشاركة واحصل على خصم 10% إضافي — الأسبق فالأسبق.\n\nاحجز خصمي الآن\nرحلتك مع StudyLim خطوة بخطوة\n1\nاستشارة مجانية\n2\nاختيار التخصص المناسب\n3\nترشيح الجامعات المناسبة\n4\nمقارنة الرسوم والمنح وعروض الدفع المسبق\n5\nقبول مبدئي مجاني\n6\nدعم بعد الوصول\nقبول مبدئي مجاني\nقبول مبدئي مجاني في الجامعات التركية الخاصة\n\nبعد اختيار التخصص والجامعة المناسبة، نساعدك في الحصول على قبول مبدئي مجاني حسب الجامعة، التخصص، المقاعد المتاحة، واكتمال المستندات.\n\n⚡ قبول مبدئي خلال 24–48 ساعة في كثير من الحالات عند اكتمال الأوراق.\n\nأرسل أوراقك للحصول على قبول مبدئي\nالأوراق المطلوبة\nصورة جواز السفر\nشهادة الثانوية أو آخر مؤهل\nكشف الدرجات إن وجد\nالتخصص المطلوب\nلغة الدراسة المفضلة\nرقم واتساب فعال\n\n⚠ القبول يعتمد على الجامعة، التخصص، المقاعد المتاحة، وملف الطالب. لا يُعتبر مضمونًا إلا بعد مراجعة الملف وتأكيد الجامعة.\n\nجامعة موثوقة\nجامعات تركية خاصة مختارة لك\n\nجامعات معترف بها مع برامج بالإنجليزية والتركية وخيارات منح وعروض دفع مسبق.\n\n🇹🇷\nاسطنبول\nجامعة البيروني\nاسطنبول\nتبدأ الرسوم من:\n$3,000\nاسأل "
+  },
+  "art": {
+   "path": "/ar/blog/cost-of-studying-in-turkey-2027",
+   "err": null,
+   "idle": 5705,
+   "lcp": 2112,
+   "cls": 0.059626304976486896,
+   "el": "P نصف برامج البكالوريوس في الجامعات التركية الخاصة بـ 4,500$ ف",
+   "url": "",
+   "tbt": 324,
+   "shifts": [
+    [
+     0.041,
+     4300,
+     [
+      "DIV.prose prose-lg max-w-none article-rich-content tex 559/285>671/174"
+     ]
+    ]
+   ],
+   "fcp": 1260,
+   "ttfb": 331,
+   "dom": 1256,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Preflight": {
+     "n": 11,
+     "kb": 0
+    },
+    "Script": {
+     "n": 70,
+     "kb": 476
+    },
+    "Fetch": {
+     "n": 11,
+     "kb": 28
+    },
+    "Image": {
+     "n": 3,
+     "kb": 36
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    }
+   },
+   "kb": 690,
+   "reqs": 104,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-motion-RZI65Jqm.js",
+     "t": "Script",
+     "kb": 47,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/blog/cost-of-studying-in-turkey-2027",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a70300b7594caa7e",
+     "t": "Script",
+     "kb": 17,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/rest/v1/articles?select=*,article_authors(*)&slug=eq.cost-of-studying-in-turkey-2027",
+     "t": "Fetch",
+     "kb": 13,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/ArticleDetails-BLENkkgK.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "MISS",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1196,
+   "js_used": 568,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 131
+    },
+    {
+     "url": "/assets/vendor-motion-RZI65Jqm.js",
+     "total": 124,
+     "used": 42
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 73
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 5
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70300b7594caa7e",
+     "total": 43,
+     "used": 29
+    }
+   ],
+   "api_n": 22,
+   "api": [
+    {
+     "url": "SB:/rest/v1/articles?select=*,article_authors(*)&slug=eq.cost-of-studying-in-turkey-2027",
+     "ms": 1663,
+     "kb": 13,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/articles?select=id%2Ctitle%2Ctitle_en%2Ctitle_tr%2Cslug%2Ccover_image_url%2Cexcerpt%2Cexcerpt_en%2Cexcerpt_t",
+     "ms": 407,
+     "kb": 3,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_pages?select=*&entity_type=eq.article&entity_id=eq.4f42ae07-d909-4e63-ab7c-2447e16b9674",
+     "ms": 384,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/articles?select=published_at&slug=eq.cost-of-studying-in-turkey-2027&status=eq.published",
+     "ms": 370,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 206,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/rpc/increment_article_views",
+     "ms": 190,
+     "kb": 1,
+     "st": 204
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fblog%2Fcost-of-studying-in-turkey-2027&is_active=eq.tr",
+     "ms": 182,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 179,
+     "kb": 1,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/articles?select=*,article_authors(*)&slug=eq.cost-of-studying-in-turkey-2027",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/articles?select=id%2Ctitle%2Ctitle_en%2Ctitle_tr%2Cslug%2Ccover_image_url%2Cexcerpt%2Cexcerpt_en%2Cexcerpt_tr%2Cpublished_at%2Ccategory%2Ctags%2Centity_type&s",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/articles?select=slug%2Ctitle%2Ctitle_en%2Ctitle_tr%2Ccover_image_url&status=eq.published&published_at=gt.2026-12-16T19%3A52%3A33.096707%2B00%3A00&order=publis",
+    "SB:/rest/v1/articles?select=slug%2Ctitle%2Ctitle_en%2Ctitle_tr%2Ccover_image_url&status=eq.published&published_at=lt.2026-12-16T19%3A52%3A33.096707%2B00%3A00&order=publis",
+    "SB:/rest/v1/articles?select=published_at&slug=eq.cost-of-studying-in-turkey-2027&status=eq.published",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fblog%2Fcost-of-studying-in-turkey-2027&is_active=eq.true",
+    "SB:/rest/v1/seo_pages?select=*&entity_type=eq.article&entity_id=eq.4f42ae07-d909-4e63-ab7c-2447e16b9674",
+    "SB:/rest/v1/rpc/increment_article_views",
+    "SB:/rest/v1/articles?select=*,article_authors(*)&slug=eq.cost-of-studying-in-turkey-2027",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fblog%2Fcost-of-studying-in-turkey-2027&is_active=eq.true",
+    "SB:/rest/v1/rpc/increment_article_views",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/articles?select=id%2Ctitle%2Ctitle_en%2Ctitle_tr%2Cslug%2Ccover_image_url%2Cexcerpt%2Cexcerpt_en%2Cexcerpt_tr%2Cpublished_at%2Ccategory%2Ctags%2Centity_type&s",
+    "SB:/rest/v1/articles?select=published_at&slug=eq.cost-of-studying-in-turkey-2027&status=eq.published",
+    "SB:/rest/v1/seo_pages?select=*&entity_type=eq.article&entity_id=eq.4f42ae07-d909-4e63-ab7c-2447e16b9674",
+    "SB:/rest/v1/articles?select=slug%2Ctitle%2Ctitle_en%2Ctitle_tr%2Ccover_image_url&status=eq.published&published_at=lt.2026-12-16T19%3A52%3A33.096707%2B00%3A00&order=publis",
+    "SB:/rest/v1/articles?select=slug%2Ctitle%2Ctitle_en%2Ctitle_tr%2Ccover_image_url&status=eq.published&published_at=gt.2026-12-16T19%3A52%3A33.096707%2B00%3A00&order=publis"
+   ],
+   "hosts": [
+    "studylim.com",
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "static.cloudflareinsights.com"
+   ],
+   "text": "تخطي إلى المحتوى\nالرئيسية\n/\nالمدونة\n/\nتكاليف الدراسة في تركيا 2027 حسب التخصص\nأدلة الدراسة\nتكاليف الدراسة في تركيا 2027 حسب التخصص\nمحمود الخزرجي\n16 ديسمبر 2026\nتم التحديث: 26 ديسمبر 2026\n6 دقيقة\n\nمؤسس ستديليم، يعمل في الاستشارات التعليمية للطلاب العرب في تركيا منذ 2014، والوكالة مسجلة رسميًا منذ 2019.\n\nمحتويات المقال\nالرسوم السنوية حسب التخصص\nأسعار التخصصات الصحية في الجامعات التي نعمل عليها أكثر\nأسعار الهندسة والإدارة والقانون في الجامعات نفسها\nما الذي يرفع التكلفة أو يخفضها؟\nكم تكلف الدراسة حتى التخرج؟\nتكاليف المعيشة\nتركيا أم قبرص الشمالية من حيث التكلفة؟\nكيف تختار برنامجًا يناسب ميزانيتك؟\n\nنصف برامج البكالوريوس في الجامعات التركية الخاصة بـ 4,500$ في السنة أو أقل، ومعظمها بين 2,500$ و9,000$. الطب البشري وطب الأسنان أعلى بكثير: السعر الأوسط 18,525$ و17,300$. هذه الأرقام محسوبة من 2,029 برنامج بكالوريوس مفتوح على StudyLim، بأقل سعر يدفعه الطالب: بعد الخصم أو بالدفع النقدي (ديسمبر 2026).\n\nالرسوم السنوية حسب التخصص\n\nالسعر الأوسط يعني أن نصف البرامج بهذا السعر أو أقل. اضغط على التخصص لترى سعره في كل جامعة:\n\nالتخصص\tعدد الجامعات\tأقل سعر\tالسعر الأوسط\tأعلى سعر\nالطب البشري\t21\t11,000$\t18,525$\t59,000$\nطب الأسنان\t20\t9,500$\t17,300$\t54,750$\nالصيدلة\t14\t3,500$\t9,600$\t18,000$\nالقانون\t26\t2,100$\t6,500$\t38,000$\nكل تخصصات الهندسة\t45\t1,625$\t4,500$\t38,000$\nهندسة الحاسوب\t42\t1,800$\t4,500$\t38,000$\nهندسة البرمجيات\t31\t2,000$\t4,500$\t9,000$\nالهندسة المعمارية\t34\t1,700$\t4,625$\t25,000$\nإدارة الأعمال\t41\t2,100$\t4,150$\t38,000$\nالعلوم السياسية والعلاقات الدولية\t27\t2,250$\t4,215$\t36,500$\nعلم النفس\t44\t2,000$\t4,185$\t38,000$\nالتمريض\t36\t2,000$\t4,150$\t38,000$\nالعلاج الطبيعي وإعادة التأهيل\t29\t2,000$\t4,185$\t10,000$\nالتغذية وعلم التغذية\t29\t2,200$\t3,600$\t9,000$\n\nالفرق بين أقل وأعلى سعر في التخصص الواحد سببه الجامعة ولغة الدراسة: البرنامج بالإنجليزية أغلى غالبًا من نفس البرنامج بالتركية.\n\nأسعار التخصصات الصحية في الجامعات التي نعمل عليها أكثر\n\nأقل سعر سنوي لكل تخصص في كل جامعة. جامعة فاينال الدولية في قبرص الشمالية وأسعارها باليورو.\n\nالجامعة\tالطب البشري\tطب الأسنان\tالصيدلة\tالتمريض\tالعلاج الطبيعي وإعادة التأهيل\nجامعة البيروني\t17,100$\t17,100$\t9,000$\t4,500$\t4,500$\nجامعة اسطنبول ايدن\t23,750$\t21,850$\t10,450$\t6,175$\t6,175$\nجامعة اسطنبول جيليشيم\t—\t12,555$\t—\t3,953$\t4,185$\nجامعة بهتشه شهير\t28,000$\t24,000$\t15,000$\t6,375$\t6,375$\nجامعة استينيا\t21,850$\t19,000$\t13,300$\t9,000$\t9,000$\nجامعة اسطنبول ميديبول\t30,600$\t29,700$\t12,000$\t6,000$\t7,000$\nجامعة اسطنبول أطلس\t15,300$\t14,175$\t—\t3,980$\t3,980$\nجامعة فاينال الدولية\t—\t5,990€\t3,502€\t1,970€\t1,970€\nأسعار الهندسة والإدارة والقانون في الجامعات نفسها\nالجامعة\tهندسة الحاسوب\tهندس"
+  },
+  "offer": {
+   "path": "/ar/apply/my-offer?p=0017ce56.0026ff2f.002bf1f0",
+   "err": null,
+   "idle": 5416,
+   "lcp": 4696,
+   "cls": 0,
+   "el": "P جامعة بهتشه شهير · بكالوريوس · إنجليزي",
+   "url": "",
+   "tbt": 193,
+   "fcp": 556,
+   "ttfb": 275,
+   "dom": 532,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 8
+    },
+    "Image": {
+     "n": 6,
+     "kb": 75
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Script": {
+     "n": 54,
+     "kb": 393
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 6,
+     "kb": 12
+    },
+    "Preflight": {
+     "n": 6,
+     "kb": 0
+    }
+   },
+   "kb": 630,
+   "reqs": 81,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770985950591.webp",
+     "t": "Image",
+     "kb": 21,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/apply/my-offer?p=0017ce56.0026ff2f.002bf1f0",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a70300f0ceedf3c9",
+     "t": "Script",
+     "kb": 18,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/storage/v1/object/public/uploads/universities/1770984456019.webp",
+     "t": "Image",
+     "kb": 14,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/uiCommonTranslations-Dphniaot.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 997,
+   "js_used": 480,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 128
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 70
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 5
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 16
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70300f0ceedf3c9",
+     "total": 45,
+     "used": 33
+    },
+    {
+     "url": "/assets/agencyMarketing-DTn_OdGt.js",
+     "total": 12,
+     "used": 1
+    },
+    {
+     "url": "/assets/toaster-BwVQc_XY.js",
+     "total": 13,
+     "used": 4
+    }
+   ],
+   "api_n": 12,
+   "api": [
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fapply%2Fmy-offer&is_active=eq.true",
+     "ms": 604,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/majors?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cdescription%2Cdescript",
+     "ms": 443,
+     "kb": 3,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 410,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 370,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 210,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/scholarship_programs?select=program_id%2Cscholarships%21inner%28id%2Cis_active%2Coriginal_price%2Cdiscounted",
+     "ms": 189,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fapply%2Fmy-offer&is_active=eq.true",
+     "ms": 32,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/scholarship_programs?select=program_id%2Cscholarships%21inner%28id%2Cis_active%2Coriginal_price%2Cdiscounted",
+     "ms": 30,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/majors?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cdescription%2Cdescription_en%2Cdescription_tr%2Cdescription_ru%2Cdescrip",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/scholarship_programs?select=program_id%2Cscholarships%21inner%28id%2Cis_active%2Coriginal_price%2Cdiscounted_price%2Ccurrency%2Ctags%2Clanguage%29%2Cmajors%21",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fapply%2Fmy-offer&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fapply%2Fmy-offer&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/majors?select=id%2Cname%2Cname_en%2Cname_tr%2Cname_ru%2Cname_fa%2Cname_tk%2Cname_uz%2Cdescription%2Cdescription_en%2Cdescription_tr%2Cdescription_ru%2Cdescrip",
+    "SB:/rest/v1/scholarship_programs?select=program_id%2Cscholarships%21inner%28id%2Cis_active%2Coriginal_price%2Cdiscounted_price%2Ccurrency%2Ctags%2Clanguage%29%2Cmajors%21"
+   ],
+   "hosts": [
+    "studylim.com",
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "static.cloudflareinsights.com"
+   ],
+   "text": "عرضك الدراسي\n\nالأسعار هنا هي أسعار النظام الآن.\n\nالاقتصاد\n\nجامعة بهتشه شهير · بكالوريوس · إنجليزي\n\nفي السنة\n\n$8,500\n\nسنة اللغة إن احتجتها\n$8,500\nالدفعة الأولى\n$1,000\nقدّم الآن\nالتفاصيل\nالعلاج الطبيعي وإعادة التأهيل\n\nجامعة يني يوزيل · بكالوريوس · تركي\n\nفي السنة\n\n$2,500\nبدل ⁦$5,000⁩\n\nسنة اللغة إن احتجتها\n$1,500\nالدفعة الأولى\n$2,500\nقدّم الآن\nالتفاصيل\nالقبالة\n\nجامعة استينيا · بكالوريوس · تركي\n\nفي السنة\n\n$9,000\n\nسنة اللغة إن احتجتها\n$3,000\nالدفعة الأولى\n$4,500\nقدّم الآن\nالتفاصيل\nأكمل على واتساب"
+  },
+  "partners": {
+   "path": "/ar/agency/about",
+   "err": null,
+   "idle": 4454,
+   "lcp": 3884,
+   "cls": 0,
+   "el": "DIV ",
+   "url": "https://studylim.com/placeholder.svg",
+   "tbt": 187,
+   "fcp": 3752,
+   "ttfb": 335,
+   "dom": 280,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Image": {
+     "n": 3,
+     "kb": 33
+    },
+    "Font": {
+     "n": 2,
+     "kb": 61
+    },
+    "Script": {
+     "n": 36,
+     "kb": 383
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 2,
+     "kb": 2
+    },
+    "Preflight": {
+     "n": 2,
+     "kb": 0
+    }
+   },
+   "kb": 550,
+   "reqs": 51,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-motion-RZI65Jqm.js",
+     "t": "Script",
+     "kb": 47,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/agency/about",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a7030127ca832bff",
+     "t": "Script",
+     "kb": 19,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/uiCommonTranslations-Dphniaot.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-DRTDv5hK.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "t": "Script",
+     "kb": 10,
+     "cc": "public, max-age=86400",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1002,
+   "js_used": 465,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 125
+    },
+    {
+     "url": "/assets/vendor-motion-RZI65Jqm.js",
+     "total": 124,
+     "used": 38
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 66
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 16
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7030127ca832bff",
+     "total": 47,
+     "used": 32
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "/assets/toaster-BwVQc_XY.js",
+     "total": 13,
+     "used": 4
+    },
+    {
+     "url": "/assets/agencyMarketing-DTn_OdGt.js",
+     "total": 12,
+     "used": 4
+    },
+    {
+     "url": "/assets/vendor-capacitor-core-Bx8DP3Hu.js",
+     "total": 8,
+     "used": 1
+    },
+    {
+     "url": "/ar/agency/about",
+     "total": 7,
+     "used": 1
+    }
+   ],
+   "api_n": 4,
+   "api": [
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fagency%2Fabout&is_active=eq.true",
+     "ms": 358,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/rpc/get_public_stats",
+     "ms": 181,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fagency%2Fabout&is_active=eq.true",
+     "ms": 26,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/rpc/get_public_stats",
+     "ms": 11,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/rpc/get_public_stats",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fagency%2Fabout&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fagency%2Fabout&is_active=eq.true",
+    "SB:/rest/v1/rpc/get_public_stats"
+   ],
+   "hosts": [
+    "studylim.com",
+    "static.cloudflareinsights.com",
+    "ozipyhqaehqwobeorqjd.supabase.co"
+   ],
+   "text": "الرئيسية\nالشركاء\nمن نحن\nشراكة تعلّيمية بمعايير عالمية\n\nStudyLim منصة قبول جامعي متكاملة تربط الوكالات بـ 56 جامعة خاصة في تركيا وشمال قبرص.\n\n56\n\nجامعة شريكة\n\n7,560\n\nبرنامج دراسي\n\n2\n\nدولة\n\n7\n\nلغة دعم\n\nشراكة تعلّيمية بمعايير عالمية\nمهمتنا & رؤيتنا\nمهمتنا\n\nتمكين وكالات الاستشارة من تقديم تجربة قبول جامعي شفافة وسريعة لطلاب العالم العربي والإسلامي، مع أعلى معايير الموثوقية والامتثال.\n\nرؤيتنا\n\nأن نصبح المنصة المرجعية الأولى لقبول الطلاب الدوليين في تركيا والمنطقة، مع شبكة شركاء معتمدين في 30+ دولة بحلول 2027.\n\nلماذا تختار StudyLim؟\nفريق متخصص\n\nمستشارون ناطقون بسبع لغات لخدمة وكلائنا في كل المناطق.\n\nموثوقية وامتثال\n\nعقود رسمية، ضمان عمولات، وتقارير شفافة لكل عملية تسجيل.\n\nشبكة جامعات\n\n56 جامعة خاصة في تركيا وشمال قبرص.\n\nالأسئلة الشائعة لشركاء StudyLim\nكيف أصبح وكيلاً معتمداً لدى StudyLim؟\nما هي عمولات الوكالة على تسجيل الطلاب في الجامعات التركية؟\nهل تدعم StudyLim الوكلاء في تسجيل الطلاب الدوليين بـ7 لغات؟\nما الجامعات والدول المتاحة لوكلاء StudyLim؟\nكيف أتابع طلبات طلابي ومدفوعاتي كوكيل لدى StudyLim؟\nهل هناك رسوم اشتراك للانضمام كوكيل StudyLim؟\nانضم إلى شركاء StudyLim\nاعرف المزيد"
+  },
+  "cost": {
+   "path": "/ar/accommodation",
+   "err": null,
+   "idle": 6097,
+   "lcp": 4832,
+   "cls": 0.012680964730559303,
+   "el": "DIV ",
+   "url": "https://studylim.com/placeholder.svg",
+   "tbt": 318,
+   "fcp": 768,
+   "ttfb": 514,
+   "dom": 2349,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Image": {
+     "n": 3,
+     "kb": 33
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Script": {
+     "n": 75,
+     "kb": 501
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Fetch": {
+     "n": 9,
+     "kb": 28
+    },
+    "Preflight": {
+     "n": 9,
+     "kb": 0
+    }
+   },
+   "kb": 711,
+   "reqs": 105,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-motion-RZI65Jqm.js",
+     "t": "Script",
+     "kb": 47,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/accommodation",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a70301586fa710dd",
+     "t": "Script",
+     "kb": 19,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "SB:/rest/v1/dorms?select=*&is_active=eq.true&order=is_featured.desc%2Cverified_by_studylim.desc%2Ccreated_at.desc",
+     "t": "Fetch",
+     "kb": 11,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/program-search-BkJEKfTa.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 1245,
+   "js_used": 563,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 132
+    },
+    {
+     "url": "/assets/vendor-motion-RZI65Jqm.js",
+     "total": 124,
+     "used": 37
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 71
+    },
+    {
+     "url": "/assets/useCRM-DUqRA7r5.js",
+     "total": 19,
+     "used": 1
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 5
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "/assets/AccommodationHub-BUCHVQK8.js",
+     "total": 30,
+     "used": 15
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    }
+   ],
+   "api_n": 18,
+   "api": [
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Faccommodation&is_active=eq.true",
+     "ms": 754,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Cname_tr%2Ccountry%2Ccity&order=name.asc",
+     "ms": 430,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/dorms?select=*&is_active=eq.true&order=is_featured.desc%2Cverified_by_studylim.desc%2Ccreated_at.desc",
+     "ms": 425,
+     "kb": 11,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/dorm_campus_links?select=dorm_id%2Ccampus_id%2Cdistance_km%2Ccampuses%28university_id%2Ccity%2Cname%2Cname_e",
+     "ms": 328,
+     "kb": 3,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 298,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 273,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/dorm_faculty_links?select=dorm_id%2Cfaculty_id%2Cfaculty_locations%28name%2Cname_en%2Cuniversity_id%29&is_ac",
+     "ms": 221,
+     "kb": 1,
+     "st": 400
+    },
+    {
+     "url": "SB:/rest/v1/dorm_images?select=dorm_id%2Cimage_url&is_cover=eq.true",
+     "ms": 189,
+     "kb": 1,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/dorms?select=*&is_active=eq.true&order=is_featured.desc%2Cverified_by_studylim.desc%2Ccreated_at.desc",
+    "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Cname_tr%2Ccountry%2Ccity&order=name.asc",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/dorm_campus_links?select=dorm_id%2Ccampus_id%2Cdistance_km%2Ccampuses%28university_id%2Ccity%2Cname%2Cname_en%2Cdistrict%29&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/dorm_faculty_links?select=dorm_id%2Cfaculty_id%2Cfaculty_locations%28name%2Cname_en%2Cuniversity_id%29&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Faccommodation&is_active=eq.true",
+    "SB:/rest/v1/dorm_images?select=dorm_id%2Cimage_url&is_cover=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Faccommodation&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/dorms?select=*&is_active=eq.true&order=is_featured.desc%2Cverified_by_studylim.desc%2Ccreated_at.desc",
+    "SB:/rest/v1/dorm_images?select=dorm_id%2Cimage_url&is_cover=eq.true",
+    "SB:/rest/v1/universities?select=id%2Cname%2Cname_en%2Cname_tr%2Ccountry%2Ccity&order=name.asc",
+    "SB:/rest/v1/dorm_campus_links?select=dorm_id%2Ccampus_id%2Cdistance_km%2Ccampuses%28university_id%2Ccity%2Cname%2Cname_en%2Cdistrict%29&is_active=eq.true",
+    "SB:/rest/v1/dorm_faculty_links?select=dorm_id%2Cfaculty_id%2Cfaculty_locations%28name%2Cname_en%2Cuniversity_id%29&is_active=eq.true"
+   ],
+   "hosts": [
+    "studylim.com",
+    "ozipyhqaehqwobeorqjd.supabase.co",
+    "static.cloudflareinsights.com"
+   ],
+   "text": "Istanbul\nفلاتر\n\n34 سكن متاح\n\nAtaman Erkek Öğrenci Yurdu\n\nIstanbul\nAtaşehir\n\nذكور\n200000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nKadıköy Moda Kız Öğrenci Yurdu\n\nIstanbul\nKâğıthane\n\nإناث\n\nمناسب للطلاب الدوليين\n\nHabitat Kız Öğrenci Yurdu\n\nIstanbul\nŞişli\n\nإناث\n200000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nAtaşehir Academic House Kız Yurdu\n\nIstanbul\nAtaşehir\n\nإناث\n17000 TRY/شهر\n\nمناسب للطلاب الدوليين\n\nÖzel Mimoza Yüksek Öğrenim Kız Öğrenci Yu…\n\nIstanbul\nAtaşehir\n\nإناث\n270000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nGazi Vefa Erkek Öğrenci Yurdu\n\nIstanbul\nFatih\n\nذكور\n17000 TRY/شهر\n\nمناسب للطلاب الدوليين\n\nErdoğan Kız Öğrenci Yurdu\n\nIstanbul\nFatih\n\nإناث\n135000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nKampüsaray Beyoğlu Kız Öğrenci Yurdu\n\nIstanbul\nBeyoğlu\n\nإناث\n33000 TRY/شهر\n\nمناسب للطلاب الدوليين\n\nÜsküdar Kız Öğrenci Yurdu\n\nIstanbul\nÜsküdar\n\nإناث\n110000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nSabiha Hanım Haseki Erkek Öğrenci Yurdu\n\nIstanbul\nFatih\n\nذكور\n152000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nKadıköy Han Erkek Öğrenci Yurdu\n\nIstanbul\nKâğıthane\n\nذكور\n105000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nÖzel Akademia Bilgi Yüksek Öğretim Kız Öğre…\n\nIstanbul\nKâğıthane\n\nإناث\n148750 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nÖzel Haliç Altın Boynuz Erkek Öğrenci Yurdu\n\nIstanbul\nFatih\n\nذكور\n12500 TRY/شهر\n\nمناسب للطلاب الدوليين\n\nAcademic House Fatih Çapa Avrasya Kız Yurdu\n\nIstanbul\nFatih\n\nإناث\n14000 TRY/شهر\n\nمناسب للطلاب الدوليين\n\nBeşiktaş Erkek Öğrenci Yurdu\n\nIstanbul\nBeşiktaş\n\nذكور\n5500 USD/سنة\n\nمناسب للطلاب الدوليين\n\nZorlu Mecidiyeköy (Maslak ) Erkek Öğrenci Yu…\n\nIstanbul\nŞişli\n\nذكور\n10000 TRY/شهر\n\nمناسب للطلاب الدوليين\n\nAcademia Maslak Erkek Öğrenci Yurdu\n\nIstanbul\nSarıyer\n\nذكور\n290000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nAtlas Life Residence\n\nIstanbul\nKâğıthane\n\nإناث\n212500 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nİstanbul Şişli Meslek Yüksekokulu Konukevi\n\nIstanbul\nSarıyer\n\nإناث\n190000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nDormHouse Haliç Erkek Öğrenci Yurdu\n\nIstanbul\nBeyoğlu\n\nذكور\n8300 USD/سنة\n\nمناسب للطلاب الدوليين\n\nAkademia Viva Kız Öğrenci Yurdu\n\nIstanbul\nKâğıthane\n\nإناث\n230000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nAlaçatı Kız Öğrenci Yurdu\n\nIstanbul\nŞişli\n\nإناث\n170000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nİLKSAN Bahçelievler Şehit Neşe Alten Kız Öğr…\n\nIstanbul\nBahçelievler\n\nإناث\n15300 TRY/شهر\n\nمناسب للطلاب الدوليين\n\nAcademia Seyrantepe Erkek Öğrenci Yurdu\n\nIstanbul\nKâğıthane\n\nذكور\n204000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nTurkuaz Mecidiyeköy Kız Öğrenci Yurdu\n\nIstanbul\nŞişli\n\nإناث\n180000 TRY/سنة\n\nمناسب للطلاب الدوليين\n\nSabiha Hanım Şişli Erkek Öğrenci Yurdu\n\nI"
+  },
+  "field": {
+   "path": "/ar/majors/medicine",
+   "err": null,
+   "idle": 4982,
+   "lcp": 4020,
+   "cls": 0.004109379076511862,
+   "el": "H1 404",
+   "url": "",
+   "tbt": 157,
+   "fcp": 744,
+   "ttfb": 482,
+   "dom": 483,
+   "by": {
+    "Document": {
+     "n": 1,
+     "kb": 20
+    },
+    "Other": {
+     "n": 2,
+     "kb": 7
+    },
+    "Image": {
+     "n": 3,
+     "kb": 36
+    },
+    "Font": {
+     "n": 3,
+     "kb": 77
+    },
+    "Script": {
+     "n": 47,
+     "kb": 377
+    },
+    "Stylesheet": {
+     "n": 1,
+     "kb": 42
+    },
+    "XHR": {
+     "n": 2,
+     "kb": 2
+    },
+    "Preflight": {
+     "n": 4,
+     "kb": 0
+    },
+    "Fetch": {
+     "n": 4,
+     "kb": 8
+    }
+   },
+   "kb": 571,
+   "reqs": 67,
+   "heavy": [
+    {
+     "u": "/assets/index-BY6I2GWQ.js",
+     "t": "Script",
+     "kb": 137,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/vendor-react-cb47uj9u.js",
+     "t": "Script",
+     "kb": 54,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-Dy1QrSmd.css",
+     "t": "Stylesheet",
+     "kb": 42,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin.woff2",
+     "t": "Font",
+     "kb": 33,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/fonts/cairo-arabic.woff2",
+     "t": "Font",
+     "kb": 28,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/ar/majors/medicine",
+     "t": "Document",
+     "kb": 20,
+     "cc": "",
+     "cf": "DYNAMIC",
+     "ce": "zstd"
+    },
+    {
+     "u": "/cdn-cgi/challenge-platform/h/g/scripts/jsd/17ee31ac63b7/main.js?ray=a7030194dff5f51e",
+     "t": "Script",
+     "kb": 18,
+     "cc": "private, max-age=0, no-store, no-cache, must-revalidate, pos",
+     "ce": "zstd"
+    },
+    {
+     "u": "/images/hero-student-400.webp",
+     "t": "Image",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/vendor-icons-CDwpfdM-.js",
+     "t": "Script",
+     "kb": 16,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/fonts/cairo-latin-ext.woff2",
+     "t": "Font",
+     "kb": 16,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/images/logo-horizontal.webp?v=2",
+     "t": "Image",
+     "kb": 15,
+     "cc": "public, max-age=31536000",
+     "cf": "HIT"
+    },
+    {
+     "u": "/assets/uiCommonTranslations-Dphniaot.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "/assets/index-DRTDv5hK.js",
+     "t": "Script",
+     "kb": 11,
+     "cc": "public, max-age=31536000, immutable",
+     "cf": "HIT",
+     "ce": "gzip"
+    },
+    {
+     "u": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "t": "Script",
+     "kb": 10,
+     "cc": "public, max-age=86400",
+     "ce": "gzip"
+    }
+   ],
+   "js_total": 973,
+   "js_used": 465,
+   "js": [
+    {
+     "url": "/assets/index-BY6I2GWQ.js",
+     "total": 385,
+     "used": 127
+    },
+    {
+     "url": "/assets/vendor-react-cb47uj9u.js",
+     "total": 141,
+     "used": 69
+    },
+    {
+     "url": "/assets/public-seo-CW3h5uN1.js",
+     "total": 23,
+     "used": 5
+    },
+    {
+     "url": "/assets/dropdown-menu-Drh-c34z.js",
+     "total": 22,
+     "used": 6
+    },
+    {
+     "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     "total": 31,
+     "used": 17
+    },
+    {
+     "url": "/assets/Combination-CazsbwJm.js",
+     "total": 15,
+     "used": 1
+    },
+    {
+     "url": "/assets/index-DRTDv5hK.js",
+     "total": 32,
+     "used": 18
+    },
+    {
+     "url": "/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7030194dff5f51e",
+     "total": 44,
+     "used": 31
+    },
+    {
+     "url": "/assets/agencyMarketing-DTn_OdGt.js",
+     "total": 12,
+     "used": 1
+    },
+    {
+     "url": "/assets/toaster-BwVQc_XY.js",
+     "total": 13,
+     "used": 4
+    }
+   ],
+   "api_n": 8,
+   "api": [
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fmajors%2Fmedicine&is_active=eq.true",
+     "ms": 462,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 445,
+     "kb": 4,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 247,
+     "kb": 2,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 212,
+     "kb": 1,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+     "ms": 74,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fmajors%2Fmedicine&is_active=eq.true",
+     "ms": 46,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/site_settings?select=key%2Cvalue",
+     "ms": 34,
+     "kb": 0,
+     "st": 200
+    },
+    {
+     "url": "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+     "ms": 28,
+     "kb": 0,
+     "st": 200
+    }
+   ],
+   "api_all": [
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fmajors%2Fmedicine&is_active=eq.true",
+    "SB:/rest/v1/seo_redirects?select=target_url&source_url=eq.%2Far%2Fmajors%2Fmedicine&is_active=eq.true",
+    "SB:/rest/v1/site_settings?select=key%2Cvalue",
+    "SB:/rest/v1/header_footer_settings?select=*&type=in.%28header%2Cfooter%29&is_active=eq.true",
+    "SB:/rest/v1/menu_items?select=*&is_active=eq.true&order=display_order.asc"
+   ],
+   "hosts": [
+    "studylim.com",
+    "static.cloudflareinsights.com",
+    "ozipyhqaehqwobeorqjd.supabase.co"
+   ],
+   "text": "404\n\nالصفحة غير موجودة\n\nعذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها.\n\nالعودة للصفحة الرئيسية\n\nأو استكشف هذه الصفحات:\n\nالجامعات\nالتخصصات\nالمنح الدراسية\nالمدونة\nالسكن الطلابي"
+  }
+ }
+}
