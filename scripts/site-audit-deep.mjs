@@ -21,7 +21,7 @@ const PAGES = {
   accommodation: '/ar/accommodation', compare: '/ar/comparison', compare_programs: '/ar/programs-comparison', track: '/ar/track', apply: '/ar/apply', faq: '/ar/faq',
   agency: '/ar/agency/about', agency_join: '/ar/agency/join', admin_login: '/admin/login',
 };
-if (process.env.EXTRA) for (const kv of process.env.EXTRA.split(' ')) { const [k, v] = kv.split('='); if (k && v) PAGES[k] = v; }
+if (process.env.EXTRA) for (const kv of process.env.EXTRA.split(' ')) { const [k, ...rest] = kv.split('='); const v = rest.join('='); if (k && v) PAGES[k] = v; }
 if (process.env.ONLY) for (const k of Object.keys(PAGES)) if (!process.env.ONLY.split(',').includes(k)) delete PAGES[k];
 const result = { at: new Date().toISOString(), pages: {}, search: {}, pdf: {}, assets: {} };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -74,6 +74,11 @@ async function measure(owner, name, path, { cold = false, mobile = true } = {}) 
   for (const r of list) if (/\/assets\/|\.(woff2?|webp|png|jpe?g|css|js)(\?|$)/.test(r.url)) { const h = new URL(r.url).host; const k = `${h} ${r.type}`; (result.assets[k] ||= {}); const c = `${(r.cc || 'none').slice(0, 60)} | ${r.cf || '-'}`; result.assets[k][c] = (result.assets[k][c] || 0) + 1; }
   const m = result[bucket][name];
   console.log(bucket, name, 'LCP', v.lcp, 'FCP', v.fcp, 'idle', idle, 'kb', m.kb, 'js', m.js_used, '/', m.js_total);
+  if (process.env.ONLY && cold) {
+    await wait(3000);
+    result[bucket][name].text = await page.evaluate(() => (document.querySelector('main') || document.body).innerText.slice(0, 2500)).catch(() => '');
+    await shot(page, `only-${name}`);
+  }
   await page.close();
   if (ctx) await ctx.close();
 }
