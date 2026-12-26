@@ -3,7 +3,7 @@ import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansA
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import { onlineManager, QueryClient } from '@tanstack/react-query';
+import { onlineManager, QueryClient, useMutationState } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import * as Notifications from 'expo-notifications';
 import { Platform, View } from 'react-native';
@@ -11,7 +11,8 @@ import { AppLockProvider } from '@/components/AppLock';
 import { Icon, T, Tap } from '@/components/ui';
 import { reportError } from '@/lib/errors';
 import { registerPush, routeFromData } from '@/lib/push';
-import { sendText, type SendTextVars } from '@/lib/queries';
+import { saveActivity } from '@/lib/crmQueries';
+import { saveLeadStatus, saveTaskDone, sendText, type SendTextVars } from '@/lib/queries';
 import { router, Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { track } from '@/lib/analytics';
 import { applySavedUpdateChannel } from '@/lib/updateChannel';
@@ -37,9 +38,13 @@ const queryClient = new QueryClient({
 });
 // Messages written offline survive an app restart and go out when the connection returns.
 queryClient.setMutationDefaults(['send-text'], { mutationFn: (v: SendTextVars) => sendText(v), retry: 1 });
+queryClient.setMutationDefaults(['add-activity'], { mutationFn: saveActivity });
+queryClient.setMutationDefaults(['lead-status'], { mutationFn: saveLeadStatus });
+queryClient.setMutationDefaults(['task-done'], { mutationFn: saveTaskDone });
+const KEEP_OFFLINE = new Set(['send-text', 'add-activity', 'lead-status', 'task-done']);
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'studylim.cache.v1', throttleTime: 2000 });
 // Only lists the staff browse a lot; never mutations.
-const PERSIST = new Set(['conversations', 'messages', 'conversation', 'leads', 'lead', 'lead-counts', 'tasks', 'deals', 'staff', 'canned', 'catalog-countries', 'universities', 'notifications', 'unread-total', 'articles', 'featured-unis', 'catalog-taxonomy', 'scholarships', 'catalog-counts']);
+const PERSIST = new Set(['conversations', 'messages', 'conversation', 'leads', 'lead', 'lead-counts', 'lead-activities', 'lead-tasks', 'waiting-chats', 'tasks', 'deals', 'staff', 'canned', 'catalog-countries', 'universities', 'notifications', 'unread-total', 'articles', 'featured-unis', 'catalog-taxonomy', 'scholarships', 'catalog-counts']);
 
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((st) => setOnline(st.isConnected !== false)));
 
@@ -48,11 +53,12 @@ const useLastResponse: () => Notifications.NotificationResponse | null | undefin
 function OfflineBanner() {
   const [online, setOnline] = useState(true);
   useEffect(() => onlineManager.subscribe((v) => setOnline(v)), []);
+  const queued = useMutationState({ filters: { predicate: (m) => m.state.isPaused && KEEP_OFFLINE.has(String(m.options.mutationKey?.[0])) }, select: (m) => m.mutationId }).length;
   if (online) return null;
   return (
     <View style={{ position: 'absolute', bottom: 90, alignSelf: 'center', flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#24303A', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 }}>
       <Icon name="cloud-offline-outline" size={16} color="#fff" />
-      <T size={13} color="#fff">{t('بدون إنترنت — بتشوف آخر بيانات محفوظة')}</T>
+      <T size={13} color="#fff">{queued ? t('بدون إنترنت. {0} في الانتظار، هيتبعتوا لوحدهم', queued) : t('بدون إنترنت — بتشوف آخر بيانات محفوظة')}</T>
     </View>
   );
 }
@@ -133,6 +139,7 @@ function Navigator() {
         <Stack.Screen name="deal/[id]" options={{ title: t('الصفقة') }} />
         <Stack.Screen name="notifications" options={{ title: t('الإشعارات') }} />
         <Stack.Screen name="convert/[leadId]" options={{ title: t('تحويل لطلب') }} />
+        <Stack.Screen name="advisor" options={{ title: 'وضع المستشار' }} />
         <Stack.Screen name="stats" options={{ title: t('أدائي') }} />
         <Stack.Screen name="team" options={{ title: t('متابعة الفريق') }} />
         <Stack.Screen name="staff-search" options={{ title: 'بحث شامل' }} />
@@ -207,8 +214,8 @@ export default function RootLayout() {
         <KeyboardProvider>
         <PersistQueryClientProvider
           client={queryClient}
-          persistOptions={{ persister, maxAge: 24 * 3600_000, buster: `v2-${lang}`, dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' && PERSIST.has(String(q.queryKey[0])), shouldDehydrateMutation: (m) => m.state.isPaused && m.options.mutationKey?.[0] === 'send-text' } }}
-          onSuccess={() => { queryClient.resumePausedMutations().then(() => queryClient.invalidateQueries({ queryKey: ['messages'] })); }}
+          persistOptions={{ persister, maxAge: 24 * 3600_000, buster: `v2-${lang}`, dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' && PERSIST.has(String(q.queryKey[0])), shouldDehydrateMutation: (m) => m.state.isPaused && KEEP_OFFLINE.has(String(m.options.mutationKey?.[0])) } }}
+          onSuccess={() => { queryClient.resumePausedMutations().then(() => ['messages', 'lead-activities', 'lead', 'tasks'].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }))); }}
         >
           <AuthProvider>
             <AppLockProvider>
