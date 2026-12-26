@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { isRTL, lang, loc, locCols, t, tv } from './i18n';
@@ -121,7 +122,20 @@ const clean = (s: string) => s.replace(/[%,()*\\]/g, ' ').trim();
 /** Everything the search needs: department names, their other names, and the universities with the core ones first. */
 type ListedUniversity = SearchUniversity & { country: string | null; internal_priority: string | null };
 let searchLists: Promise<SearchLists & { universities: ListedUniversity[] }> | null = null;
+const LISTS_KEY = `studylim.search.v1:${lang}`;
+/** The lists of yesterday serve the first search at once; older than six hours, new ones are fetched behind it. */
 export const loadSearchLists = () => (searchLists ??= (async () => {
+  try {
+    const kept = JSON.parse((await AsyncStorage.getItem(LISTS_KEY)) || 'null') as { at: number; lists: SearchLists & { universities: ListedUniversity[] } } | null;
+    if (kept?.lists?.departments?.length && Date.now() - kept.at < 48 * 3600_000) {
+      if (Date.now() - kept.at > 6 * 3600_000) setTimeout(() => { fetchSearchLists().then((l) => { searchLists = Promise.resolve(l); }).catch(() => undefined); }, 3000);
+      return kept.lists;
+    }
+  } catch { /* unreadable: fetch */ }
+  return fetchSearchLists();
+})().catch((e) => { searchLists = null; throw e; }));
+
+async function fetchSearchLists(): Promise<SearchLists & { universities: ListedUniversity[] }> {
   const page = (n: number) => supabase.rpc('get_distinct_major_departments').order('department').range(n * 1000, n * 1000 + 999);
   const [d, d2, syn, uni] = await Promise.all([
     page(0), page(1), // about 1,400 names; the server returns at most 1,000 rows a time
@@ -130,12 +144,14 @@ export const loadSearchLists = () => (searchLists ??= (async () => {
   ]);
   if (d.error) throw d.error;
   if (uni.error) throw uni.error;
-  return {
+  const lists = {
     departments: ([...(d.data || []), ...(d2.data || [])] as { department: string | null }[]).map((x) => x.department).filter(Boolean) as string[],
     synonyms: (syn.data || []) as MajorSynonym[],
     universities: (uni.data || []) as unknown as ListedUniversity[],
   };
-})().catch((e) => { searchLists = null; throw e; }));
+  AsyncStorage.setItem(LISTS_KEY, JSON.stringify({ at: Date.now(), lists })).catch(() => undefined);
+  return lists;
+}
 
 export const useSearchLists = (enabled = true) => useQuery({ queryKey: ['search-lists'], enabled, staleTime: Infinity, queryFn: loadSearchLists });
 
@@ -305,6 +321,7 @@ export function useTaxonomy() {
 export function useProgram(id: string) {
   return useQuery({
     queryKey: ['program', id],
+    staleTime: 10 * 60_000,
     queryFn: async () => {
       // Links from the website carry the slug instead of the id.
       const { data, error } = await supabase.from('majors').select(PROGRAM_SELECT).eq(UUID.test(id) ? 'id' : 'slug', id).limit(1).maybeSingle();

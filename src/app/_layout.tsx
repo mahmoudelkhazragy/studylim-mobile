@@ -39,9 +39,9 @@ const queryClient = new QueryClient({
 });
 // Messages written offline survive an app restart and go out when the connection returns.
 queryClient.setMutationDefaults(['send-text'], { mutationFn: (v: SendTextVars) => sendText(v), retry: 1 });
-queryClient.setMutationDefaults(['add-activity'], { mutationFn: saveActivity });
-queryClient.setMutationDefaults(['lead-status'], { mutationFn: saveLeadStatus });
-queryClient.setMutationDefaults(['task-done'], { mutationFn: saveTaskDone });
+queryClient.setMutationDefaults(['add-activity'], { mutationFn: (v: Parameters<typeof saveActivity>[0]) => saveActivity(v) });
+queryClient.setMutationDefaults(['lead-status'], { mutationFn: (v: Parameters<typeof saveLeadStatus>[0]) => saveLeadStatus(v) });
+queryClient.setMutationDefaults(['task-done'], { mutationFn: (v: Parameters<typeof saveTaskDone>[0]) => saveTaskDone(v) });
 const KEEP_OFFLINE = new Set(['send-text', 'add-activity', 'lead-status', 'task-done']);
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'studylim.cache.v1', throttleTime: 2000 });
 // Only lists the staff browse a lot; never mutations.

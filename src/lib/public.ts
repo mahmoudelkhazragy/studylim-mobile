@@ -16,13 +16,12 @@ export function useArticles(limit = 50) {
     staleTime: 30 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.from('articles')
-        .select(`id, title, slug, excerpt, cover_image_url, og_image_url, category, published_at, reading_time_minutes, author_name, content, title_en, excerpt_en${locCols('title', 'excerpt')}`)
+        .select(`id, title, slug, excerpt, cover_image_url, og_image_url, category, published_at, reading_time_minutes, author_name, title_en, excerpt_en${locCols('title', 'excerpt')}`)
         .eq('status', 'published').eq('is_published', true).order('published_at', { ascending: false, nullsFirst: false }).limit(limit);
       if (error) throw error;
-      // Lists only need a picture from the body, not the whole article.
       // Outside Arabic, skip articles that have no translation yet instead of showing them in Arabic.
-      const rows = (data || []) as unknown as (Article & { content?: string | null } & Record<string, unknown>)[];
-      return rows.filter((a) => lang === 'ar' || a[`title_${lang}`] || a.title_en).map(({ content, ...a }) => ({ ...a, content_img: firstImage(content) }));
+      const rows = (data || []) as unknown as (Article & Record<string, unknown>)[];
+      return rows.filter((a) => lang === 'ar' || a[`title_${lang}`] || a.title_en);
     },
   });
 }

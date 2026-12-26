@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Image } from 'expo-image';
+import { Picture } from './Picture';
 import { memo, useMemo, useRef, useState } from 'react';
 import { Linking, StyleSheet, TextInput, View } from 'react-native';
 import { DEGREES, LANGUAGES, money, PRICE_CAPS, programScholarship, scholarshipTerms, useCountries, useSearchLists, useTaxonomy, useUniversities, type Program, type ProgramFilters, type TopicOption, type University } from '@/lib/catalog';
@@ -15,7 +15,7 @@ import { closestDepartments, optionScore, otherNames, popularMajors, universityF
 export function UniLogo({ url, size = 44 }: { url?: string | null; size?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: radius.md, backgroundColor: colors.bg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}>
-      {url ? <Image source={url} style={{ width: size - 6, height: size - 6 }} contentFit="contain" /> : <Icon name="school-outline" size={size * 0.5} color={colors.brand} />}
+      {url ? <Picture uri={url} style={{ width: size - 6, height: size - 6 }} contentFit="contain" /> : <Icon name="school-outline" size={size * 0.5} color={colors.brand} />}
     </View>
   );
 }
