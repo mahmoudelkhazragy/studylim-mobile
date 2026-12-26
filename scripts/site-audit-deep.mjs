@@ -53,7 +53,7 @@ async function measure(owner, name, path, { cold = false, mobile = true } = {}) 
   await page.evaluateOnNewDocument(() => {
     window.__v = { lcp: 0, cls: 0, el: '', url: '', tbt: 0 };
     new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__v.lcp = Math.round(e.startTime); window.__v.url = (e.url || '').slice(0, 170); window.__v.el = `${e.element?.tagName || ''} ${(e.element?.innerText || '').slice(0, 60)}`; } }).observe({ type: 'largest-contentful-paint', buffered: true });
-    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__v.cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__v.cls += e.value; if (e.value > 0.02) (window.__v.shifts ||= []).push([+e.value.toFixed(3), Math.round(e.startTime), e.sources.slice(0, 3).map((x) => `${x.node?.tagName || x.node?.nodeName}.${String(x.node?.className || '').slice(0, 50)} ${Math.round(x.previousRect.y)}/${Math.round(x.previousRect.height)}>${Math.round(x.currentRect.y)}/${Math.round(x.currentRect.height)}`)]); } }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__v.tbt += Math.max(0, e.duration - 50); }).observe({ type: 'longtask', buffered: true });
   });
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
