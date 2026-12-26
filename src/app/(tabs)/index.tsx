@@ -17,6 +17,7 @@ import { Icon } from '@/components/ui';
 
 const TABS: { key: InboxTab; label: string }[] = [
   { key: 'all', label: 'الكل' },
+  { key: 'waiting', label: 'مستنيين رد' },
   { key: 'mine', label: 'محادثاتي' },
   { key: 'unread', label: 'غير مقروءة' },
   { key: 'unassigned', label: 'بدون مسؤول' },
@@ -75,7 +76,7 @@ export default function Inbox() {
   const { userId, inboxScope } = useAuth();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<InboxTab>('all');
-  useEffect(() => { if (params.tab && ['all', 'mine', 'unassigned', 'unread', 'hot'].includes(params.tab)) setTab(params.tab as InboxTab); }, [params.tab]);
+  useEffect(() => { if (params.tab && ['all', 'waiting', 'mine', 'unassigned', 'unread', 'hot'].includes(params.tab)) setTab(params.tab as InboxTab); }, [params.tab]);
   const [audience, setAudience] = useState<InboxAudience>('students');
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
@@ -134,7 +135,7 @@ export default function Inbox() {
           ListFooterComponent={q.isFetchingNextPage ? <Loading /> : <View style={{ height: 24 }} />}
           ListEmptyComponent={q.isError
             ? <Empty icon="cloud-offline-outline" title="تعذر تحميل المحادثات" hint="اسحب للأسفل للمحاولة مرة أخرى" />
-            : <Empty icon="chatbubbles-outline" title={search ? 'لا توجد نتائج' : 'لا توجد محادثات هنا'} hint={tab === 'unread' ? 'كل الرسائل مقروءة 👌' : tab === 'hot' ? 'مفيش عملاء جديين مستنيين دلوقتي' : undefined} />}
+            : <Empty icon="chatbubbles-outline" title={search ? 'لا توجد نتائج' : 'لا توجد محادثات هنا'} hint={tab === 'unread' ? 'كل الرسائل مقروءة 👌' : tab === 'waiting' ? 'مفيش حد مستني رد من آخر ١٤ يوم' : tab === 'hot' ? 'مفيش عملاء جديين مستنيين دلوقتي' : undefined} />}
           keyboardDismissMode="on-drag"
         />
       )}

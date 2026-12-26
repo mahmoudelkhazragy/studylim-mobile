@@ -393,22 +393,22 @@ export function offerHtml(programs: Program[], studentName?: string, scholarship
   return `<!doctype html><html dir="${isRTL ? 'rtl' : 'ltr'}" lang="${lang}"><head><meta charset="utf-8"><style>
     @page { size: A4; margin: 16mm 12mm; }
     body { font-family: -apple-system, 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color:#0F2424; font-size: 11pt; }
-    .head { display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid #1D5A5A; padding-bottom: 10px; margin-bottom: 14px; }
-    .brand { font-size: 22pt; font-weight: 800; color:#1D5A5A; letter-spacing: 1px; }
+    .head { display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid #006E7B; padding-bottom: 10px; margin-bottom: 14px; }
+    .brand { font-size: 22pt; font-weight: 800; color:#006E7B; letter-spacing: 1px; }
     .brand small { display:block; font-size: 9pt; color:#C8A24A; letter-spacing: 3px; }
     h1 { font-size: 15pt; margin: 0 0 4px; } .sub { color:#647676; font-size: 10pt; }
     table { width:100%; border-collapse: collapse; margin-top: 10px; }
-    th { background:#1D5A5A; color:#fff; font-weight:600; padding:8px 6px; font-size: 9.5pt; text-align:start; }
+    th { background:#006E7B; color:#fff; font-weight:600; padding:8px 6px; font-size: 9.5pt; text-align:start; }
     td { padding:8px 6px; border-bottom:1px solid #E2E8E8; vertical-align: top; font-size: 10pt; }
     .g td { background:#EAF7EF; color:#14603A; font-size: 9.5pt; padding-top:6px; padding-bottom:6px; } .g s { color:#7C9A88; }
     .n { color:#93A3A3; width: 18px; } .m { color:#647676; font-size: 9pt; margin-top: 2px; }
-    .p b { color:#1D5A5A; font-size: 11pt; } .p s { color:#93A3A3; display:block; font-size: 9pt; } .s { color:#C77700; font-size: 9pt; font-weight:600; }
+    .p b { color:#006E7B; font-size: 11pt; } .p s { color:#93A3A3; display:block; font-size: 9pt; } .s { color:#C77700; font-size: 9pt; font-weight:600; }
     .foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid #E2E8E8; color:#647676; font-size: 9pt; line-height: 1.7; }
   </style></head><body>
     <div class="head"><div><h1>${esc(programs.length ? t('عرض البرامج الدراسية') : t('عرض المنح الدراسية'))}</h1><div class="sub">${studentName ? `${esc(t('مُعد لـ: {0}', studentName))} · ` : ''}${date}</div></div>
       <div class="brand">STUDYLIM<small>STUDY ABROAD</small></div></div>
     ${programs.length ? `<table><thead><tr><th></th>${th('البرنامج والجامعة')}${th('الدرجة')}${th('اللغة')}${th('المدة')}${th('الرسوم السنوية')}</tr></thead><tbody>${rows}</tbody></table>` : ''}
-    ${scholarships.length ? `<h2 style="font-size:13pt;margin:18px 0 0;color:#1D5A5A">${esc(t('المنح الدراسية'))}</h2><table><thead><tr><th></th>${th('المنحة والجامعة')}${th('الدرجة')}${th('اللغة')}${th('آخر موعد')}${th('الخصم والرسوم')}</tr></thead><tbody>${schRows}</tbody></table>` : ''}
+    ${scholarships.length ? `<h2 style="font-size:13pt;margin:18px 0 0;color:#006E7B">${esc(t('المنح الدراسية'))}</h2><table><thead><tr><th></th>${th('المنحة والجامعة')}${th('الدرجة')}${th('اللغة')}${th('آخر موعد')}${th('الخصم والرسوم')}</tr></thead><tbody>${schRows}</tbody></table>` : ''}
     <div class="foot">${esc(t('الأسعار سنوية بالدولار ما لم يُذكر غير ذلك، وقد تتغير حسب سياسة الجامعة وقت التسجيل.'))}<br/>
       StudyLim — studylim.com · WhatsApp: +90 555 553 53 85 · info@studylim.com</div>
   </body></html>`;

@@ -5,9 +5,9 @@ import { readPrefs } from './prefs';
 // Styles are built at module load, so changing it reloads the app (instant, no restart by hand).
 const light = {
   isDark: false,
-  brand: '#1D5A5A',
-  brandDark: '#14403F',
-  brandSoft: '#E3F0EF',
+  brand: '#006E7B',
+  brandDark: '#00505A',
+  brandSoft: '#E0F1F3',
   gold: '#C8A24A',
   bg: '#F4F7F7',
   card: '#FFFFFF',
@@ -24,7 +24,7 @@ const light = {
   info: '#2563EB',
   infoSoft: '#E8F0FE',
   bubbleIn: '#FFFFFF',
-  bubbleOut: '#1D5A5A',
+  bubbleOut: '#006E7B',
   note: '#FFF7DB',
   noteBorder: '#F0DFA0',
   whatsapp: '#1FAF55',
@@ -35,9 +35,9 @@ const light = {
 
 const dark: typeof light = {
   isDark: true,
-  brand: '#3FA3A0',
-  brandDark: '#0E2E2D',
-  brandSoft: '#16393A',
+  brand: '#35A9B7',
+  brandDark: '#063138',
+  brandSoft: '#0F3A42',
   gold: '#D9B65E',
   bg: '#0E1515',
   card: '#172121',

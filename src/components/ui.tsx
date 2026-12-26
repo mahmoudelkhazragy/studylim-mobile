@@ -30,7 +30,7 @@ export function Tap({ onPress, haptic = true, style, children, ...rest }: Pressa
   );
 }
 
-const AVATAR_COLORS = ['#1D5A5A', '#2F6F9F', '#7A4FA0', '#B0602A', '#2C8A5A', '#A8424F', '#5E6B2D'];
+const AVATAR_COLORS = ['#006E7B', '#2F6F9F', '#7A4FA0', '#B0602A', '#2C8A5A', '#A8424F', '#5E6B2D'];
 export function Avatar({ name, size = 48, tint }: { name: string; size?: number; tint?: string }) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
