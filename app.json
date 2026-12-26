@@ -124,7 +124,7 @@
     "android": {
       "package": "com.studylim.app",
       "adaptiveIcon": {
-        "backgroundColor": "#1D5A5A",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -184,14 +184,14 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#1D5A5A"
+          "backgroundColor": "#FFFFFF"
         }
       ],
       "expo-sharing",
       [
         "expo-notifications",
         {
-          "color": "#1D5A5A",
+          "color": "#006E7B",
           "defaultChannel": "studylim_admin",
           "mode": "production"
         }

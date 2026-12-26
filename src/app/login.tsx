@@ -6,6 +6,7 @@ import { Button, Icon, T, Tap } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { colors, fonts, radius } from '@/lib/theme';
 import * as WebBrowser from 'expo-web-browser';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { t } from '@/lib/i18n';
 
@@ -33,7 +34,7 @@ export default function Login() {
               <Icon name="close" size={28} color="#fff" />
             </Tap>
             <View style={s.hero}>
-              <View style={s.logo}><T w="bold" size={38} color={colors.brand} style={{ lineHeight: 46 }}>S.</T></View>
+              <View style={s.logo}><Image source={require('../../assets/brand/studylim-mark.png')} style={{ width: 62, height: 60 }} contentFit="contain" /></View>
               <T w="bold" size={28} color="#fff">StudyLim</T>
               <T size={15} color="rgba(255,255,255,0.8)">{t('دخول فريق العمل والوكلاء')}</T>
             </View>

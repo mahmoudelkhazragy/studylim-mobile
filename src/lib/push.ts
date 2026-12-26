@@ -16,7 +16,7 @@ Notifications.setNotificationHandler({
 async function ensureChannels() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: 'StudyLim — الفريق', importance: Notifications.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 200, 120, 200], lightColor: '#1D5A5A',
+    name: 'StudyLim — الفريق', importance: Notifications.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 200, 120, 200], lightColor: '#006E7B',
   });
   await Notifications.setNotificationChannelAsync('reminders', { name: 'تذكير المهام', importance: Notifications.AndroidImportance.HIGH, sound: 'default' });
 }
