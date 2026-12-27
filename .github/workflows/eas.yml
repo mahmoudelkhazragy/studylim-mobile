@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'update | preview | rollout | rollout-revert | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-metadata | fetch-apk | status | insights | build-logs | asc-screenshots'
+        description: 'update | preview | rollout | rollout-revert | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-testflight | asc-metadata | fetch-apk | status | insights | build-logs | asc-screenshots'
         required: true
         default: update
       message:
@@ -90,6 +90,7 @@ jobs:
               need_asc; sudo apt-get install -y -qq expect >/dev/null
               expect scripts/ios-credentials.exp ;;
             ios-store)     need_asc; npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait ;;
+            asc-testflight) need_asc; node scripts/asc-testflight.mjs "$(node scripts/asc-app-id.mjs)" ;;
             asc-metadata)  need_asc; node scripts/asc-metadata.mjs ;;
             asc-screenshots) need_asc; node scripts/asc-screenshots.mjs ;;
             ios-submit)    need_asc; APP_ID=$(node scripts/asc-app-id.mjs); echo "App Store Connect app id: $APP_ID"
