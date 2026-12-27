@@ -1,10 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { StageBadge } from '@/components/AgentBits';
 import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
-import { JOURNEY, money, stageOf, useMyApplication, useSendAppMessage } from '@/lib/agentPortal';
+import { agencyFileUrl, journeyIndex, JOURNEY, money, stageOf, useMyApplication, useSendAppMessage } from '@/lib/agentPortal';
 import { dayLabel, timeOnly } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
 import { t } from '@/lib/i18n';
@@ -20,7 +21,10 @@ export default function AgentApplication() {
   const cur = stageOf(a.stage);
   const stopped = a.stage === 'rejected' || a.stage === 'closed';
   const reached = new Set([...a.history.map((h) => h.to), a.stage]);
-  const curIdx = Math.max(JOURNEY.indexOf(a.stage), ...a.history.map((h) => JOURNEY.indexOf(h.to)));
+  const curIdx = Math.max(0, journeyIndex(a.stage), ...a.history.map((h) => journeyIndex(h.to)));
+
+  const files = [...(a.letters || []).map((l) => ({ id: l.id, name: l.name || stageOf(l.type).label, path: l.path, at: l.at })), ...a.files.map((f) => ({ id: f.id, name: f.name, path: f.path, at: f.at }))];
+  const open = async (path: string) => { try { await WebBrowser.openBrowserAsync(await agencyFileUrl(path)); } catch (e) { Alert.alert(t('تعذر فتح الملف'), e instanceof Error ? e.message : ''); } };
 
   return (
     <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" bottomOffset={20}
@@ -63,7 +67,7 @@ export default function AgentApplication() {
           <T color={cur.tone === 'bad' ? colors.danger : colors.muted} w="semibold">{cur.label}{a.outcome_note ? ` — ${a.outcome_note}` : ''}</T>
         ) : JOURNEY.map((k, i) => {
           const done = i <= curIdx || reached.has(k);
-          const now = k === a.stage;
+          const now = i === journeyIndex(a.stage);
           const when = a.history.filter((h) => h.to === k).pop()?.at;
           return (
             <View key={k} style={s.step}>
@@ -82,19 +86,18 @@ export default function AgentApplication() {
         })}
       </Card>
 
-      {a.files.length ? (
+      {files.length ? (
         <>
           <SectionTitle>{t('ملفات من الجامعة وفريق القبول')}</SectionTitle>
           <Card style={{ padding: 0 }}>
-            {a.files.map((f) => (
-              <View key={f.id} style={s.file}>
+            {files.map((f) => (
+              <Tap key={f.id} style={s.file} onPress={() => open(f.path)}>
                 <Icon name="document-text-outline" size={20} color={colors.brand} />
                 <T size={14} style={{ flex: 1 }} numberOfLines={1}>{f.name}</T>
                 <T size={11.5} color={colors.faint}>{dayLabel(f.at)}</T>
-              </View>
+              </Tap>
             ))}
           </Card>
-          <T size={12} color={colors.faint}>{t('لتحميل الملفات افتح البوابة الكاملة من «حسابي».')}</T>
         </>
       ) : null}
 

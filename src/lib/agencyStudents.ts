@@ -285,11 +285,15 @@ export function useUploadLetter(app: AgencyApp | null | undefined) {
       const next = stageAfterLetter(v.type, app.stage);
       if (next) changed(await supabase.from('agent_applications').update({ stage: next }).eq('id', app.id).select('id'));
       const old = app.files.filter((f) => f.table === 'student_documents' && f.doc_type === v.type).map((f) => f.id);
-      const { error } = await supabase.from('student_documents').insert({
+      // Saved as the student's paper first and tied to the application after: a letter inserted on an application makes the
+      // database pick the stage by itself, and it sent applications past payment back to an earlier stage.
+      const { data: row, error } = await supabase.from('student_documents').insert({
         student_id: app.student_id, agent_id: app.agent_id, doc_type: v.type, file_name: v.name, file_url: supabase.storage.from('deal-documents').getPublicUrl(path).data.publicUrl, file_size: bytes.byteLength, mime_type: v.mime,
-        status: 'approved', uploaded_by: userId, category: 'acceptance', scope: 'application', scope_id: app.id, is_current: true,
-      });
+        status: 'approved', uploaded_by: userId, category: 'acceptance', scope: 'student', is_current: true,
+      }).select('id').single();
       if (error) throw error;
+      const tied = await supabase.from('student_documents').update({ scope: 'application', scope_id: app.id }).eq('id', (row as { id: string }).id).select('id');
+      changed(tied);
       if (old.length) await supabase.from('student_documents').update({ is_current: false }).in('id', old);
     },
     onSuccess: refresh,

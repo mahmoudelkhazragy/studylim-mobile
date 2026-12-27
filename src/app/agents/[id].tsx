@@ -54,7 +54,7 @@ function ContractsSection({ agentId }: { agentId: string }) {
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {c.file ? <Button title="عرض PDF" icon="eye-outline" variant="soft" style={{ flex: 1 }} onPress={async () => { try { await WebBrowser.openBrowserAsync(await contractUrl(c.file!)); } catch (e) { Alert.alert('العقد', e instanceof Error ? e.message : ''); } }} /> : null}
               {c.status === 'pending' ? <Button title="اعتماد" icon="checkmark-circle-outline" style={{ flex: 1 }} loading={review.isPending} onPress={() => Alert.alert('اعتماد العقد', 'العقد هيبقى ساري والوكيل هيوصله إشعار.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'اعتماد', onPress: () => review.mutate({ id: c.id, approve: true }, { onError: (e) => Alert.alert('ما اتعتمدش', e instanceof Error ? e.message : '') }) }])} /> : null}
-              {c.status === 'pending' ? <Button title="رجّعه" variant="danger" style={{ flex: 1 }} onPress={() => Alert.alert('ترجيع العقد', 'الوكيل هيوصله إن العقد محتاج تعديل.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'ترجيع', style: 'destructive', onPress: () => review.mutate({ id: c.id, approve: false, note: 'برجاء مراجعة بيانات العقد وإعادة التوقيع' }) }])} /> : null}
+              {c.status === 'pending' ? <Button title="رجّعه" variant="danger" style={{ flex: 1 }} onPress={() => Alert.alert('ترجيع العقد', 'الوكيل هيوصله إن العقد محتاج تعديل.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'ترجيع', style: 'destructive', onPress: () => review.mutate({ id: c.id, approve: false, note: 'برجاء مراجعة بيانات العقد وإعادة التوقيع' }, { onError: (e) => Alert.alert('ما اترجعش', e instanceof Error ? e.message : '') }) }])} /> : null}
             </View>
           </View>
         ))}
@@ -283,8 +283,8 @@ export default function AgentScreen() {
 
         <View style={s.stats}>
           <Card style={s.stat}><T w="bold" size={20} color={colors.brand}>{d.stats.students}</T><T size={12} color={colors.muted}>طالب</T></Card>
-          <Card style={s.stat}><T w="bold" size={20} color={colors.success}>€{Math.round(d.stats.commissions_total).toLocaleString('en')}</T><T size={12} color={colors.muted}>عمولات</T></Card>
-          <Card style={s.stat}><T w="bold" size={20} color={colors.warning}>€{Math.round(d.stats.commissions_pending).toLocaleString('en')}</T><T size={12} color={colors.muted}>مستحقة</T></Card>
+          <Card style={s.stat}><T w="bold" size={20} color={colors.success}>${Math.round(d.stats.commissions_total).toLocaleString('en')}</T><T size={12} color={colors.muted}>عمولات</T></Card>
+          <Card style={s.stat}><T w="bold" size={20} color={colors.warning}>${Math.round(d.stats.commissions_pending).toLocaleString('en')}</T><T size={12} color={colors.muted}>مستحقة</T></Card>
         </View>
 
         <SectionTitle>السجل الكامل</SectionTitle>

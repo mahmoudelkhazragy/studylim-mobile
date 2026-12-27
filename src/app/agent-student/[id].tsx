@@ -10,7 +10,7 @@ import { dayLabel, digitsOnly } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 
-const DOC_LABEL: Record<string, string> = Object.fromEntries(DOC_TYPES.map((d) => [d.value, d.label]).concat([['conditional_acceptance', t('القبول المشروط')]]));
+const DOC_LABEL: Record<string, string> = Object.fromEntries(DOC_TYPES.map((d) => [d.value, d.label]).concat([['conditional_acceptance', t('القبول المشروط')], ['final_acceptance', t('قبول نهائي')], ['photo', t('صورة شخصية')], ['certificate', t('شهادة الثانوية / التخرج')]]));
 const DOC_STATUS: Record<string, { label: string; color: string }> = {
   approved: { label: t('مقبول'), color: colors.success }, rejected: { label: t('مرفوض'), color: colors.danger }, pending: { label: t('قيد المراجعة'), color: colors.warning },
 };
