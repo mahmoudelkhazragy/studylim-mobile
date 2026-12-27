@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'update | preview | rollout | rollout-revert | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-metadata | fetch-apk | status | build-logs | asc-screenshots'
+        description: 'update | preview | rollout | rollout-revert | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-metadata | fetch-apk | status | insights | build-logs | asc-screenshots'
         required: true
         default: update
       message:
@@ -65,11 +65,16 @@ jobs:
               # Staged rollout: start with a small percent, watch Sentry, then "rollout" to 100 or "rollout-revert".
               P="${{ github.event.inputs.rollout }}"; case "$P" in ''|*[!0-9]*) P=100 ;; esac
               if [ "$P" -lt 100 ]; then R="--rollout-percentage=$P"; else R=""; fi
-              npx eas-cli@latest update --channel production --message "${{ github.event.inputs.message }}" $R --non-interactive ;;
+              npx eas-cli@latest update --channel production --message "${{ github.event.inputs.message }}" $R --non-interactive
+              # Phones on the trial channel must never be left without updates: it follows the team's branch
+              # until somebody publishes a trial.
+              npx eas-cli@latest channel:create preview --non-interactive >/dev/null 2>&1 || true
+              npx eas-cli@latest channel:edit preview --branch production --non-interactive ;;
             preview)
               # Testers switch to this channel from Account → "قناة التجربة" before the team gets it.
               npx eas-cli@latest channel:create preview --non-interactive >/dev/null 2>&1 || true
-              npx eas-cli@latest update --channel preview --message "${{ github.event.inputs.message }}" --non-interactive ;;
+              npx eas-cli@latest update --branch preview --message "${{ github.event.inputs.message }}" --non-interactive
+              npx eas-cli@latest channel:edit preview --branch preview --non-interactive ;;
             rollout)
               G=$(npx eas-cli@latest update:list --branch production --json --non-interactive --limit 1 | jq -r '(.currentPage // .)[0].group')
               echo "update group: $G"
@@ -91,6 +96,15 @@ jobs:
                            jq --arg id "$APP_ID" --arg kp "$EXPO_ASC_API_KEY_PATH" --arg ki "$EXPO_ASC_KEY_ID" --arg is "$EXPO_ASC_ISSUER_ID" '.submit.production.ios += {ascAppId: $id, ascApiKeyPath: $kp, ascApiKeyId: $ki, ascApiKeyIssuerId: $is}' eas.json > eas.tmp && mv eas.tmp eas.json
                            npx eas-cli@latest submit --platform ios --profile production --latest --non-interactive ;;
             status)        npx eas-cli@latest build:list --limit 6 --non-interactive ;;
+            insights)
+              # Which phones run which update, and did it fail to start anywhere?
+              npx eas-cli@latest --version; npx eas-cli@latest update --help | grep -i insight || true
+              L=$(npx eas-cli@latest update:list --branch production --json --non-interactive --limit 25)
+              echo "$L" | jq -c '(.currentPage // .)[] | {group, message, platforms, runtimeVersion}'
+              for g in $(echo "$L" | jq -r '(.currentPage // .)[].group' | head -3); do echo "== $g"; npx eas-cli@latest update:insights "$g" --days 7 --json --non-interactive 2>/dev/null | jq -c 'del(..|.daily?)' || true; done
+              npx eas-cli@latest channel:insights --channel production --runtime-version 2.0.0 --days 7 --json --non-interactive 2>/dev/null | jq -c 'del(.cumulativeMetricsAtLastTimestamp,.uniqueUsersOverTime,.cumulativeMetricsOverTime)'
+              npx eas-cli@latest channel:insights --channel preview --runtime-version 2.0.0 --days 7 --json --non-interactive 2>&1 | jq -c 'del(.cumulativeMetricsAtLastTimestamp)' || true
+              npx eas-cli@latest channel:list --json --non-interactive | jq -c '.currentPage[] | {name, branches: [.updateBranches[].name]}' || true ;;
             build-logs)
               # Why did the latest builds fail? Error summary + the end of each build log.
               J=$(npx eas-cli@latest build:list --limit 4 --json --non-interactive)
