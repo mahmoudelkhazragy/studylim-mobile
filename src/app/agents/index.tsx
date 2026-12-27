@@ -110,7 +110,7 @@ export default function Agents() {
           {scope === 'all' ? <Kpi label="بدون مسؤول" value={d?.no_owner} tone={colors.warning} onPress={() => setOwner('none')} /> : null}
           <Kpi label="لم نتواصل معاهم" value={d?.never_contacted} tone={colors.muted} onPress={() => setStatus('never_contacted')} />
           <Kpi label="بيانات مقترحة" value={d?.suggestions} tone={colors.success} onPress={() => setStatus('has_suggestion')} />
-          <Kpi label="طلاب الوكلاء" value={d?.students_total} />
+          <Kpi label="طلاب الوكلاء" value={d?.students_total} onPress={() => router.push('/agents/students')} />
         </ScrollView>
         <SearchBar value={search} onChange={setSearch} placeholder="ابحث بالاسم أو الرقم أو الكود أو الإيميل" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>

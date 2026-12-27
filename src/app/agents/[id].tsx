@@ -326,7 +326,8 @@ export default function AgentScreen() {
           <>
             <SectionTitle>آخر الطلاب</SectionTitle>
             <Card style={{ paddingVertical: 4 }}>
-              {d.students.map((x) => <InfoRow key={x.id} label={[x.nationality, dateShort(x.created_at)].filter(Boolean).join(' · ')} value={x.name} />)}
+              {d.students.slice(0, 5).map((x) => <Tap key={x.id} onPress={() => router.push(`/agents/student/${x.id}`)}><InfoRow label={[x.nationality, dateShort(x.created_at)].filter(Boolean).join(' · ')} value={x.name} /></Tap>)}
+              <Button title={`كل الطلاب (${d.stats.students})`} variant="soft" icon="school-outline" onPress={() => router.push({ pathname: '/agents/students', params: { agent: d.agent.id } })} />
             </Card>
           </>
         ) : null}

@@ -172,6 +172,9 @@ function Navigator() {
         <Stack.Screen name="bot-learning" options={{ title: 'تعليم البوت' }} />
         <Stack.Screen name="agents/index" options={{ title: 'الوكلاء' }} />
         <Stack.Screen name="agents/[id]" options={{ title: 'الوكيل' }} />
+        <Stack.Screen name="agents/students" options={{ title: 'طلاب الوكلاء' }} />
+        <Stack.Screen name="agents/student/[id]" options={{ title: 'الطالب' }} />
+        <Stack.Screen name="agents/application/[id]" options={{ title: 'الطلب' }} />
         <Stack.Screen name="agents/edit" options={{ title: 'وكيل جديد', presentation: 'modal' }} />
         <Stack.Screen name="agents/campaign" options={{ title: 'رسالة جماعية للوكلاء' }} />
         <Stack.Screen name="agents/inbox" options={{ title: 'محادثات الوكلاء' }} />
