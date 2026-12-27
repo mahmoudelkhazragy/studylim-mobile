@@ -96,8 +96,11 @@ jobs:
               npx eas-cli@latest --version; npx eas-cli@latest update --help | grep -i insight || true
               L=$(npx eas-cli@latest update:list --branch production --json --non-interactive --limit 25)
               echo "$L" | jq -c '(.currentPage // .)[] | {group, message, platforms, runtimeVersion}'
-              for g in $(echo "$L" | jq -r '(.currentPage // .)[].group' | head -14); do echo "== $g"; npx eas-cli@latest update:insights "$g" --days 7 --json --non-interactive 2>/dev/null | jq -c 'del(..|.daily?)' || true; done
-              npx eas-cli@latest channel:insights --channel production --runtime-version 2.0.0 --days 7 --json --non-interactive 2>/dev/null | jq -c . ;;
+              for g in $(echo "$L" | jq -r '(.currentPage // .)[].group' | head -3); do echo "== $g"; npx eas-cli@latest update:insights "$g" --days 7 --json --non-interactive 2>/dev/null | jq -c 'del(..|.daily?)' || true; done
+              npx eas-cli@latest channel:insights --channel production --runtime-version 2.0.0 --days 7 --json --non-interactive 2>/dev/null | jq -c 'del(.cumulativeMetricsAtLastTimestamp,.uniqueUsersOverTime,.cumulativeMetricsOverTime)'
+              echo "== PREVIEW"; npx eas-cli@latest update:list --branch preview --json --non-interactive --limit 10 | jq -c '(.currentPage // .)[] | {group, message, platforms, runtimeVersion}' || true
+              npx eas-cli@latest channel:insights --channel preview --runtime-version 2.0.0 --days 7 --json --non-interactive 2>&1 | jq -c 'del(.cumulativeMetricsAtLastTimestamp)' || true
+              npx eas-cli@latest channel:list --json --non-interactive | jq -c . | cut -c1-1500 || true ;;
             build-logs)
               # Why did the latest builds fail? Error summary + the end of each build log.
               J=$(npx eas-cli@latest build:list --limit 4 --json --non-interactive)
