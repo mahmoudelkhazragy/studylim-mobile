@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'update | preview | rollout | rollout-revert | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-metadata | fetch-apk | status | build-logs | asc-screenshots'
+        description: 'update | preview | rollout | rollout-revert | android-apk | android-store | ios-simulator | ios-credentials | ios-store | ios-submit | asc-metadata | fetch-apk | status | insights | build-logs | asc-screenshots'
         required: true
         default: update
       message:
@@ -91,6 +91,13 @@ jobs:
                            jq --arg id "$APP_ID" --arg kp "$EXPO_ASC_API_KEY_PATH" --arg ki "$EXPO_ASC_KEY_ID" --arg is "$EXPO_ASC_ISSUER_ID" '.submit.production.ios += {ascAppId: $id, ascApiKeyPath: $kp, ascApiKeyId: $ki, ascApiKeyIssuerId: $is}' eas.json > eas.tmp && mv eas.tmp eas.json
                            npx eas-cli@latest submit --platform ios --profile production --latest --non-interactive ;;
             status)        npx eas-cli@latest build:list --limit 6 --non-interactive ;;
+            insights)
+              # Which phones run which update, and did it fail to start anywhere?
+              npx eas-cli@latest --version; npx eas-cli@latest update --help | grep -i insight || true
+              L=$(npx eas-cli@latest update:list --branch production --json --non-interactive --limit 25)
+              echo "$L" | jq -c '(.currentPage // .)[] | {group, message, platforms, runtimeVersion}'
+              for g in $(echo "$L" | jq -r '(.currentPage // .)[].group' | sort -u); do echo "== $g"; npx eas-cli@latest update:insights "$g" --json --non-interactive 2>&1 | tail -60 | jq -c . 2>/dev/null || true; done
+              npx eas-cli@latest channel:insights --channel production --runtime-version 2.0.0 --json --non-interactive 2>&1 | tail -80 ;;
             build-logs)
               # Why did the latest builds fail? Error summary + the end of each build log.
               J=$(npx eas-cli@latest build:list --limit 4 --json --non-interactive)
