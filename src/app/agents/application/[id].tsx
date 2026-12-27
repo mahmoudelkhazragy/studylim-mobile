@@ -7,7 +7,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { StageBadge } from '@/components/AgentBits';
 import { ActionSheet, Sheet } from '@/components/Sheet';
 import { Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
-import { MISSING_DOCS, openableUrl, STAFF_STAGES, useAgencyApp, useMoveStage, useReceived, useRequestDocs, useStaffAppMessage, useStudentRights, useUploadLetter } from '@/lib/agencyStudents';
+import { MISSING_DOCS, openableUrl, STAFF_STAGES, useAgencyApp, useMoveStage, useReceived, useRequestDocs, useStaffAppMessage, useStudentRights, useUploadLetter, type AgencyApp } from '@/lib/agencyStudents';
 import { money, stageOf } from '@/lib/agentPortal';
 import { useStaff } from '@/lib/crmQueries';
 import { dateShort, dayLabel, timeOnly } from '@/lib/format';
@@ -40,7 +40,7 @@ export default function AgencyApplication() {
     if (!f) return;
     letter.mutate({ type, uri: f.uri, name: f.name, mime: f.mimeType || 'application/pdf' }, { onSuccess: () => Alert.alert('اترفع', 'القبول اتحفظ والطلب اتحدّث.'), onError: failed('ما اترفعش') });
   };
-  const open = async (url: string) => { try { await WebBrowser.openBrowserAsync(await openableUrl(url)); } catch (e) { Alert.alert('الملف ما اتفتحش', say(e)); } };
+  const open = async (f: AgencyApp['files'][number]) => { try { await WebBrowser.openBrowserAsync(await openableUrl(f.table, f.id)); } catch (e) { Alert.alert('الملف ما اتفتحش', say(e)); } };
 
   return (
     <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" bottomOffset={20}
@@ -56,7 +56,7 @@ export default function AgencyApplication() {
         <Tap onPress={() => router.push(`/agents/student/${a.student_id}`)}><T size={13} color={colors.brand}>ملف الطالب ←</T></Tap>
       </Card>
 
-      {rights?.move ? (
+      {rights?.work ? (
         <View style={{ gap: 8 }}>
           <Button title="نقل المرحلة" icon="git-branch-outline" loading={move.isPending} onPress={() => setStages(true)} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -71,7 +71,7 @@ export default function AgencyApplication() {
           <SectionTitle>الأوراق المطلوبة</SectionTitle>
           <Card style={{ padding: 0 }}>
             {a.missing.map((m) => (
-              <Tap key={m.id} style={s.line} disabled={!rights?.move || received.isPending} onPress={() => received.mutate({ id: m.id, received: !m.is_received }, { onError: failed('ما اتحفظش') })}>
+              <Tap key={m.id} style={s.line} disabled={!rights?.work || received.isPending} onPress={() => received.mutate({ id: m.id, received: !m.is_received }, { onError: failed('ما اتحفظش') })}>
                 <Icon name={m.is_received ? 'checkbox' : 'square-outline'} size={22} color={m.is_received ? colors.success : colors.warning} />
                 <T size={14} style={{ flex: 1 }}>{m.document_label || m.document_key}</T>
                 <T size={12} color={m.is_received ? colors.success : colors.warning}>{m.is_received ? 'وصل' : 'مستني'}</T>
@@ -86,7 +86,7 @@ export default function AgencyApplication() {
           <SectionTitle>ملفات الطلب</SectionTitle>
           <Card style={{ padding: 0 }}>
             {a.files.map((f) => (
-              <Tap key={f.id} style={s.line} onPress={() => open(f.file_url)}>
+              <Tap key={f.id} style={s.line} onPress={() => open(f)}>
                 <Icon name="document-text-outline" size={20} color={colors.brand} />
                 <T size={14} style={{ flex: 1 }} numberOfLines={1}>{f.file_name || f.doc_type}</T>
                 <T size={11.5} color={colors.faint}>{dateShort(f.created_at)}</T>
@@ -107,7 +107,7 @@ export default function AgencyApplication() {
             </View>
           );
         }) : <T size={13} color={colors.muted}>مفيش رسايل على الطلب ده.</T>}
-        {rights?.edit ? (
+        {rights?.work ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
             <TextInput value={msg} onChangeText={setMsg} placeholder="اكتب للوكيل…" placeholderTextColor={colors.faint} multiline style={s.input} />
             <Tap accessibilityLabel="إرسال" disabled={!msg.trim() || send.isPending} style={[s.send, { opacity: msg.trim() ? 1 : 0.4 }]} onPress={() => send.mutate(msg, { onSuccess: () => setMsg(''), onError: failed('ما اتبعتتش') })}>
