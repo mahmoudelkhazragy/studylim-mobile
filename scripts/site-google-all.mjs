@@ -19,7 +19,7 @@ const out = [], linked = new Map(); let k = 0;
 await Promise.all(Array.from({ length: 8 }, async () => {
   const c = await browser.createBrowserContext(); 
   while (k < urls.length) { const u = urls[k++], p = await c.newPage(), errs = [], bad = []; let st = 0, xr = '';
-    await p.setUserAgent(BOT); await p.setViewport({ width: 412, height: 900, isMobile: true });
+    await p.setUserAgent(BOT); await p.setViewport({ width: 412, height: 9000, isMobile: true });
     p.on('pageerror', (e) => errs.push(String(e).slice(0, 140)));
     p.on('response', (r) => { if (r.url() === u) { st = r.status(); xr = r.headers()['x-robots-tag'] || ''; } else if (r.status() >= 400 && /studylim|supabase/.test(r.url())) bad.push(`${r.status()} ${r.url().slice(0, 140)}`); });
     await p.setRequestInterception(true); p.on('request', (r) => (/image|media|font/.test(r.resourceType()) || /google|facebook|clarity|hotjar|sentry/.test(new URL(r.url()).hostname) ? r.abort() : r.continue()));
@@ -27,7 +27,7 @@ await Promise.all(Array.from({ length: 8 }, async () => {
     try { await p.goto(u, { waitUntil: 'domcontentloaded', timeout: 60000 }); a = await p.evaluate(look); await p.waitForNetworkIdle({ idleTime: 900, timeout: 25000 }).catch(() => { fail = 'busy'; }); z = await p.evaluate(look); } catch (e) { fail = String(e).slice(0, 100); }
     for (const l of new Set([...(a?.links || []), ...(z?.links || [])])) { const x = l.split(/[?#]/)[0]; if (!linked.has(x)) linked.set(x, []); if (linked.get(x).length < 3) linked.get(x).push(u); }
     const ar = z ? (z.t.match(/[\u0600-\u06ff]+/g) || []).length : 0, la = z ? (z.t.match(/[A-Za-z]{3,}/g) || []).length : 0;
-    if (a) { delete a.t; a.links = a.links.length; } if (z) { delete z.t; z.links = z.links.length; }
+    if (a) { delete a.t; a.links = a.links.length; } if (z) { const lang = u.split('/')[3]; z.foreign = lang === 'ar' ? '' : (z.t.match(/[^.!?|]{0,60}[\u0600-\u06ff][\u0600-\u06ff\s،.\-0-9]{25,160}/g) || []).slice(0, 4); delete z.t; z.links = z.links.length; }
     out.push({ u, st, xr, fail, errs: errs.slice(0, 3), bad: bad.slice(0, 4), a, z, ar, la }); await p.close();
     if (out.length % 100 === 0) console.log(out.length);
   } await c.close(); }));
