@@ -96,8 +96,8 @@ jobs:
               npx eas-cli@latest --version; npx eas-cli@latest update --help | grep -i insight || true
               L=$(npx eas-cli@latest update:list --branch production --json --non-interactive --limit 25)
               echo "$L" | jq -c '(.currentPage // .)[] | {group, message, platforms, runtimeVersion}'
-              for g in $(echo "$L" | jq -r '(.currentPage // .)[].group' | sort -u); do echo "== $g"; npx eas-cli@latest update:insights "$g" --json --non-interactive 2>&1 | tail -60 | jq -c . 2>/dev/null || true; done
-              npx eas-cli@latest channel:insights --channel production --runtime-version 2.0.0 --json --non-interactive 2>&1 | tail -80 ;;
+              for g in $(echo "$L" | jq -r '(.currentPage // .)[].group' | head -14); do echo "== $g"; npx eas-cli@latest update:insights "$g" --days 7 --json --non-interactive 2>/dev/null | jq -c 'del(..|.daily?)' || true; done
+              npx eas-cli@latest channel:insights --channel production --runtime-version 2.0.0 --days 7 --json --non-interactive 2>/dev/null | jq -c . ;;
             build-logs)
               # Why did the latest builds fail? Error summary + the end of each build log.
               J=$(npx eas-cli@latest build:list --limit 4 --json --non-interactive)
