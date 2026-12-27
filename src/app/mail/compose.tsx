@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { ChipRow } from '@/components/ChipRow';
 import { Sheet } from '@/components/Sheet';
 import { Button, Chip, Icon, T, Tap } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -175,9 +176,9 @@ export default function Compose() {
         {sendable.length > 1 ? (
           <View style={s.fieldRow}>
             <T size={13} color={colors.muted} style={s.label}>من</T>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+            <ChipRow gap={6}>
               {sendable.map((b) => <Chip key={b.id} label={b.email} active={account === b.id} onPress={() => setAccount(b.id)} />)}
-            </ScrollView>
+            </ChipRow>
           </View>
         ) : sendable.length === 1 ? (
           <View style={s.fieldRow}><T size={13} color={colors.muted} style={s.label}>من</T><T size={14.5} style={s.ltrText}>{sendable[0].email}</T></View>

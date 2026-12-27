@@ -1,3 +1,4 @@
+import { useBottomSpace } from '@/lib/useBottomSpace';
 import * as WebBrowser from 'expo-web-browser';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -62,6 +63,7 @@ function Attachments({ m }: { m: EmailMessage }) {
 }
 
 export default function EmailThread() {
+  const bottom = useBottomSpace(20);
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useEmailThread(id);
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -119,7 +121,7 @@ export default function EmailThread() {
         </ScrollView>
       )}
       {lastInbound || last ? (
-        <Tap style={s.reply} onPress={() => compose((lastInbound || last)!, 'reply')}>
+        <Tap style={[s.reply, { bottom }]} onPress={() => compose((lastInbound || last)!, 'reply')}>
           <Icon name="arrow-undo" size={20} color="#fff" />
           <T w="bold" color="#fff">رد</T>
         </Tap>

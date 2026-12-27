@@ -253,7 +253,7 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
               ? <DaySeparator label={item.label} />
               : <MessageBubble m={item.m} onRetry={retry} onLongPress={onLong} translation={showTr ? trans.data?.map[item.m.id] : undefined} />}
             contentContainerStyle={{ paddingVertical: 10 }}
-            ListEmptyComponent={<View style={{ transform: [{ scaleY: -1 }] }}><Empty icon="chatbubble-ellipses-outline" title="لا توجد رسائل بعد" /></View>}
+            ListEmptyComponent={/* the list turns this View over itself, each system in its own way */ <View><Empty icon="chatbubble-ellipses-outline" title="لا توجد رسائل بعد" /></View>}
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"
             initialNumToRender={20}

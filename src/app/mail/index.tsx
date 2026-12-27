@@ -1,8 +1,10 @@
+import { useBottomSpace } from '@/lib/useBottomSpace';
 import { FlashList } from '@shopify/flash-list';
 import { router, Stack } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, RefreshControl, StyleSheet, View } from 'react-native';
 import { Avatar, Badge, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
+import { ChipRow } from '@/components/ChipRow';
 import { listTime } from '@/lib/format';
 import {
   cancelScheduled, retryFailed, useDrafts, useEmailFolder, useInvalidateEmail, useMailboxes, useScheduledEmails,
@@ -41,6 +43,7 @@ function MailRow({ m, onPress }: { m: EmailRow; onPress: () => void }) {
 }
 
 export default function MailCenter() {
+  const bottom = useBottomSpace(20);
   const [folder, setFolder] = useState<Folder>('inbox');
   const [account, setAccount] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -73,14 +76,14 @@ export default function MailCenter() {
   const header = (
     <View style={s.head}>
       <SearchBar value={search} onChange={setSearch} placeholder="ابحث في الإيميلات (الموضوع، المرسل، النص)" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <ChipRow>
         {FOLDERS.map((f) => <Chip key={f.key} label={f.label} active={folder === f.key} onPress={() => setFolder(f.key)} />)}
-      </ScrollView>
+      </ChipRow>
       {(boxes.data?.length ?? 0) > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ChipRow>
           <Chip label="كل الصناديق" active={!account} onPress={() => setAccount(null)} />
           {boxes.data!.map((b) => <Chip key={b.id} label={b.email} active={account === b.id} onPress={() => setAccount(b.id)} />)}
-        </ScrollView>
+        </ChipRow>
       ) : null}
     </View>
   );
@@ -145,7 +148,7 @@ export default function MailCenter() {
         onEndReached={() => { if (list.hasNextPage && !list.isFetchingNextPage) list.fetchNextPage(); }}
         onEndReachedThreshold={0.6}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={refresh} tintColor={colors.brand} />}
-        ListFooterComponent={list.isFetchingNextPage ? <Loading /> : <View style={{ height: 90 }} />}
+        ListFooterComponent={list.isFetchingNextPage ? <Loading /> : <View style={{ height: bottom + 66 }} />}
         ListEmptyComponent={list.isError
           ? <Empty icon="cloud-offline-outline" title="تعذر تحميل الإيميلات" hint="اسحب للتحديث" />
           : <Empty icon="mail-open-outline" title={search ? 'مفيش نتائج' : folder === 'failed' ? 'مفيش إيميلات فشلت 👌' : 'الصندوق فاضي'} />}
@@ -168,7 +171,7 @@ export default function MailCenter() {
       {header}
       <View style={{ flex: 1 }}>{body()}</View>
       {boxes.data?.some((b) => b.can_send) ? (
-        <Tap onPress={() => router.push({ pathname: '/mail/compose', params: account ? { account } : {} })} style={s.fab}>
+        <Tap onPress={() => router.push({ pathname: '/mail/compose', params: account ? { account } : {} })} style={[s.fab, { bottom }]}>
           <Icon name="create-outline" size={22} color="#fff" />
           <T w="bold" color="#fff">إيميل جديد</T>
         </Tap>

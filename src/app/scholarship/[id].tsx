@@ -1,3 +1,4 @@
+import { useBottomSpace } from '@/lib/useBottomSpace';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { UniLogo } from '@/components/Programs';
@@ -31,6 +32,7 @@ const docsList = (v: unknown): string[] => {
 };
 
 export default function ScholarshipDetail() {
+  const bottom = useBottomSpace(12);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: x, isLoading } = useScholarship(id);
   const { session, role } = useAuth();
@@ -114,7 +116,7 @@ export default function ScholarshipDetail() {
         </View>
       </ScrollView>
       {!staff ? (
-        <View style={s.bar}>
+        <View style={[s.bar, { paddingBottom: bottom }]}>
           <Button title={t('قدّم على المنحة')} icon="document-text" onPress={() => router.push({ pathname: '/apply', params: { scholarship: x.id, university: x.university_id || '', program: x.program_id || '' } })} style={{ flex: 1 }} />
           <Button title={t('استشارة')} icon="logo-whatsapp" variant="soft" onPress={() => Linking.openURL(waLink(t('عايز أعرف تفاصيل {0}', title)))} style={{ flex: 1 }} />
         </View>

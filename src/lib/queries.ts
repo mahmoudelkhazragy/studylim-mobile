@@ -1,3 +1,4 @@
+import { fnError } from './fnError';
 import { type MutateOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { orderWaiting, toWaiting, type WaitingChat } from './replyNow';
 import { useEffect, useRef } from 'react';
@@ -334,7 +335,7 @@ async function sendEmailReply(conversationId: string, text: string) {
     body: { account_id: accountId, conversation_id: conversationId, to: [to], subject, body_text: text, in_reply_to_email_id: l?.id ?? undefined },
   });
   const r = data as { ok?: boolean; error?: string } | null;
-  if (error || r?.error) throw new Error(r?.error || error?.message || 'فشل إرسال الإيميل');
+  if (error || r?.error) throw await fnError(error, data, 'فشل إرسال الإيميل');
 }
 
 export async function sendText({ conversationId, userId, text, isPrivate, clientId }: SendTextVars) {
