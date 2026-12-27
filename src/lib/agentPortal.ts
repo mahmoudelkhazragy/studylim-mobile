@@ -23,7 +23,10 @@ export const STAGES: Record<string, { label: string; tone: 'info' | 'warn' | 'go
   closed: { label: t('مقفول'), tone: 'muted', step: 0 },
 };
 export const stageOf = (s?: string | null) => (s && STAGES[s]) || { label: s ? s.replace(/_/g, ' ') : t('بدون طلب'), tone: 'muted' as const, step: 0 };
-export const JOURNEY = ['submitted', 'submitted_to_university', 'under_university_review', 'conditional_acceptance', 'final_acceptance', 'payment_confirmed'];
+export const JOURNEY = ['submitted', 'submitted_to_university', 'under_university_review', 'conditional_acceptance', 'payment_confirmed', 'final_acceptance', 'registration'];
+const JOURNEY_ALIAS: Record<string, string> = { waiting_confirmation: 'conditional_acceptance', payment_pending: 'conditional_acceptance', accepted: 'final_acceptance', enrolled: 'registration' };
+/** Where a stage stands on the line the agency sees; stages without a dot of their own count as the last dot passed. */
+export const journeyIndex = (stage: string) => JOURNEY.indexOf(JOURNEY_ALIAS[stage] || stage);
 
 export interface AgentHome {
   agent: { id: string; name: string; company: string | null; code: string | null; logo: string | null; slug: string | null; country: string | null; phone?: string | null; email?: string | null;
@@ -87,6 +90,7 @@ export interface AppDetail extends Omit<StudentApp, 'payment' | 'at'> {
   student_id: string; student: string; intake: string | null; outcome_note: string | null;
   payment: { amount: number; currency: string | null; deadline: string | null; instructions: string | null; status: string | null } | null;
   history: { from: string | null; to: string; note: string | null; at: string }[];
+  letters?: { id: string; type: string; name: string | null; path: string; at: string }[];
   messages: { id: string; role: string; text: string; at: string; mine: boolean }[];
   files: { id: string; stage: string | null; type: string; name: string; path: string; status: string | null; note: string | null; at: string }[];
 }
@@ -96,11 +100,27 @@ export function useMyApplication(id: string) {
     enabled: !!id,
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('app_agent_application', { p_id: id });
+      const [{ data, error }, letters] = await Promise.all([
+        supabase.rpc('app_agent_application', { p_id: id }),
+        supabase.from('student_documents').select('id,doc_type,file_name,file_url,created_at,is_current').eq('scope', 'application').eq('scope_id', id).order('created_at', { ascending: false }),
+      ]);
       if (error) throw error;
-      return data as AppDetail;
+      const rows = (letters.data || []) as { id: string; doc_type: string; file_name: string | null; file_url: string; created_at: string; is_current: boolean | null }[];
+      return { ...(data as AppDetail), letters: rows.filter((r) => r.is_current !== false).map((r) => ({ id: r.id, type: r.doc_type, name: r.file_name, path: r.file_url, at: r.created_at })) };
     },
   });
+}
+
+/** Opens a file the agency may see: its own folder directly, letters uploaded by our team through the server's check. */
+export async function agencyFileUrl(address: string): Promise<string> {
+  const m = /\/storage\/v1\/object\/(?:public\/|authenticated\/|sign\/)?([^/]+)\/([^?]+)/.exec(address);
+  const bucket = m ? m[1] : 'agent-documents', path = m ? decodeURIComponent(m[2]) : address;
+  const direct = await supabase.storage.from(bucket).createSignedUrl(path, 600);
+  if (direct.data?.signedUrl) return direct.data.signedUrl;
+  const { data } = await supabase.functions.invoke('get-signed-url', { body: { bucket, filePath: path } });
+  const url = (data as { signedUrl?: string } | null)?.signedUrl;
+  if (!url) throw new Error(t('تعذر فتح الملف'));
+  return url;
 }
 
 export function useSendAppMessage(id: string) {
@@ -253,18 +273,19 @@ export function useCreateStudent() {
       for (const d of docs) {
         try { await uploadStudentDoc(agentId, studentId, d); } catch { failedDocs.push(d.name); }
       }
-      let created = 0;
+      let created = 0, appError: string | null = null;
       if (programs.length) {
         const { data: rows, error: e2 } = await supabase.rpc('agent_create_student_applications', {
           p_student: studentId, p_majors: programs.map((p) => ({ majorId: p.id, universityId: p.university_id })),
         });
-        if (e2) throw new Error(t('اتسجل الطالب بس الطلبات ما اتعملتش: {0}', e2.message));
+        // The student is saved already: an error here must not send the agency back to the form to save him twice.
+        if (e2) appError = t('اتسجل الطالب بس الطلبات ما اتعملتش: {0}', e2.message);
         const list = (rows || []) as { application_id: string; reused: boolean }[];
         created = list.length;
         await Promise.allSettled(list.filter((r) => r.application_id && !r.reused).map((r) => supabase.functions.invoke('notify-application', { body: { application_id: r.application_id } })));
       }
       track('agent_student_created', { programs: programs.length, docs: docs.length }, 'agent-new-student');
-      return { studentId, created, failedDocs };
+      return { studentId, created, failedDocs, appError };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['agent-students'] });

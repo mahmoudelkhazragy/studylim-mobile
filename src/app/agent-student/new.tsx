@@ -78,9 +78,9 @@ export default function NewAgentStudent() {
     create.mutate({ agentId, form: f, docs, programs }, {
       onSuccess: (r) => {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-        const parts = [r.created ? t('اتعمل {0} طلب، وفريق القبول هيبدأ عليهم.', r.created) : t('اتسجل الطالب. تقدر تضيف له برامج من ملفه.')];
+        const parts = [r.appError ? r.appError : r.created ? t('اتعمل {0} طلب، وفريق القبول هيبدأ عليهم.', r.created) : t('اتسجل الطالب. تقدر تضيف له برامج من ملفه.')];
         if (r.failedDocs.length) parts.push(t('ملفات ما اترفعتش: {0} — ارفعها تاني من ملف الطالب.', r.failedDocs.join('، ')));
-        Alert.alert(t('تم ✅'), parts.join('\n'));
+        Alert.alert(r.appError ? t('ما اتسجلش') : t('تم ✅'), parts.join('\n'));
         router.replace(`/agent-student/${r.studentId}`);
       },
       onError: (e) => Alert.alert(t('ما اتسجلش'), e instanceof Error ? e.message : t('حاول تاني')),
