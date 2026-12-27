@@ -6,6 +6,7 @@ import { Avatar, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@
 import { reloadApp } from '@/lib/i18n';
 import { writePrefs } from '@/lib/prefs';
 import { recentErrors } from '@/lib/errors';
+import { useStudentRights } from '@/lib/agencyStudents';
 import { useAgentMeta } from '@/lib/agents';
 import { useAuth } from '@/lib/auth';
 import { useUnreadNotifications } from '@/lib/crmQueries';
@@ -49,6 +50,7 @@ export default function Account() {
   const [testing, setTesting] = useState(false);
   useEffect(() => { getSavedChannel().then(setChannel); }, []);
   const agentMeta = useAgentMeta();
+  const studentRights = useStudentRights();
   const lock = useAppLock();
   const open = (url: string) => WebBrowser.openBrowserAsync(url);
   const { data: notif = 0 } = useUnreadNotifications();
@@ -90,6 +92,7 @@ export default function Account() {
           <Item icon="mail-outline" label="الإيميل والحملات" onPress={() => router.push('/mail')} />
           <Item icon="stats-chart-outline" label="أدائي" onPress={() => router.push('/stats')} />
           {agentMeta.data && agentMeta.data.scope !== 'none' ? <Item icon="business-outline" label={agentMeta.data.scope === 'all' ? 'الوكلاء' : 'وكلائي'} onPress={() => router.push('/agents')} /> : null}
+          {studentRights.data?.view ? <Item icon="school-outline" label="طلاب الوكلاء" onPress={() => router.push('/agents/students')} /> : null}
           {inboxScope === 'all' ? <Item icon="people-circle-outline" label="متابعة الفريق" onPress={() => router.push('/team')} /> : null}
           {inboxScope === 'all' ? <Item icon="mail-outline" label="إيميلات الشركة (بيانات الدخول)" onPress={() => router.push('/mailboxes')} /> : null}
           {inboxScope === 'all' ? <Item icon="school-outline" label="تعليم البوت (مراجعة ردود الفريق)" onPress={() => router.push('/bot-learning')} /> : null}
