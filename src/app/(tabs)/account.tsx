@@ -12,6 +12,7 @@ import { useUnreadNotifications } from '@/lib/crmQueries';
 import { useAppLock } from '@/components/AppLock';
 import { pushSelfTest, requestNotificationPermission } from '@/lib/push';
 import { currentUpdateInfo, getSavedChannel, switchChannel, type Channel } from '@/lib/updateChannel';
+import { runningVersionLabel, updateNow } from '@/lib/autoUpdate';
 import { useEffect, useState } from 'react';
 import { Switch } from 'react-native';
 import { supabase } from '@/lib/supabase';
@@ -25,6 +26,20 @@ function Item({ icon, label, onPress, danger, badge }: { icon: IconName; label: 
       {badge ? <View style={s.badge}><T w="bold" size={11} color="#fff" style={{ lineHeight: 16 }}>{badge > 99 ? '99+' : badge}</T></View> : null}
       {!danger ? <Icon name="chevron-back" size={18} color={colors.faint} /> : null}
     </Tap>
+  );
+}
+
+/** Which update this phone runs, and a button that brings the newest one now. */
+function UpdateItem() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Item icon="cloud-download-outline" label={busy ? 'بندوّر على تحديث…' : `النسخة: ${runningVersionLabel()} (اضغط للتحديث)`} onPress={async () => {
+      if (busy) return;
+      setBusy(true);
+      try { if (!(await updateNow())) Alert.alert('التطبيق محدّث', 'معاك آخر نسخة.'); }
+      catch (e) { Alert.alert('تعذر التحديث', (e as Error).message); }
+      setBusy(false);
+    }} />
   );
 }
 
@@ -96,13 +111,13 @@ export default function Account() {
                 `${next === 'preview' ? 'الموبايل ده هيستلم التحديثات التجريبية قبل الفريق.' : 'الموبايل هيرجع لنفس نسخة الفريق.'}\n\nالنسخة الحالية: ${u.channel || '—'} · ${u.createdAt ? u.createdAt.slice(0, 16).replace('T', ' ') : 'من البيلد'}`, [
                 { text: 'إلغاء', style: 'cancel' },
                 { text: 'تمام', onPress: async () => {
-                  setChannel(next);
-                  try { const loaded = await switchChannel(next); if (!loaded) Alert.alert('اتسجل', 'مفيش تحديث تجريبي دلوقتي، هيتحمّل أول ما ينزل.'); }
+                  try { const loaded = await switchChannel(next); if (loaded) setChannel(next); else Alert.alert('مفيش تحديث تجريبي دلوقتي', 'الموبايل فضل على نسخة الفريق.'); }
                   catch (e) { Alert.alert('تعذر التحويل', (e as Error).message); }
                 } },
               ]);
             }} />
           ) : null}
+          <UpdateItem />
           <Item icon="bug-outline" label="سجل الأعطال" onPress={async () => {
             const list = await recentErrors();
             Alert.alert('سجل الأعطال', list.length ? list.slice(0, 5).map((e) => `${e.at.slice(0, 16).replace('T', ' ')} · ${e.where}\n${e.message}`).join('\n\n') : 'مفيش أعطال مسجلة على الجهاز ده 👌');

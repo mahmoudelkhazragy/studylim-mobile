@@ -16,7 +16,8 @@ import { saveLeadStatus, saveTaskDone, sendText, type SendTextVars } from '@/lib
 import { router, Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { track } from '@/lib/analytics';
 import { recordOpenTime } from '@/lib/openTime';
-import { applySavedUpdateChannel } from '@/lib/updateChannel';
+import { useAutoUpdate } from '@/lib/autoUpdate';
+import { applySavedUpdateChannel, currentUpdateInfo } from '@/lib/updateChannel';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
@@ -64,6 +65,18 @@ function OfflineBanner() {
   );
 }
 
+/** A new version is on the phone: one tap opens it. Otherwise it opens by itself after the app was left for a while. */
+function UpdateBanner() {
+  const { ready, apply } = useAutoUpdate();
+  if (!ready) return null;
+  return (
+    <Tap onPress={apply} style={{ position: 'absolute', bottom: 96, alignSelf: 'center', flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.brand, paddingHorizontal: 18, height: 44, borderRadius: 22 }}>
+      <Icon name="refresh" size={18} color="#fff" />
+      <T w="semibold" size={14} color="#fff">{t('فيه تحديث جديد، اضغط لتشغيله')}</T>
+    </Tap>
+  );
+}
+
 function Navigator() {
   const { ready, session, role, userId } = useAuth();
   const lastResponse = useLastResponse();
@@ -74,6 +87,13 @@ function Navigator() {
   useEffect(() => {
     if (session && pathname) track('screen_view', { path: pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id') });
   }, [pathname, session]);
+
+  // Which update each phone runs, so a phone that stopped receiving them shows up.
+  useEffect(() => {
+    if (!session || Platform.OS === 'web') return;
+    const u = currentUpdateInfo();
+    track('update_running', { update: u.updateId, published: u.createdAt, embedded: u.embedded, channel: u.channel });
+  }, [session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!ready || !fontsLoaded) return;
@@ -225,6 +245,7 @@ export default function RootLayout() {
               <StatusBar style={colors.isDark ? 'light' : 'dark'} />
               <Navigator />
               <OfflineBanner />
+              <UpdateBanner />
             </AppLockProvider>
           </AuthProvider>
         </PersistQueryClientProvider>

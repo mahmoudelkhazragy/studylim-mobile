@@ -22,14 +22,23 @@ export async function applySavedUpdateChannel() {
   }
 }
 
-/** Switches channel, downloads that channel's latest update and restarts. Returns false if there is nothing to load. */
+/** Switches channel, downloads that channel's latest update and restarts. Returns false if there is nothing to load.
+ *  If the channel gives an error the phone goes back to the one it was on: a phone left on a channel that does not
+ *  answer drops every update it has and stays on the build from the store. */
 export async function switchChannel(ch: Channel): Promise<boolean> {
-  await AsyncStorage.setItem(KEY, ch);
   if (Platform.OS === 'web' || __DEV__ || !Updates.isEnabled) return false;
-  Updates.setUpdateRequestHeadersOverride({ 'expo-channel-name': ch });
-  const r = await Updates.fetchUpdateAsync();
-  if (r.isNew || ch === 'production') { await Updates.reloadAsync(); return true; }
-  return false;
+  const before = await getSavedChannel();
+  try {
+    Updates.setUpdateRequestHeadersOverride({ 'expo-channel-name': ch });
+    const r = await Updates.fetchUpdateAsync();
+    if (!r.isNew && ch !== 'production') { Updates.setUpdateRequestHeadersOverride({ 'expo-channel-name': before }); return false; }
+    await AsyncStorage.setItem(KEY, ch);
+    await Updates.reloadAsync();
+    return true;
+  } catch (e) {
+    Updates.setUpdateRequestHeadersOverride({ 'expo-channel-name': before });
+    throw e;
+  }
 }
 
 export const currentUpdateInfo = () => ({
