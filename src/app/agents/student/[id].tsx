@@ -5,14 +5,14 @@ import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, TextInput, View
 import { StageBadge } from '@/components/AgentBits';
 import { Sheet } from '@/components/Sheet';
 import { Avatar, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
-import { MISSING_DOCS, openableUrl, toReview, useAgencyStudent, useReviewDoc, useStudentRights, type StudentDoc } from '@/lib/agencyStudents';
-import { dateShort, digitsOnly } from '@/lib/format';
+import { MISSING_DOCS, openableUrl, toReview, useAgencyStudent, useFileOpens, useReviewDoc, useStudentRights, type StudentDoc } from '@/lib/agencyStudents';
+import { dateShort, dayLabel, digitsOnly, timeOnly } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
 
-const DOC_LABEL: Record<string, string> = { ...Object.fromEntries(MISSING_DOCS.map((d) => [d.key, d.label])), national_id: 'البطاقة / الهوية', conditional_acceptance: 'القبول المشروط', final_acceptance: 'القبول النهائي', payment_receipt: 'إيصال دفع' };
+const DOC_LABEL: Record<string, string> = { ...Object.fromEntries(MISSING_DOCS.map((d) => [d.key, d.label])), national_id: 'البطاقة / الهوية', photo: 'صورة شخصية', certificate: 'الشهادة الدراسية', conditional_acceptance: 'القبول المشروط', final_acceptance: 'القبول النهائي', payment_receipt: 'إيصال دفع' };
 const say = (e: unknown) => (e instanceof Error ? e.message : 'جرّب تاني');
-async function openFile(url: string) {
-  try { await WebBrowser.openBrowserAsync(await openableUrl(url)); } catch (e) { Alert.alert('الملف ما اتفتحش', say(e)); }
+async function openFile(id: string) {
+  try { await WebBrowser.openBrowserAsync(await openableUrl('student_documents', id)); } catch (e) { Alert.alert('الملف ما اتفتحش', say(e)); }
 }
 
 function Info({ label, value }: { label: string; value?: string | null }) {
@@ -30,6 +30,7 @@ export default function AgencyStudent() {
   const q = useAgencyStudent(id);
   const rights = useStudentRights().data;
   const review = useReviewDoc();
+  const opens = useFileOpens(id, !!rights?.all);
   const [refusing, setRefusing] = useState<StudentDoc | null>(null);
   const [why, setWhy] = useState('');
   if (q.isLoading) return <Loading />;
@@ -72,7 +73,7 @@ export default function AgencyStudent() {
             const open = toReview(d), bad = d.status === 'rejected';
             return (
               <View key={d.id} style={s.doc}>
-                <Tap style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} onPress={() => openFile(d.file_url)}>
+                <Tap style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} onPress={() => { openFile(d.id).then(() => opens.refetch()); }}>
                   <Icon name="document-text-outline" size={22} color={colors.brand} />
                   <View style={{ flex: 1 }}>
                     <T size={14.5} w="medium">{DOC_LABEL[d.doc_type] || d.doc_type.replace(/_/g, ' ')}</T>
@@ -81,7 +82,7 @@ export default function AgencyStudent() {
                   </View>
                   <T size={12} w="semibold" color={open ? colors.warning : bad ? colors.danger : colors.success}>{open ? 'للمراجعة' : bad ? 'مرفوض' : 'مقبول'}</T>
                 </Tap>
-                {open && rights?.admin ? (
+                {open && rights?.work ? (
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Button title="اعتماد" icon="checkmark" variant="soft" style={{ flex: 1 }} disabled={review.isPending} onPress={() => act(d, true)} />
                     <Button title="رفض" icon="close" variant="danger" style={{ flex: 1 }} disabled={review.isPending} onPress={() => { setWhy(''); setRefusing(d); }} />
@@ -99,8 +100,8 @@ export default function AgencyStudent() {
         <Info label="بلد الإقامة" value={st.country_of_residence} />
         <Info label="الموبايل" value={st.phone} />
         <Info label="الإيميل" value={st.email} />
-        {rights?.edit ? <Info label="رقم الجواز" value={st.passport_number} /> : null}
-        {rights?.edit ? <Info label="تاريخ الميلاد" value={st.date_of_birth} /> : null}
+        {rights?.work ? <Info label="رقم الجواز" value={st.passport_number} /> : null}
+        {rights?.work ? <Info label="تاريخ الميلاد" value={st.date_of_birth} /> : null}
         <Info label="اسم الأب" value={st.father_name} />
         <Info label="اسم الأم" value={st.mother_name} />
         <Info label="معدل الثانوية" value={st.high_school_gpa} />
@@ -108,6 +109,15 @@ export default function AgencyStudent() {
         <Info label="ملاحظات" value={st.notes} />
         <Info label="اتسجل" value={dateShort(st.created_at)} />
       </Card>
+
+      {opens.data?.length ? (
+        <>
+          <SectionTitle>مين فتح الملفات</SectionTitle>
+          <Card style={{ gap: 2 }}>
+            {opens.data.map((o, i) => <Info key={`${o.at}-${i}`} label={`${dayLabel(o.at)} ${timeOnly(o.at)}`} value={`${o.who} · ${DOC_LABEL[o.doc_type || ''] || 'مستند'}`} />)}
+          </Card>
+        </>
+      ) : null}
 
       <Sheet visible={!!refusing} onClose={() => setRefusing(null)} title="سبب الرفض">
         <View style={{ gap: 12 }}>

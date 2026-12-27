@@ -60,7 +60,10 @@ export function routeFromData(data: Record<string, unknown> | undefined) {
   if (!data) return;
   const s = (k: string) => (typeof data[k] === 'string' && data[k] ? (data[k] as string) : null);
   const conv = s('conversation_id'); const lead = s('lead_id'); const deal = s('deal_id'); const task = s('task_id');
-  if (conv) router.push(`/chat/${conv}`);
+  const agencyApp = s('agency_application_id'); const agencyStudent = s('agent_student_id');
+  if (agencyApp) router.push(`/agents/application/${agencyApp}`);
+  else if (agencyStudent) router.push(`/agents/student/${agencyStudent}`);
+  else if (conv) router.push(`/chat/${conv}`);
   else if (deal) router.push(`/deal/${deal}`);
   else if (lead) router.push(`/lead/${lead}`);
   else if (task) router.push('/tasks');

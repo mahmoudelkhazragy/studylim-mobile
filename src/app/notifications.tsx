@@ -22,6 +22,8 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 function open(n: AppNotification) {
   const p = (n.payload || {}) as Record<string, unknown>;
+  if (p.agency_application_id) return router.push(`/agents/application/${String(p.agency_application_id)}`);
+  if (p.agent_student_id) return router.push(`/agents/student/${String(p.agent_student_id)}`);
   const conv = (p.conversation_id as string) || (n.entity_type === 'conversation' ? n.entity_id : null);
   if (conv) return router.push(`/chat/${conv}`);
   const lead = (p.lead_id as string) || (n.entity_type === 'lead' ? n.entity_id : null);

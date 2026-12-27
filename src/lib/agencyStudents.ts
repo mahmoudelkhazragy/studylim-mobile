@@ -9,7 +9,15 @@ import { supabase } from './supabase';
 const one = <T,>(x: T | T[] | null | undefined): T | null => (Array.isArray(x) ? x[0] ?? null : x ?? null);
 interface Named { name: string | null; name_en: string | null }
 
-export interface StudentRights { admin: boolean; view: boolean; edit: boolean; move: boolean }
+/** all: every agency's students. work: may open files, review them and move applications (all, or only the agencies the person is responsible for). */
+export interface StudentRights { all: boolean; view: boolean; work: boolean }
+/** Holds our own direct students in the same tables; it is not an agency. */
+const OWN_STUDENTS = '42cc8575-b031-43a1-ba7d-a7b17d71d455';
+/** Names of the agencies this person is responsible for: the agencies table itself may be closed to them. */
+async function agencyNames() {
+  const { data } = await supabase.rpc('app_agency_names');
+  return new Map(((data || []) as { id: string; name: string }[]).map((a) => [a.id, a.name]));
+}
 export function useStudentRights() {
   const { userId } = useAuth();
   return useQuery({
@@ -17,13 +25,10 @@ export function useStudentRights() {
     enabled: !!userId,
     staleTime: 10 * 60_000,
     queryFn: async (): Promise<StudentRights> => {
-      const can = (module: string, action: string) => supabase.rpc('rbac_has_permission', { _user_id: userId!, _module_key: module, _action: action });
-      const [admin, view, edit, move] = await Promise.all([
-        supabase.rpc('has_role', { _user_id: userId!, _role: 'admin' }), can('agents.students', 'view'), can('agents.students', 'edit'), can('agents.applications', 'move_stage'),
-      ]);
-      const failed = [admin, view, edit, move].find((r) => r.error);
-      if (failed?.error) throw failed.error;
-      return { admin: !!admin.data, view: !!view.data, edit: !!edit.data, move: !!move.data };
+      const { data, error } = await supabase.rpc('app_agency_rights');
+      if (error) throw error;
+      const r = (data || {}) as { admin?: boolean; all?: boolean; view?: boolean; own?: boolean };
+      return { all: !!r.all, view: !!(r.all || r.view || r.own), work: !!(r.all || r.own) };
     },
   });
 }
@@ -72,13 +77,13 @@ export function useAgencyStudents(agentId?: string) {
     queryKey: ['agency-students', agentId || 'all'],
     queryFn: async () => {
       let q = supabase.from('agent_students').select('id,name,nationality,phone,created_at,agent_id,agent:agents(name),apps:agent_applications(id,stage,created_at,stage_updated_at,required_payment_amount,payment_status,major:majors(name,name_en),uni:universities(name,name_en)),docs:student_documents(doc_type,status,is_current,created_at)')
-        .order('created_at', { ascending: false }).limit(1000);
+        .neq('agent_id', OWN_STUDENTS).order('created_at', { ascending: false }).limit(1000);
       if (agentId) q = q.eq('agent_id', agentId);
-      const [students, messages] = await Promise.all([q, supabase.from('application_messages').select('application_id,sender_role,created_at').order('created_at', { ascending: false }).limit(1000)]);
+      const [names, students, messages] = await Promise.all([agencyNames(), q, supabase.from('application_messages').select('application_id,sender_role,created_at').order('created_at', { ascending: false }).limit(1000)]);
       if (students.error) throw students.error;
       const last = new Map<string, string>();
       for (const m of (messages.data || []) as { application_id: string; sender_role: string }[]) if (!last.has(m.application_id)) last.set(m.application_id, m.sender_role);
-      return ((students.data || []) as unknown as RawStudent[]).map((s) => toStudent(s, last)).sort((a, b) => b.at.localeCompare(a.at));
+      return ((students.data || []) as unknown as RawStudent[]).map((s) => toStudent({ ...s, agent: s.agent || (names.has(s.agent_id) ? { name: names.get(s.agent_id)! } : null) }, last)).sort((a, b) => b.at.localeCompare(a.at));
     },
   });
 }
@@ -102,7 +107,7 @@ export function useAgencyStudent(id: string) {
       if (!data) return null;
       const { agent, apps, docs, ...student } = data as unknown as StudentFile['student'] & { agent: StudentFile['agent'] | StudentFile['agent'][]; apps: StudentFile['apps']; docs: StudentDoc[] };
       return {
-        student: student as unknown as StudentFile['student'], agent: one(agent),
+        student: student as unknown as StudentFile['student'], agent: one(agent) || (await agencyNames().then((n) => (n.has(student.agent_id) ? { id: student.agent_id, name: n.get(student.agent_id)!, whatsapp_normalized: null } : null))),
         apps: [...(apps || [])].map((a) => ({ ...a, major: one(a.major), uni: one(a.uni) })).sort((a, b) => Number(DONE.includes(a.stage)) - Number(DONE.includes(b.stage)) || b.created_at.localeCompare(a.created_at)),
         docs: (docs || []).filter((d) => d.is_current !== false).sort((a, b) => b.created_at.localeCompare(a.created_at)),
       };
@@ -116,17 +121,31 @@ export function filePlace(url: string): { bucket: string; path: string } | null 
   if (m) { try { return { bucket: m[1], path: decodeURIComponent(m[2]) }; } catch { return { bucket: m[1], path: m[2] }; } }
   return /^[a-z]+:\/\//i.test(url) ? null : { bucket: 'agent-documents', path: url };
 }
-export async function openableUrl(url: string): Promise<string> {
-  const p = filePlace(url);
+/** The server checks the person's right to this file and writes down who opened it, then the address works for ten minutes. */
+export async function openableUrl(table: 'student_documents' | 'application_stage_files', id: string): Promise<string> {
+  const { data: url, error: refused } = await supabase.rpc('app_agency_open_file', { p_table: table, p_id: id });
+  if (refused || !url) throw new Error(refused?.code === '42501' ? 'حسابك معندوش صلاحية يفتح الملف ده.' : 'تعذر فتح الملف، جرّب تاني.');
+  const p = filePlace(String(url));
   if (!p) throw new Error('الملف ده مش موجود على السيرفر.');
   const { data, error } = await supabase.storage.from(p.bucket).createSignedUrl(p.path, 600);
-  if (error || !data?.signedUrl) throw new Error('الملف مش متاح لحسابك، أو اتمسح. اطلب من المدير العام يفتحه.');
+  if (error || !data?.signedUrl) throw new Error('الملف مش موجود على السيرفر، اطلب من الوكيل يرفعه تاني.');
   return data.signedUrl;
+}
+export function useFileOpens(studentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['agency-opens', studentId],
+    enabled: enabled && !!studentId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agency_opens', { p_student: studentId });
+      if (error) throw error;
+      return (data || []) as { at: string; who: string; doc_type: string | null }[];
+    },
+  });
 }
 
 function useRefresh() {
   const qc = useQueryClient();
-  return () => { for (const k of ['agency-students', 'agency-student', 'agency-app']) qc.invalidateQueries({ queryKey: [k] }); };
+  return () => { for (const k of ['agency-students', 'agency-student', 'agency-app', 'agency-opens']) qc.invalidateQueries({ queryKey: [k] }); };
 }
 /** The row rules answer a forbidden change with "nothing changed", not with an error. */
 const changed = (r: { data: unknown[] | null; error: { message: string } | null }) => {
@@ -163,7 +182,7 @@ export interface AgencyApp {
   missing: { id: string; document_label: string | null; document_key: string; is_received: boolean | null }[];
   history: { id: string; from_stage: string | null; to_stage: string; notes: string | null; created_at: string; changed_by: string | null }[];
   messages: { id: string; sender_role: string; message: string; created_at: string }[];
-  files: { id: string; doc_type: string; file_name: string | null; file_url: string; created_at: string }[];
+  files: { id: string; table: 'student_documents' | 'application_stage_files'; doc_type: string; file_name: string | null; file_url: string; created_at: string }[];
 }
 export function useAgencyApp(id: string) {
   return useQuery({
@@ -182,9 +201,9 @@ export function useAgencyApp(id: string) {
       if (app.error) throw app.error;
       if (!app.data) return null;
       const a = app.data as unknown as Omit<AgencyApp, 'student' | 'agent'> & { student: { name: string } | null; agent: { name: string } | null };
-      const files = [...(stageFiles.data || []), ...(letters.data || []).filter((d) => isAcceptance(String(d.doc_type)))] as (AgencyApp['files'][number] & { is_current: boolean | null })[];
+      const files = [...(stageFiles.data || []).map((f) => ({ ...f, table: 'application_stage_files' })), ...(letters.data || []).filter((d) => isAcceptance(String(d.doc_type))).map((f) => ({ ...f, table: 'student_documents' }))] as (AgencyApp['files'][number] & { is_current: boolean | null })[];
       return {
-        ...a, student: one(a.student)?.name || '—', agent: one(a.agent)?.name || '—', major: one(a.major), uni: one(a.uni),
+        ...a, student: one(a.student)?.name || '—', agent: one(a.agent)?.name || (await agencyNames()).get(a.agent_id) || '—', major: one(a.major), uni: one(a.uni),
         missing: (missing.data || []) as AgencyApp['missing'], history: (history.data || []) as AgencyApp['history'], messages: (messages.data || []) as AgencyApp['messages'],
         files: files.filter((f) => f.is_current !== false).sort((x, y) => y.created_at.localeCompare(x.created_at)),
       };
@@ -265,7 +284,7 @@ export function useUploadLetter(app: AgencyApp | null | undefined) {
       if (up.error) throw up.error;
       const next = stageAfterLetter(v.type, app.stage);
       if (next) changed(await supabase.from('agent_applications').update({ stage: next }).eq('id', app.id).select('id'));
-      const old = app.files.filter((f) => f.doc_type === v.type).map((f) => f.id);
+      const old = app.files.filter((f) => f.table === 'student_documents' && f.doc_type === v.type).map((f) => f.id);
       const { error } = await supabase.from('student_documents').insert({
         student_id: app.student_id, agent_id: app.agent_id, doc_type: v.type, file_name: v.name, file_url: supabase.storage.from('deal-documents').getPublicUrl(path).data.publicUrl, file_size: bytes.byteLength, mime_type: v.mime,
         status: 'approved', uploaded_by: userId, category: 'acceptance', scope: 'application', scope_id: app.id, is_current: true,
