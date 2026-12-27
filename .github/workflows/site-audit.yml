@@ -24,7 +24,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,9 +36,9 @@ jobs:
           EXTRA: ${{ inputs.extra }}
           ONLY: ${{ inputs.only || (github.event_name == 'schedule' && 'home,programs,program,university,scholarships,scholarship,article,apply') || '' }}
         run: |
-          mkdir -p /tmp/audit && cp scripts/site-audit*.mjs scripts/site-google.mjs /tmp/audit/ && cd /tmp/audit
+          mkdir -p /tmp/audit && cp scripts/site-audit*.mjs scripts/site-google*.mjs /tmp/audit/ && cd /tmp/audit
           npm init -y >/dev/null && npm i --no-audit --no-fund puppeteer-core@24 lighthouse@12 chrome-launcher@1 >/dev/null
-          if [ "$MODE" = google ]; then node site-google.mjs; elif [ "$MODE" = deep ]; then node site-audit-deep.mjs; else node site-audit.mjs; fi
+          if [ "$MODE" = google ] && [ "$ONLY" = all ]; then node site-google-all.mjs; elif [ "$MODE" = google ]; then node site-google.mjs; elif [ "$MODE" = deep ]; then node site-audit-deep.mjs; else node site-audit.mjs; fi
       - name: Publish results to the results branch
         env:
           MODE: ${{ inputs.mode || 'deep' }}
