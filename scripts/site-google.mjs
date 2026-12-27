@@ -10,7 +10,8 @@ const get = async (u) => { for (let i = 0; i < 3; i++) { try { const r = await f
 const un = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ');
 const text = (h) => un(h.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ').replace(/<(nav|header|footer)[\s\S]*?<\/\1>/gi, ' ').replace(/<\/(p|li|h\d|td|th|tr|div|dt|dd|summary|section)>/gi, '\n').replace(/<[^>]+>/g, ' ')).replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 const pick = (h, re) => un((h.match(re) || [])[1] || '');
-const sm = [...(await get(`${BASE}/sitemap.xml`)).html.matchAll(/<loc>([^<]+)/g)].map((m) => m[1]);
+const quick = !!process.env.ONLY;
+const sm = quick ? [] : [...(await get(`${BASE}/sitemap.xml`)).html.matchAll(/<loc>([^<]+)/g)].map((m) => m[1]);
 const urls = new Map();
 for (const s of sm) for (const m of (await get(s)).html.matchAll(/<loc>([^<]+)<\/loc>/g)) urls.set(un(m[1]), s.split('sitemap-')[1].replace(/(-\d+)?\.xml/, ''));
 console.log('sitemap', urls.size);
@@ -33,18 +34,19 @@ fs.writeFileSync(`${OUT}/texts.json`, JSON.stringify(Object.fromEntries(pages.fi
 // Google's copy beside the visitor's
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const main = (process.env.EXTRA || '/ar /ar/universities/turkey/biruni-university /ar/programs/turkey/medicine-biruni-university /ar/programs/turkey/dentistry-istanbul-aydin-university /ar/study-in/turkey /ar/scholarships /ar/universities/turkey/biruni-university/scholarships /ar/blog/best-medical-majors-in-turkey /ar/universities /ar/programs /ar/programs/turkey /ar/study/medicine /en /en/universities/turkey/biruni-university /en/programs/turkey/medicine-biruni-university /ar/about').split(' ');
-const seen = async (path, ua, shot) => { const c = await browser.createBrowserContext(), p = await c.newPage(); await p.setUserAgent(ua); await p.setViewport({ width: 412, height: 900, deviceScaleFactor: 1, isMobile: true });
+const ONE = process.env.ONLY === 'trial' ? 'onepage=1' : '';
+const seen = async (path, ua, shot) => { if (ua === BOT && ONE) path += (path.includes('?') ? '&' : '?') + ONE; const c = await browser.createBrowserContext(), p = await c.newPage(); await p.setUserAgent(ua); await p.setViewport({ width: 412, height: 900, deviceScaleFactor: 1, isMobile: true });
   try { await p.goto(BASE + path, { waitUntil: 'networkidle2', timeout: 60000 }); } catch { /* slow third party */ }
   for (let y = 0; y < 16000; y += 700) { await p.evaluate((v) => window.scrollTo(0, v), y); await new Promise((r) => setTimeout(r, 60)); }
   await new Promise((r) => setTimeout(r, 1200));
   // Closed answers and tabs count too: Google reads them in the page's code.
-  const o = await p.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('script,style,noscript,svg,nav,header,footer').forEach((x) => x.remove()); b.querySelectorAll('p,li,h1,h2,h3,h4,td,th,tr,div,dt,dd,summary').forEach((x) => x.append('\n')); return { t: b.textContent, h: [...document.querySelectorAll('h1,h2')].map((x) => x.tagName + ' ' + x.textContent.trim()).slice(0, 40), ti: document.title, can: document.querySelector('link[rel=canonical]')?.href, js: document.scripts.length, img: document.images.length, links: document.links.length, sheet: document.styleSheets.length }; });
+  const o = await p.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('script,style,noscript,svg,nav,header,footer').forEach((x) => x.remove()); b.querySelectorAll('p,li,h1,h2,h3,h4,td,th,tr,div,dt,dd,summary').forEach((x) => x.append('\n')); return { t: b.textContent, h: [...document.querySelectorAll('h1,h2')].map((x) => x.tagName + ' ' + x.textContent.trim()).slice(0, 40), ti: document.title, can: document.querySelector('link[rel=canonical]')?.href, js: document.scripts.length, img: document.images.length, links: document.links.length, sheet: document.styleSheets.length, copy: !!document.getElementById('server-copy'), rb: document.querySelector('meta[name=robots]')?.content, d: document.querySelector('meta[name=description]')?.content, alt: [...document.querySelectorAll('link[rel=alternate][hreflang]')].map((x) => x.hreflang).join(), ld: [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((x) => { try { const j = JSON.parse(x.textContent); return (Array.isArray(j) ? j : j['@graph'] || [j]).map((y) => String(y['@type'])); } catch { return ['BAD']; } }) }; });
   await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: `${OUT}/shots/${shot}.jpg`, type: 'jpeg', quality: 50, fullPage: false }); await c.close(); return o; };
 const lines = (t) => t.split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter((x) => x.split(' ').length >= 5);
 const norm = (t) => t.replace(/[^\p{L}]+/gu, '');
 const pairs = [];
 for (const [i, path] of main.entries()) { const g = await seen(path, BOT, `g${i}`), v = await seen(path, UA, `v${i}`); const G = norm(g.t), V = norm(v.t), gl = lines(g.t), vl = lines(v.t);
   const onlyG = gl.filter((x) => !V.includes(norm(x))), onlyV = vl.filter((x) => !G.includes(norm(x)));
-  pairs.push({ path, gWords: g.t.split(/\s+/).length, vWords: v.t.split(/\s+/).length, gOnly: `${onlyG.length}/${gl.length}`, vOnly: `${onlyV.length}/${vl.length}`, sampleG: onlyG.slice(0, 12).map((x) => x.slice(0, 160)), sampleV: onlyV.slice(0, 12).map((x) => x.slice(0, 160)), gH: g.h, vH: v.h, title: [g.ti, v.ti], can: [g.can, v.can], gx: [g.js, g.img, g.links, g.sheet], vx: [v.js, v.img, v.links, v.sheet] }); console.log(path, pairs.at(-1).gOnly, pairs.at(-1).vOnly); }
+  pairs.push({ path, gWords: g.t.split(/\s+/).length, vWords: v.t.split(/\s+/).length, gOnly: `${onlyG.length}/${gl.length}`, vOnly: `${onlyV.length}/${vl.length}`, sampleG: onlyG.slice(0, 12).map((x) => x.slice(0, 160)), sampleV: onlyV.slice(0, 12).map((x) => x.slice(0, 160)), gH: g.h, vH: v.h, title: [g.ti, v.ti], can: [g.can, v.can], gx: [g.js, g.img, g.links, g.sheet], vx: [v.js, v.img, v.links, v.sheet], gm: [g.copy, g.rb, g.alt, g.ld.join()], vm: [v.copy, v.rb, v.alt, v.ld.join()], sameD: g.d === v.d }); console.log(path, pairs.at(-1).gOnly, pairs.at(-1).vOnly); }
 await browser.close();
 fs.writeFileSync(`${OUT}/result.json`, JSON.stringify({ at: new Date().toISOString(), n: urls.size, offMap: offMap.slice(0, 400), offCount: offMap.length, pairs }));
