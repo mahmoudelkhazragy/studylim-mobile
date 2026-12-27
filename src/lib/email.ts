@@ -1,3 +1,4 @@
+import { fnError } from './fnError';
 import * as DocumentPicker from 'expo-document-picker';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
@@ -122,7 +123,7 @@ export async function openAttachment(id: string): Promise<string> {
   const { data, error } = await supabase.functions.invoke('email-fetch-attachment', { body: { attachment_id: id } });
   const d = data as { url?: string; signed_url?: string; error?: string } | null;
   const url = d?.url || d?.signed_url;
-  if (error || !url) throw new Error(d?.error || error?.message || 'تعذر فتح المرفق');
+  if (error || !url) throw await fnError(error, data, 'تعذر فتح المرفق');
   return url;
 }
 
@@ -170,7 +171,7 @@ export async function sendEmailNow(m: OutgoingEmail) {
     },
   });
   const r = data as { ok?: boolean; error?: string } | null;
-  if (error || r?.ok === false || r?.error) throw new Error(r?.error || error?.message || 'فشل إرسال الإيميل');
+  if (error || r?.ok === false || r?.error) throw await fnError(error, data, 'فشل إرسال الإيميل');
   return conv;
 }
 
@@ -204,7 +205,7 @@ export async function cancelScheduled(id: string) {
 export async function retryFailed(emailMessageId: string) {
   const { data, error } = await supabase.functions.invoke('email-send', { body: { retry_email_message_id: emailMessageId } });
   const r = data as { ok?: boolean; error?: string } | null;
-  if (error || r?.ok === false || r?.error) throw new Error(r?.error || error?.message || 'فشلت إعادة الإرسال');
+  if (error || r?.ok === false || r?.error) throw await fnError(error, data, 'فشلت إعادة الإرسال');
 }
 
 /** Drafts or polishes an email with AI. `brief` = what to say (any language); `current` = text to improve. */

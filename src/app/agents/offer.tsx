@@ -1,3 +1,4 @@
+import { useBottomSpace } from '@/lib/useBottomSpace';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
@@ -10,6 +11,7 @@ const money = (n: number | null, cur: string) => (n == null ? '—' : `${Math.ro
 
 /** Pick scholarships, see the agent's own prices, and open the WhatsApp chat with the offer ready to review and send. */
 export default function AgentOfferScreen() {
+  const bottom = useBottomSpace(12);
   const { id } = useLocalSearchParams<{ id: string }>();
   const agent = useAgent(id);
   const offers = useAgentOffers(id);
@@ -77,7 +79,7 @@ export default function AgentOfferScreen() {
           </>
         ) : null}
       </ScrollView>
-      <View style={s.footer}>
+      <View style={[s.footer, { paddingBottom: bottom }]}>
         <Button title={picked.length ? `افتح واتساب الوكيل بالعرض (${picked.length})` : 'اختار منحة على الأقل'} icon="logo-whatsapp" disabled={!picked.length} loading={openWa.isPending} onPress={go} />
         <T size={11.5} color={colors.muted} style={{ textAlign: 'center' }}>الرسالة هتفتح في المحادثة وتقدر تعدّلها قبل الإرسال.</T>
       </View>

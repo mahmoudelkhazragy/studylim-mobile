@@ -36,7 +36,7 @@ const COUNTRY_AR: Record<string, string> = {
 export const countryLabel = (c?: string | null) => (c ? tv(COUNTRY_AR[c.toLowerCase().trim()] || c) : '');
 
 /** Same rules as the website: lead name, then a real contact name, then the phone. */
-export function contactName(conv: { leads?: { name?: string | null } | null; inbox_contacts?: { name?: string | null; phone?: string | null } | null }): string {
+export function contactName(conv: { leads?: { name?: string | null } | null; inbox_contacts?: { name?: string | null; phone?: string | null; email?: string | null } | null }): string {
   const bad = (n?: string | null) => {
     if (!n) return true;
     const t = n.trim();
@@ -47,5 +47,5 @@ export function contactName(conv: { leads?: { name?: string | null } | null; inb
   if (!bad(conv.leads?.name)) return conv.leads!.name!.trim();
   if (!bad(conv.inbox_contacts?.name)) return conv.inbox_contacts!.name!.trim();
   const ph = conv.inbox_contacts?.phone;
-  return ph ? `+${ph.replace(/[^0-9]/g, '')}` : 'جهة اتصال';
+  return ph ? `+${ph.replace(/[^0-9]/g, '')}` : conv.inbox_contacts?.email || 'جهة اتصال';
 }

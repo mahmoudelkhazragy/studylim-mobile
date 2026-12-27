@@ -16,6 +16,7 @@ import { saveLeadStatus, saveTaskDone, sendText, type SendTextVars } from '@/lib
 import { router, Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { track } from '@/lib/analytics';
 import { recordOpenTime } from '@/lib/openTime';
+import { useBottomSpace } from '@/lib/useBottomSpace';
 import { useAutoUpdate } from '@/lib/autoUpdate';
 import { applySavedUpdateChannel, currentUpdateInfo } from '@/lib/updateChannel';
 import * as SplashScreen from 'expo-splash-screen';
@@ -54,11 +55,12 @@ const useLastResponse: () => Notifications.NotificationResponse | null | undefin
 
 function OfflineBanner() {
   const [online, setOnline] = useState(true);
+  const bottom = useBottomSpace(76);
   useEffect(() => onlineManager.subscribe((v) => setOnline(v)), []);
   const queued = useMutationState({ filters: { predicate: (m) => m.state.isPaused && KEEP_OFFLINE.has(String(m.options.mutationKey?.[0])) }, select: (m) => m.mutationId }).length;
   if (online) return null;
   return (
-    <View style={{ position: 'absolute', bottom: 90, alignSelf: 'center', flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#24303A', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 }}>
+    <View style={{ position: 'absolute', bottom, alignSelf: 'center', flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#24303A', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 }}>
       <Icon name="cloud-offline-outline" size={16} color="#fff" />
       <T size={13} color="#fff">{queued ? t('بدون إنترنت. {0} في الانتظار، هيتبعتوا لوحدهم', queued) : t('بدون إنترنت — بتشوف آخر بيانات محفوظة')}</T>
     </View>
@@ -68,9 +70,10 @@ function OfflineBanner() {
 /** A new version is on the phone: one tap opens it. Otherwise it opens by itself after the app was left for a while. */
 function UpdateBanner() {
   const { ready, apply } = useAutoUpdate();
+  const bottom = useBottomSpace(82);
   if (!ready) return null;
   return (
-    <Tap onPress={apply} style={{ position: 'absolute', bottom: 96, alignSelf: 'center', flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.brand, paddingHorizontal: 18, height: 44, borderRadius: 22 }}>
+    <Tap onPress={apply} style={{ position: 'absolute', bottom, alignSelf: 'center', flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.brand, paddingHorizontal: 18, height: 44, borderRadius: 22 }}>
       <Icon name="refresh" size={18} color="#fff" />
       <T w="semibold" size={14} color="#fff">{t('فيه تحديث جديد، اضغط لتشغيله')}</T>
     </Tap>

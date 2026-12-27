@@ -1,3 +1,4 @@
+import { useBottomSpace } from '@/lib/useBottomSpace';
 import { router, Stack } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Badge, Card, Empty, Icon, Loading, T, Tap } from '@/components/ui';
@@ -31,6 +32,7 @@ function Row({ c }: { c: CampaignRow }) {
 }
 
 export default function Campaigns() {
+  const bottom = useBottomSpace(20);
   const q = useCampaigns();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -42,7 +44,7 @@ export default function Campaigns() {
           {!q.data?.length ? <Empty icon="megaphone-outline" title="مفيش حملات لسه" hint="ابعت عروض ورسايل للوكلاء أو العملاء بالإيميل، وتابع مين فتح ومين ضغط" /> : q.data.map((c) => <Row key={c.id} c={c} />)}
         </ScrollView>
       )}
-      <Tap onPress={() => router.push('/mail/campaign-new')} style={s.fab}>
+      <Tap onPress={() => router.push('/mail/campaign-new')} style={[s.fab, { bottom }]}>
         <Icon name="add" size={22} color="#fff" />
         <T w="bold" color="#fff">حملة جديدة</T>
       </Tap>

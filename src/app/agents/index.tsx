@@ -1,3 +1,4 @@
+import { useBottomSpace } from '@/lib/useBottomSpace';
 import { FlashList } from '@shopify/flash-list';
 import * as Haptics from 'expo-haptics';
 import { router, Stack } from 'expo-router';
@@ -55,6 +56,7 @@ function Kpi({ label, value, tone = colors.brand, onPress }: { label: string; va
 const STATUS_FILTERS: [string | null, string][] = [[null, 'كل الحالات'], ['active', 'نشط'], ['imported_no_login', 'بدون حساب'], ['pending', 'قيد المراجعة'], ['follow_up_due', 'متابعة مستحقة'], ['never_contacted', 'لم نتواصل'], ['missing_email', 'بدون إيميل'], ['has_suggestion', 'بيانات مقترحة'], ['archived', 'الأرشيف']];
 
 export default function Agents() {
+  const bottom = useBottomSpace(12);
   const meta = useAgentMeta();
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
@@ -149,12 +151,12 @@ export default function Agents() {
         />
       )}
       {selecting ? (
-        <View style={s.bar}>
+        <View style={[s.bar, { paddingBottom: bottom }]}>
           <Tap onPress={() => setSelected(rows.map((r) => r.id))} style={s.barBtn}><Icon name="checkmark-done" size={20} color={colors.brand} /><T size={13} w="semibold" color={colors.brand}>تحديد الكل الظاهر</T></Tap>
           <Tap onPress={() => setAssignOpen(true)} style={[s.barBtn, s.barPrimary]}><Icon name="person-add" size={20} color="#fff" /><T size={13} w="semibold" color="#fff">{`تعيين مسؤول (${selected.length})`}</T></Tap>
         </View>
       ) : meta.data?.can_create ? (
-        <Tap onPress={() => router.push('/agents/edit')} style={s.fab}>
+        <Tap onPress={() => router.push('/agents/edit')} style={[s.fab, { bottom: bottom + 4 }]}>
           <Icon name="add" size={22} color="#fff" />
           <T w="semibold" size={14} color="#fff">وكيل جديد</T>
         </Tap>
