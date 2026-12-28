@@ -1,5 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RATE_NOTE } from '@/components/MyCommission';
 import { StageBadge } from '@/components/AgentBits';
 import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { firstSteps, money, useAgentHome, useTierProgress, type AppBrief } from '@/lib/agentPortal';
@@ -112,6 +113,17 @@ export default function AgentHomeScreen() {
               {p.earned ? <T size={12.5} w="semibold" color={colors.gold}>{nm(p.earned)}</T> : null}
             </View>
             <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}><View style={{ height: 8, width: `${pct}%`, backgroundColor: colors.gold }} /></View>
+            {p.rate ? (
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                {p.levels.map((l) => (
+                  <View key={l.name} style={[s.level, l.rate === p.rate && { borderColor: colors.gold, backgroundColor: colors.warningSoft }]}>
+                    <T w="bold" size={16} color={l.rate === p.rate ? colors.gold : colors.text}>{l.rate}%</T>
+                    <T size={11.5} color={colors.muted} numberOfLines={1}>{nm(l)}</T>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            {p.rate ? <T size={12.5} w="medium">{t('نسبتك دلوقتي {0}% من الرسوم المدفوعة فعليًا.', p.rate)} {RATE_NOTE}</T> : null}
             <T size={12.5} color={colors.muted}>{p.next ? t('فاضلك {0} طالب وتبقى {1}', p.next.left, nm(p.next)) : t('وصلت لأعلى مستوى 🎉')}</T>
           </Card>
         );
@@ -167,6 +179,7 @@ const s = StyleSheet.create({
   kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   kpi: { flexBasis: '47%', flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  level: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   step: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 10, borderRadius: radius.md },
   refer: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.brandSoft, borderRadius: radius.lg, padding: 14 },
 });

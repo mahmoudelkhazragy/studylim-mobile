@@ -6,7 +6,7 @@ jest.mock('expo-file-system', () => ({ File: class {} }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: {} }));
 import { gradePercent } from '../agentPortal';
 import type { Program } from '../catalog';
-import { pickBest } from '../match';
+import { pickBest, yearCommission } from '../match';
 
 const p = (id: string, uni: string, price: number, more: object = {}) => ({ id, universities: { id: uni }, language: 'إنجليزي', duration: 4, price, discounted_price: null, cash_price: null, price_currency: 'USD', ...more }) as unknown as Program;
 const want = { major: '', degree: 'بكالوريوس', language: null, budget: null, percent: 80 };
@@ -23,6 +23,7 @@ describe('the best programmes for a student', () => {
     expect(r.best[0].perYear).toBe(1890);
     expect(r.overBudget).toMatchObject({ count: 2, from: { program: { id: 'y' } } });
   });
+  it('works out a commission on one paid year', () => { expect(yearCommission(4000, 15)).toBe(600); expect(yearCommission(null, 15)).toBeNull(); expect(yearCommission(4000, null)).toBeNull(); });
   it('says in which languages the major is taught', () => expect(pickBest([p('1', 'a', 1, { language: 'تركي' })], { ...want, language: 'إنجليزي' }).otherLanguages).toEqual(['تركي']));
   it('reads a grade as it is written', () => { expect(gradePercent('85%')).toBe(85); expect(gradePercent('387 / 410')).toBe(94.4); expect(gradePercent('3.2 / 4')).toBeNull(); expect(gradePercent('3.2')).toBeNull(); });
 });

@@ -12,7 +12,9 @@ export function yearCost(p: Program, grant: ProgramScholarship | null): number |
   if (grant) return p.duration ? grant.price / p.duration + (grant.annualFee || 0) : null;
   return p.cash_price || p.discounted_price || p.price || null;
 }
-const fitOf = (program: Program): Fit => {
+/** An agency's commission on one paid study year. */
+export const yearCommission = (perYear: number | null, rate: number | null | undefined) => (perYear && rate ? (perYear * rate) / 100 : null);
+export const fitOf = (program: Program): Fit => {
   const grant = programScholarship(program);
   return { program, grant, perYear: yearCost(program, grant), currency: grant?.currency || program.price_currency || 'USD' };
 };
