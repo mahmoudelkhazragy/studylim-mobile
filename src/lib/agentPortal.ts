@@ -3,7 +3,7 @@ import { File } from 'expo-file-system';
 import { supabase } from './supabase';
 import { track } from './analytics';
 import { findPrograms } from './catalog';
-import { t } from './i18n';
+import { siteLang, t } from './i18n';
 
 /* ───────── The agency's own app: home, students, applications, wallet, referrals ───────── */
 
@@ -91,6 +91,21 @@ export function firstSteps(d: { logo: string | null; students: number; applicati
   const next = steps.find((x) => !x.done)?.key;
   return next ? { steps, next, count: steps.filter((x) => x.done).length } : null;
 }
+
+/** The page this student's family opens, under the agency's name. */
+export function useFollowLink(studentId: string) {
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc('app_agent_follow_link', { p_student: studentId });
+      if (error) throw error;
+      const d = data as { token: string; opens: number; last_opened_at: string | null };
+      return { ...d, url: `https://studylim.com/${pageLang}/follow/${d.token}` };
+    },
+  });
+}
+// The agency's pages are written in these languages; the others read English.
+const pageLang = ['ar', 'en', 'tr', 'fa', 'ru'].includes(siteLang) ? siteLang : 'en';
+export const officeUrl = (slug: string | null | undefined) => (slug ? `https://studylim.com/${pageLang}/o/${slug}` : null);
 
 export interface StudentRow { id: string; name: string; nationality: string | null; phone: string | null; created_at: string; apps: number; stage: string | null; at: string }
 export function useMyStudents(search: string) {
@@ -231,38 +246,6 @@ export function useProgramSearch(q: string) {
 
 /* ───────── New student: passport reading, save, documents, applications ───────── */
 
-export interface PassportData { full_name?: string; nationality?: string; passport_number?: string; date_of_birth?: string; gender?: string; father_name?: string; mother_name?: string }
-
-/** Reads a passport photo with Gemini (through the authenticated AI proxy). Only fills what it can read. */
-export async function readPassport(base64: string, mime = 'image/jpeg'): Promise<PassportData> {
-  const { data, error } = await supabase.functions.invoke('ai-gateway-proxy', {
-    body: {
-      feature_key: 'agent_passport_ocr',
-      temperature: 0,
-      max_tokens: 400,
-      messages: [
-        { role: 'system', content: 'You read passport photos for a university admissions office. Use the MRZ lines when visible; they are the most reliable. Reply with JSON only: {"full_name": "GIVEN NAMES SURNAME in Latin letters", "nationality": "country name in English", "passport_number": "...", "date_of_birth": "YYYY-MM-DD", "gender": "male|female", "father_name": "only if printed", "mother_name": "only if printed"}. Leave a field out when you cannot read it. Never guess.' },
-        { role: 'user', content: [
-          { type: 'text', text: 'Extract the passport data.' },
-          { type: 'image_url', image_url: { url: `data:${mime};base64,${base64}` } },
-        ] },
-      ],
-    },
-  });
-  const d = data as { choices?: { message?: { content?: string } }[]; error?: string } | null;
-  if (error || d?.error) throw new Error(d?.error === 'ai_provider_unavailable' ? t('خدمة القراءة متوقفة دلوقتي') : t('تعذرت قراءة الجواز، املا البيانات بإيدك'));
-  const raw = d?.choices?.[0]?.message?.content || '';
-  try {
-    const j = JSON.parse((raw.match(/\{[\s\S]*\}/) || ['{}'])[0]) as PassportData;
-    const clean: PassportData = {};
-    for (const [k, v] of Object.entries(j)) if (typeof v === 'string' && v.trim() && !/unknown|n\/a/i.test(v)) clean[k as keyof PassportData] = v.trim();
-    if (clean.date_of_birth && !/^\d{4}-\d{2}-\d{2}$/.test(clean.date_of_birth)) delete clean.date_of_birth;
-    return clean;
-  } catch {
-    throw new Error(t('تعذرت قراءة الجواز، املا البيانات بإيدك'));
-  }
-}
-
 export interface NewStudent {
   name: string; email: string; phone: string; nationality: string; passport_number: string; date_of_birth: string;
   father_name: string; mother_name: string; gender: string; high_school_gpa: string; student_type: 'new' | 'transfer'; transfer_from_university: string; notes: string;
@@ -275,6 +258,7 @@ export const DOC_TYPES = [
   { value: 'transcript', label: t('كشف الدرجات') },
   { value: 'personal_photo', label: t('صورة شخصية') },
   { value: 'national_id', label: t('البطاقة / الهوية') },
+  { value: 'other', label: t('ورق تاني') },
 ];
 
 export async function uploadStudentDoc(agentId: string, studentId: string, doc: PickedDoc) {
@@ -388,10 +372,12 @@ export function useTierProgress() {
 
 /** Bachelor needs at least 60% in every university (owner rule). Returns the number when it can read one. */
 export function gradePercent(v: string): number | null {
-  const m = v.replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+  const m = v.replace(/,/g, '.').match(/(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/);
   if (!m) return null;
-  const n = Number(m[1]);
-  return n > 0 && n <= 100 ? n : null;
+  const n = Number(m[1]), max = m[2] ? Number(m[2]) : 100;
+  // "3.2 / 4" or a bare 3.2 is a GPA: there is no fixed percentage for it.
+  if (max < 20 || (!m[2] && n <= 5)) return null;
+  return n > 0 && n <= max ? Math.round((n / max) * 1000) / 10 : null;
 }
 
 export interface Team { is_owner: boolean; agent_id: string; members: { user_id: string; name: string | null; email: string | null; role: string; active: boolean; me: boolean; students: number }[] }

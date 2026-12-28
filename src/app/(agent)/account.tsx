@@ -1,12 +1,13 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import * as WebBrowser from 'expo-web-browser';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Image, Linking, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { QrCode } from '@/components/QrCode';
 import { Button, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { money, referralLink, statementHtml, useAgencyLogo, useAgentHome, useReferrals, useRequestPayout, useUploadAgencyLogo, useWallet } from '@/lib/agentPortal';
+import { money, officeUrl, referralLink, statementHtml, useAgencyLogo, useAgentHome, useReferrals, useRequestPayout, useUploadAgencyLogo, useWallet } from '@/lib/agentPortal';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { useAuth } from '@/lib/auth';
@@ -38,6 +39,7 @@ export default function AgentAccount() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [lang, setLang] = useState<'ar' | 'en'>(isAr ? 'ar' : 'en');
   const a = home.data?.agent;
+  const office = officeUrl(a?.slug);
   const link = referralLink(refs.data?.wa || null, a?.code || null, lang);
   const w = wallet.data;
   const cur = home.data?.money.currency || 'USD';
@@ -120,6 +122,20 @@ export default function AgentAccount() {
         }} />
       </View>
       </> : null}
+
+      {office ? (
+        <>
+          <SectionTitle>{t('مكتبك على النت')}</SectionTitle>
+          <Card style={{ gap: 12, alignItems: 'stretch' }}>
+            <T size={13} color={colors.muted}>{t('صفحة باسمك وشعارك فيها المنح المتاحة. أي حد يسجّل فيها بيظهر في طلابك وبيوصلك إشعار.')}</T>
+            <QrCode value={office} size={210} />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button title={t('مشاركة')} icon="share-social-outline" style={{ flex: 1 }} onPress={() => { track('agent_office_share', {}, 'agent-account'); Share.share({ message: office }).catch(() => undefined); }} />
+              <Button title={t('افتحها')} icon="open-outline" variant="soft" style={{ flex: 1 }} onPress={() => WebBrowser.openBrowserAsync(office).catch(() => undefined)} />
+            </View>
+          </Card>
+        </>
+      ) : null}
 
       <SectionTitle>{t('رابطك الخاص')}</SectionTitle>
       <Card style={{ gap: 12, alignItems: 'stretch' }}>
