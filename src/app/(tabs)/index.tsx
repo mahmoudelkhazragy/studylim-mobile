@@ -5,12 +5,12 @@ import { ChatView } from '../chat/[id]';
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Badge, Chip, Empty, Loading, SearchBar, T, Tap, UnreadDot } from '@/components/ui';
+import { ActionSheet } from '@/components/Sheet';
 import { contactName, stageOf } from '@/lib/crm';
 import { listTime } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { useConversations, useInboxSignals, useQuickConversationAction, type Conversation, type InboxAudience, type InboxChannel, type InboxSignal, type InboxTab } from '@/lib/queries';
 import { colors } from '@/lib/theme';
-import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { Alert } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Icon } from '@/components/ui';
@@ -41,13 +41,13 @@ function preview(c: Conversation) {
   return p.replace(/\s+/g, ' ');
 }
 
-const Row = memo(function Row({ c, me, onOpen, selected, sig }: { c: Conversation; me: string | null; onOpen: (id: string) => void; selected?: boolean; sig?: InboxSignal }) {
+const Row = memo(function Row({ c, me, onOpen, onMore, selected, sig }: { c: Conversation; me: string | null; onOpen: (id: string) => void; onMore: (c: Conversation) => void; selected?: boolean; sig?: InboxSignal }) {
   const name = contactName(c);
   const unread = c.unread_count > 0;
   const stage = c.leads?.status ? stageOf(c.leads.status) : null;
   const disconnected = c.whatsapp_connections?.status && c.whatsapp_connections.status !== 'connected';
   return (
-    <Tap onPress={() => onOpen(c.id)} style={[s.row, selected && { backgroundColor: colors.selected }]}>
+    <Tap onPress={() => onOpen(c.id)} onLongPress={() => onMore(c)} delayLongPress={450} style={[s.row, selected && { backgroundColor: colors.selected }]}>
       <Avatar name={name} size={52} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={s.line}>
@@ -86,6 +86,8 @@ export default function Inbox() {
   const [pulling, setPulling] = useState(false);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
   const quick = useQuickConversationAction();
+  // Solve and snooze sit behind a long press. As swipes they caught the finger of somebody who only wanted to scroll.
+  const [more, setMore] = useState<Conversation | null>(null);
   const act = (id: string, action: 'resolve' | 'snooze') => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
     quick.mutate({ id, action }, { onError: (e) => Alert.alert('ما اتعملش', e instanceof Error ? e.message : '') });
@@ -123,15 +125,7 @@ export default function Inbox() {
           data={rows}
           keyExtractor={(c) => c.id}
           renderItem={({ item }) => (
-            <Swipeable
-              friction={2}
-              overshootRight={false}
-              overshootLeft={false}
-              renderRightActions={(_p, _t, m) => <Tap onPress={() => { m.close(); act(item.id, 'resolve'); }} style={[s.swipe, { backgroundColor: colors.success }]}><Icon name="checkmark-done" size={22} color="#fff" /><T size={12} w="semibold" color="#fff">تم الحل</T></Tap>}
-              renderLeftActions={(_p, _t, m) => <Tap onPress={() => { m.close(); act(item.id, 'snooze'); }} style={[s.swipe, { backgroundColor: colors.warning }]}><Icon name="time-outline" size={22} color="#fff" /><T size={12} w="semibold" color="#fff">أجّل ٣ س</T></Tap>}
-            >
-              <Row c={item} me={userId} onOpen={onOpen} selected={split && item.id === openId} sig={signals.data?.[item.id]} />
-            </Swipeable>
+            <Row c={item} me={userId} onOpen={onOpen} onMore={setMore} selected={split && item.id === openId} sig={signals.data?.[item.id]} />
           )}
           extraData={`${openId}-${signals.dataUpdatedAt}`}
           ItemSeparatorComponent={() => <View style={s.sep} />}
@@ -145,6 +139,15 @@ export default function Inbox() {
           keyboardDismissMode="on-drag"
         />
       )}
+      <ActionSheet
+        visible={!!more}
+        onClose={() => setMore(null)}
+        title={more ? contactName(more) : undefined}
+        actions={more ? [
+          { icon: 'checkmark-done-circle-outline', label: 'تم الحل', color: colors.success, hidden: more.status === 'resolved', onPress: () => act(more.id, 'resolve') },
+          { icon: 'time-outline', label: 'أجّل ٣ ساعات', hint: 'بترجع لوحدها بعد ٣ ساعات، أو أول ما العميل يكتب', color: colors.warning, onPress: () => act(more.id, 'snooze') },
+        ] : []}
+      />
     </View>
   );
 
@@ -161,7 +164,6 @@ export default function Inbox() {
 
 const s = StyleSheet.create({
   advisor: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginVertical: 10, paddingHorizontal: 16, minHeight: 48, borderRadius: 12, backgroundColor: colors.brand },
-  swipe: { width: 96, alignItems: 'center', justifyContent: 'center', gap: 4 },
   head: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, gap: 10, backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   row: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.card, alignItems: 'center' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
