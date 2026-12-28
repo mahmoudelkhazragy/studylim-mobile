@@ -341,7 +341,7 @@ export interface Deal {
   majors: { name: string | null; degree: string | null } | null;
 }
 
-const DEAL_SELECT = 'id, stage, deal_title, tracking_number, next_step, notes, net_tuition, tuition_total, payment_status, assigned_to, lead_id, updated_at, is_urgent, doc_completeness, leads(name, phone), universities:selected_university_id(name), majors:selected_program_id(name, degree)';
+const DEAL_SELECT = 'id, stage, deal_title, tracking_number, next_step, notes, net_tuition, tuition_total, payment_status, assigned_to, lead_id, updated_at, is_urgent, doc_completeness, leads(name, phone, custom_fields), universities:selected_university_id(name), majors:selected_program_id(name, degree)';
 
 export function useDeals(stage: string | null, mine: boolean, search: string) {
   const { userId } = useAuth();

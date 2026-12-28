@@ -11,6 +11,7 @@ import type { Picked } from '@/lib/media';
 import { Sheet, StaffPicker } from '@/components/Sheet';
 import { TaskForm } from '@/components/TaskForm';
 import { Timeline } from '@/components/Timeline';
+import { PaperData, type Papers } from '@/components/PaperData';
 import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { countryLabel, LEAD_STAGES, PRIORITY, sourceLabel, stageOf } from '@/lib/crm';
@@ -286,6 +287,8 @@ export default function LeadDetail() {
             {!docs.isLoading && !docs.data?.length && !uploadDoc.isPending ? <T size={13} color={colors.faint} style={{ paddingVertical: 12 }}>مفيش مستندات لسه — ممكن ترفعها من هنا أو تحفظها من رسائل واتساب (ضغطة طويلة على الملف)</T> : null}
           </Card>
         </View>
+
+        <PaperData papers={(l as unknown as { custom_fields?: { papers?: Papers } | null }).custom_fields?.papers} />
 
         <Card style={{ paddingVertical: 4 }}>
           <InfoRow icon="call-outline" label="الهاتف" value={phone ? `+${phone}` : null} onPress={phone ? () => Linking.openURL(`tel:+${phone}`) : undefined} />
