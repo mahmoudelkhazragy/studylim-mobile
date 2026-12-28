@@ -9,7 +9,7 @@ import { Sheet } from '@/components/Sheet';
 import { Timeline } from '@/components/Timeline';
 import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
 import {
-  AGENT_STATUS, agentErrorText, openErrorText, toneColors, useAddAgentNote, useAgent, useAgentFollowUp, useApplySuggestion, useArchiveAgent, useAssignAgents, useCreateAgentLogin, useAgentInvite, inviteText, useEnrichAgent, useOpenAgentWhatsApp, useToggleAgentLogin, type AgentDetail,
+  AGENT_STATUS, agentErrorText, openErrorText, toneColors, useAddAgentNote, useAgent, useAgentFollowUp, useApplySuggestion, useArchiveAgent, useAssignAgents, useCreateAgentLogin, useAgentInvite, inviteText, useEnrichAgent, useOpenAgentWhatsApp, useToggleAgentLogin, useDecideAgent, type AgentDetail,
 } from '@/lib/agents';
 import { useStaff } from '@/lib/crmQueries';
 import { dateShort, relativeDue } from '@/lib/format';
@@ -65,6 +65,39 @@ function ContractsSection({ agentId }: { agentId: string }) {
   );
 }
 
+/** The agency registered itself: who it is, the email it chose, and our answer. */
+function ApplicationCard({ d }: { d: AgentDetail }) {
+  const decide = useDecideAgent(d.agent.id);
+  const [refusing, setRefusing] = useState(false);
+  const [reason, setReason] = useState('');
+  const app = d.application;
+  if (!app) return null;
+  const run = (approve: boolean) => decide.mutate({ approve, reason: reason.trim() }, {
+    onSuccess: (r) => { ok(); setRefusing(false); if (approve) Alert.alert('تمت الموافقة ✅', r.logins ? 'الحساب اتفتح، والوكيل يقدر يدخل دلوقتي بإيميله وكلمة المرور بتاعته.' : 'الوكيل لسه ما عملش كلمة مرور. ابعتله لينك الدعوة من «حساب الدخول للبوابة» تحت.'); },
+    onError: (e) => Alert.alert('تعذر التنفيذ', agentErrorText(e)),
+  });
+  return (
+    <Card style={{ gap: 10, borderColor: colors.warning, backgroundColor: colors.warningSoft }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Icon name={app.state === 'waiting' ? 'hourglass-outline' : 'close-circle-outline'} size={22} color={colors.warning} />
+        <T w="bold" size={16} style={{ flex: 1 }}>{app.state === 'waiting' ? 'طلب وكالة مستني موافقتك' : 'الطلب ده اترفض'}</T>
+        <T size={12} color={colors.muted}>{dateShort(app.at)}</T>
+      </View>
+      {d.agent.email ? <T raw w="semibold" size={15} selectable style={{ writingDirection: 'ltr' }}>{d.agent.email}</T> : null}
+      <T size={13} color={colors.muted}>{app.has_account ? 'عمل إيميله وكلمة المرور بنفسه. الحساب هيفتح أول ما توافق.' : 'لسه ما عملش كلمة مرور. بعد الموافقة ابعتله لينك الدعوة.'}</T>
+      {app.message ? <T raw size={13.5}>{app.message}</T> : null}
+      {app.reason ? <T size={13} color={colors.danger}>{`سبب الرفض: ${app.reason}`}</T> : null}
+      {refusing ? <TextInput value={reason} onChangeText={setReason} maxLength={500} multiline placeholder={ui('سبب الرفض (الوكيل هيشوفه)')} placeholderTextColor={colors.faint} style={[s.input, { minHeight: 64, textAlignVertical: 'top' }]} /> : null}
+      {d.can_decide ? (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Button title="موافقة" icon="checkmark-circle-outline" style={{ flex: 1 }} loading={decide.isPending} onPress={() => run(true)} />
+          {app.state === 'waiting' ? <Button title={refusing ? 'تأكيد الرفض' : 'رفض'} variant="danger" style={{ flex: 1 }} disabled={decide.isPending} onPress={() => (refusing ? run(false) : setRefusing(true))} /> : null}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
 function LoginSection({ d }: { d: AgentDetail }) {
   const create = useCreateAgentLogin(d.agent.id);
   const toggle = useToggleAgentLogin(d.agent.id);
@@ -105,9 +138,9 @@ function LoginSection({ d }: { d: AgentDetail }) {
           <View key={l.user_id} style={s.loginRow}>
             <View style={{ flex: 1, gap: 2 }}>
               <T size={14} w="medium" style={{ writingDirection: 'ltr' }}>{l.email || '—'}</T>
-              <Badge label={l.active ? 'الدخول مفعّل' : 'الدخول موقوف'} fg={l.active ? colors.success : colors.danger} bg={l.active ? colors.successSoft : colors.dangerSoft} />
+              <Badge label={l.active ? 'الدخول مفعّل' : l.waiting ? 'مستني موافقتك' : 'الدخول موقوف'} fg={l.active ? colors.success : l.waiting ? colors.warning : colors.danger} bg={l.active ? colors.successSoft : l.waiting ? colors.warningSoft : colors.dangerSoft} />
             </View>
-            {d.can_manage_login ? (
+            {d.can_manage_login && !l.waiting ? (
               <Button
                 title={l.active ? 'إيقاف' : 'تفعيل'}
                 variant={l.active ? 'danger' : 'soft'}
@@ -299,6 +332,8 @@ export default function AgentScreen() {
           </View>
         </Card>
 
+        <ApplicationCard d={d} />
+
         <View style={s.stats}>
           <Card style={s.stat}><T w="bold" size={20} color={colors.brand}>{d.stats.students}</T><T size={12} color={colors.muted}>طالب</T></Card>
           <Card style={s.stat}><T w="bold" size={20} color={colors.success}>${Math.round(d.stats.commissions_total).toLocaleString('en')}</T><T size={12} color={colors.muted}>عمولات</T></Card>
@@ -319,7 +354,7 @@ export default function AgentScreen() {
           <InfoRow label="لغة التواصل" value={a.language ? LANG_NAME[a.language] || a.language : null} />
           <InfoRow label="الشخص المسؤول" value={a.contact_person} />
           <InfoRow label="الواتساب" value={a.whatsapp ? `+${a.whatsapp}` : null} ltr />
-          <InfoRow label="الإيميل" value={a.email} ltr />
+          <InfoRow label="الإيميل" value={a.email || ui('لسه ما اختارش إيميل')} ltr={!!a.email} />
           <InfoRow label="الدولة" value={[a.country, a.city].filter(Boolean).join(' · ')} />
           <InfoRow label="الموقع" value={a.website} ltr />
           <InfoRow label="إيميلات تانية" value={a.alt_emails?.length ? a.alt_emails.join('\n') : null} ltr />

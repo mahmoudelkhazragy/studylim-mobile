@@ -17,6 +17,8 @@ const ICON: Record<string, [IconName, string]> = {
   deal_stage_change: ['briefcase', '#7E22CE'],
   papers_ready: ['document-attach', colors.danger],
   operational_alert: ['warning', colors.danger],
+  agency_request: ['business', colors.danger],
+  agency_joined: ['business', colors.success],
   escalation: ['alert-circle', colors.danger],
 };
 
@@ -24,6 +26,7 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 function open(n: AppNotification) {
   const p = (n.payload || {}) as Record<string, unknown>;
+  if (p.agent_id && !p.agency_application_id && !p.agent_student_id) return router.push(`/agents/${String(p.agent_id)}`);
   if (p.agency_application_id) return router.push(`/agents/application/${String(p.agency_application_id)}`);
   if (p.agent_student_id && n.type === 'agency_page_student') return router.push(`/agent-student/${String(p.agent_student_id)}`);
   if (p.agent_student_id) return router.push(`/agents/student/${String(p.agent_student_id)}`);

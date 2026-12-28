@@ -1,3 +1,4 @@
+import { agencyApplication } from '@/lib/agencyApplication';
 import { ui } from '@/lib/uiText';
 import '@/lib/i18n';
 import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold, useFonts } from '@expo-google-fonts/ibm-plex-sans-arabic';
@@ -138,6 +139,14 @@ function Navigator() {
     if (!session && !phoneLanguageKnown() && !hasChosenLanguage()) setTimeout(() => router.push({ pathname: '/language', params: { welcome: '1' } }), 50);
   }, [ready, fontsLoaded, session, role]);
 
+  // Signed in, but neither our team nor an open agency: an agency that is still waiting goes to its own page.
+  useEffect(() => {
+    if (!ready || !fontsLoaded || !session || role !== 'none') return;
+    let on = true;
+    agencyApplication().then((a) => { if (on && a && a.state !== 'active') router.push('/agency-status'); }).catch(() => undefined);
+    return () => { on = false; };
+  }, [ready, fontsLoaded, session?.user.id, role]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!ready || !fontsLoaded) return null;
 
   const signedIn = !!session;
@@ -199,6 +208,9 @@ function Navigator() {
       </Stack.Protected>
       <Stack.Protected guard={!isStaff && !isAgent}>
         <Stack.Screen name="(public)" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !isStaff && !isAgent}>
+        <Stack.Screen name="agency-status" options={{ title: ui(t('طلب الوكالة')) }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ headerShown: false, presentation: 'modal' }} />
