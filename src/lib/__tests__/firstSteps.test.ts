@@ -1,5 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 jest.mock('../supabase', () => ({ supabase: {} }));
+jest.mock('../analytics', () => ({ track: () => undefined }));
+jest.mock('../catalog', () => ({ findPrograms: async () => [] }));
+jest.mock('../i18n', () => ({ t: (s: string) => s }));
 jest.mock('expo-file-system', () => ({ File: class {} }));
 import { firstSteps } from '../agentPortal';
 
