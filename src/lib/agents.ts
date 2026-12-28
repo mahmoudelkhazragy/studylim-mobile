@@ -186,6 +186,21 @@ export function useCreateAgentLogin(id: string) {
   });
 }
 
+/** What our team sends with the link, in the agency's language. Staff read it and press send themselves. */
+const INVITE_TEXT: Record<string, (link: string) => string> = {
+  ar: (l) => `أهلًا بيك 👋\nجهزنا حساب وكالتك على StudyLim. من اللينك ده تختار إيميلك وكلمة المرور وتدخل علطول:\n${l}\n\nمن الحساب تشوف كل البرامج والمنح، وتضيف طلابك وتتابع كل طلب خطوة بخطوة. اللينك شغال 14 يوم.`,
+  en: (l) => `Hello 👋\nYour agency's StudyLim account is ready. Open this link to choose your email and password and go straight in:\n${l}\n\nYou will see every programme and scholarship, add your students and follow each application step by step. The link works for 14 days.`,
+  tr: (l) => `Merhaba 👋\nAcentenizin StudyLim hesabı hazır. Bu bağlantıdan e-postanızı ve şifrenizi seçip hemen giriş yapabilirsiniz:\n${l}\n\nTüm programları ve bursları görür, öğrencilerinizi ekler, her başvuruyu adım adım takip edersiniz. Bağlantı 14 gün geçerlidir.`,
+  fa: (l) => `سلام 👋\nحساب آژانس شما در StudyLim آماده است. از این لینک ایمیل و رمز عبور خود را انتخاب کنید و وارد شوید:\n${l}\n\nهمه رشته‌ها و بورسیه‌ها را می‌بینید، دانشجو اضافه می‌کنید و هر درخواست را قدم به قدم دنبال می‌کنید. لینک ۱۴ روز اعتبار دارد.`,
+  ru: (l) => `Здравствуйте 👋\nАккаунт вашего агентства в StudyLim готов. По этой ссылке выберите почту и пароль и сразу войдите:\n${l}\n\nВы увидите все программы и гранты, сможете добавлять студентов и следить за каждой заявкой. Ссылка действует 14 дней.`,
+};
+export const inviteText = (language: string, link: string) => (INVITE_TEXT[language] || INVITE_TEXT.en)(link);
+
+/** A one-time link: the agency chooses its own e-mail and password. Making a new one stops the one before it. */
+export function useAgentInvite(id: string) {
+  return useMutation({ mutationFn: () => callFn<{ url: string; expires_at: string; language: string }>('agent-invite', { action: 'create', agent_id: id }) });
+}
+
 export function useToggleAgentLogin(id: string) {
   const refresh = useRefreshAgents();
   return useMutation({

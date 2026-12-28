@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Button, Chip, Empty, Loading, SearchBar, SectionTitle, T, Tap } from '@/components/ui';
-import { useAgentHome } from '@/lib/agentPortal';
+import { agencyLogoUrl, useAgentHome } from '@/lib/agentPortal';
 import { track } from '@/lib/analytics';
 import { useScholarships, type Scholarship } from '@/lib/catalog';
 import { BRAND, brandLogo } from '@/lib/contracts';
@@ -27,7 +27,7 @@ window.draw=async function(p){try{
  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'${BRAND.teal}');g.addColorStop(1,'#004650');x.fillStyle=g;x.fillRect(0,0,W,H);
  var cover=await img(p.cover);if(cover){x.globalAlpha=0.18;var s=Math.max(W/cover.width,H/cover.height);x.drawImage(cover,(W-cover.width*s)/2,(H-cover.height*s)/2,cover.width*s,cover.height*s);x.globalAlpha=1;}
  var top=p.size==='story'?150:70;
- var logo=await img(p.logo);x.fillStyle='#fff';rr(x,W/2-150,top,300,200,32);x.fill();if(logo){var lh=170,lw=logo.width*lh/logo.height;x.drawImage(logo,W/2-lw/2,top+15,lw,lh);}
+ var logo=await img(p.logo);if(!logo&&p.brand)logo=await img(p.brand);x.fillStyle='#fff';rr(x,W/2-150,top,300,200,32);x.fill();if(logo){var lh=170,lw=logo.width*lh/logo.height;if(lw>260){lh=lh*260/lw;lw=260;}x.drawImage(logo,W/2-lw/2,top+100-lh/2,lw,lh);}
  var y=top+(p.size==='story'?330:270);
  x.fillStyle='#fff';x.font='700 '+(p.size==='story'?74:62)+'px '+F;var ls=wrap(x,p.university,W-140);for(var i=0;i<ls.length&&i<2;i++){x.fillText(ls[i],W/2,y);y+=p.size==='story'?90:76;}
  x.font='500 '+(p.size==='story'?46:40)+'px '+F;x.fillStyle='rgba(255,255,255,0.9)';var ts=wrap(x,p.title,W-160);for(var j=0;j<ts.length&&j<2;j++){x.fillText(ts[j],W/2,y+8);y+=p.size==='story'?60:52;}
@@ -78,7 +78,7 @@ export default function AgentPoster() {
         s.deadline ? `${tx.deadline}: ${s.deadline.slice(0, 10)}` : '',
         tx.apply,
       ].filter(Boolean);
-      const payload = { size, lang, logo: await brandLogo(), cover: s.universities?.cover_image_url || s.card_image_url || null, university: uni, title: lang === 'ar' ? s.title : (s as unknown as { title_en?: string }).title_en || s.title, badge, lines, agent: a?.company || a?.name || '', phone: a?.phone || '', partner: tx.partner };
+      const payload = { size, lang, logo: (await agencyLogoUrl(a?.logo)) || await brandLogo(), brand: await brandLogo(), cover: s.universities?.cover_image_url || s.card_image_url || null, university: uni, title: lang === 'ar' ? s.title : (s as unknown as { title_en?: string }).title_en || s.title, badge, lines, agent: a?.company || a?.name || '', phone: a?.phone || '', partner: tx.partner };
       if (alive) web.current?.injectJavaScript(`window.draw(${JSON.stringify(payload)});true;`);
     })();
     return () => { alive = false; };

@@ -7,7 +7,7 @@ import { Sheet } from '@/components/Sheet';
 import { Timeline } from '@/components/Timeline';
 import { Avatar, Badge, Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
 import {
-  AGENT_STATUS, agentErrorText, openErrorText, toneColors, useAddAgentNote, useAgent, useAgentFollowUp, useApplySuggestion, useArchiveAgent, useAssignAgents, useCreateAgentLogin, useEnrichAgent, useOpenAgentWhatsApp, useToggleAgentLogin, type AgentDetail,
+  AGENT_STATUS, agentErrorText, openErrorText, toneColors, useAddAgentNote, useAgent, useAgentFollowUp, useApplySuggestion, useArchiveAgent, useAssignAgents, useCreateAgentLogin, useAgentInvite, inviteText, useEnrichAgent, useOpenAgentWhatsApp, useToggleAgentLogin, type AgentDetail,
 } from '@/lib/agents';
 import { useStaff } from '@/lib/crmQueries';
 import { dateShort, relativeDue } from '@/lib/format';
@@ -68,6 +68,20 @@ function LoginSection({ d }: { d: AgentDetail }) {
   const toggle = useToggleAgentLogin(d.agent.id);
   const [email, setEmail] = useState(d.agent.email || '');
   const logins = d.login || [];
+  const invite = useAgentInvite(d.agent.id);
+  const openWa = useOpenAgentWhatsApp(d.agent.id);
+
+  const doInvite = () => invite.mutate(undefined, {
+    onSuccess: (r) => {
+      const text = inviteText(r.language, r.url);
+      const copy = () => { Clipboard.setStringAsync(text).catch(() => undefined); ok(); };
+      openWa.mutate(undefined, {
+        onSuccess: (conv) => router.push({ pathname: '/chat/[id]', params: { id: conv, draft: text } }),
+        onError: () => Alert.alert('الدعوة جاهزة', 'الوكيل ملوش واتساب عندنا. انسخ الرسالة وابعتها له بأي طريقة.', [{ text: 'نسخ الرسالة', onPress: copy }, { text: 'إلغاء', style: 'cancel' }]),
+      });
+    },
+    onError: (e) => Alert.alert('تعذر تجهيز الدعوة', agentErrorText(e)),
+  });
 
   const doCreate = () => create.mutate({ email: email.trim(), full_name: d.agent.contact_person || d.agent.name }, {
     onSuccess: (r) => {
@@ -106,9 +120,11 @@ function LoginSection({ d }: { d: AgentDetail }) {
         ))}
         {!logins.length && d.can_create_login ? (
           <>
-            <T size={13} color={colors.muted}>الوكيل ملوش حساب دخول. اكتب إيميله وهيتعمل له حساب بكلمة مرور مؤقتة.</T>
+            <T size={13} color={colors.muted}>الوكيل ملوش حساب دخول. الدعوة بتفتح محادثته برسالة جاهزة فيها لينك، يختار منه إيميله وكلمة المرور. مش بتتبعت غير لما تضغط إرسال.</T>
+            <Button title="دعوة بلينك على واتساب" icon="logo-whatsapp" loading={invite.isPending || openWa.isPending} onPress={doInvite} />
+            <T size={13} color={colors.muted}>أو اكتب إيميله وهيتعمل له حساب بكلمة مرور مؤقتة:</T>
             <TextInput value={email} onChangeText={setEmail} placeholder="agency@email.com" keyboardType="email-address" autoCapitalize="none" placeholderTextColor={colors.faint} style={s.input} />
-            <Button title="إنشاء حساب دخول" icon="key-outline" loading={create.isPending} disabled={!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())} onPress={doCreate} />
+            <Button title="إنشاء حساب دخول" variant="soft" icon="key-outline" loading={create.isPending} disabled={!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())} onPress={doCreate} />
           </>
         ) : null}
       </Card>

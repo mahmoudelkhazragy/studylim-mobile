@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { StageBadge } from '@/components/AgentBits';
 import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { money, useAgentHome, useTierProgress, type AppBrief } from '@/lib/agentPortal';
+import { firstSteps, money, useAgentHome, useTierProgress, type AppBrief } from '@/lib/agentPortal';
 import { isAr } from '@/lib/i18n';
 import { useAgentContracts } from '@/lib/contracts';
 import { dayLabel } from '@/lib/format';
@@ -35,6 +35,13 @@ function AppRow({ a, warn }: { a: AppBrief; warn?: boolean }) {
   );
 }
 
+const STEP: Record<'logo' | 'contract' | 'student' | 'application', { icon: IconName; to: Href; title: string; hint: string }> = {
+  logo: { icon: 'image-outline', to: '/(agent)/account', title: 'ضيف شعار وكالتك', hint: 'بيظهر على عروض الأسعار والبوسترات اللي بتبعتها لطلابك.' },
+  contract: { icon: 'document-text-outline', to: '/agent-contract', title: 'وقّع عقد الشراكة', hint: 'العقد من الموبايل في دقيقتين، وبعد اعتماده العمولات بتتحسب لك.' },
+  student: { icon: 'person-add-outline', to: '/agent-student/new', title: 'سجّل أول طالب', hint: 'صوّر الجواز والتطبيق يملا البيانات لوحده، واختار البرامج، وتابع الطلب من هنا.' },
+  application: { icon: 'paper-plane-outline', to: '/(agent)/students', title: 'قدّم لطالبك على برنامج', hint: 'افتح الطالب واختار البرامج اللي تناسبه.' },
+};
+
 export default function AgentHomeScreen() {
   const q = useAgentHome();
   const tp = useTierProgress();
@@ -43,6 +50,8 @@ export default function AgentHomeScreen() {
   if (q.isLoading) return <Loading />;
   if (!d) return <Empty icon="cloud-offline-outline" title={t('تعذر تحميل البيانات')} hint={q.error instanceof Error ? q.error.message : t('اسحب لتحت وحاول تاني')} />;
   const tier = d.agent.tier;
+  const signed = !!ct.data?.contracts.some((c) => c.status === 'active' || c.status === 'pending');
+  const start = d.is_owner !== false && !ct.isLoading ? firstSteps({ logo: d.agent.logo, students: d.counts.students, applications: d.counts.applications, signed, canSign: !!(ct.data?.is_owner && ct.data.templates.length) }) : null;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} />}>
       <View style={s.hero}>
@@ -54,15 +63,23 @@ export default function AgentHomeScreen() {
         <Button title={t('طالب جديد')} icon="person-add" variant="soft" onPress={() => router.push('/agent-student/new')} style={{ paddingHorizontal: 14 }} />
       </View>
 
-      {ct.data && ct.data.is_owner && ct.data.templates.length && !ct.data.contracts.some((c) => c.status === 'active' || c.status === 'pending') ? (
-        <Tap onPress={() => router.push('/agent-contract')} style={[s.refer, { backgroundColor: colors.warningSoft }]}>
-          <Icon name="document-text-outline" size={26} color={colors.warning} />
-          <View style={{ flex: 1 }}>
-            <T w="semibold">{t('وقّع عقد الشراكة')}</T>
-            <T size={12.5} color={colors.muted}>{t('العقد من الموبايل في دقيقتين، وبعد اعتماده العمولات بتتحسب لك.')}</T>
+      {start ? (
+        <Card style={{ gap: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+            <T w="bold" size={16} style={{ flex: 1 }}>{t('ابدأ من هنا')}</T>
+            <T size={12.5} color={colors.muted}>{t('{0} من {1}', start.count, start.steps.length)}</T>
           </View>
-          <Icon name={chevron} size={18} color={colors.faint} />
-        </Tap>
+          {start.steps.map((x) => (
+            <Tap key={x.key} disabled={x.done} onPress={() => router.push(STEP[x.key].to)} style={[s.step, x.key === start.next && { backgroundColor: colors.brandSoft }]}>
+              <Icon name={x.done ? 'checkmark-circle' : STEP[x.key].icon} size={24} color={x.done ? colors.success : colors.brand} />
+              <View style={{ flex: 1 }}>
+                <T w="semibold" size={14.5} color={x.done ? colors.muted : colors.text}>{t(STEP[x.key].title)}</T>
+                {x.key === start.next ? <T size={12.5} color={colors.muted}>{t(STEP[x.key].hint)}</T> : null}
+              </View>
+              {x.done ? null : <Icon name={chevron} size={18} color={colors.faint} />}
+            </Tap>
+          ))}
+        </Card>
       ) : null}
 
       <Tap onPress={() => router.push('/agent-poster')} style={[s.refer, { backgroundColor: colors.card }]}>
@@ -150,5 +167,6 @@ const s = StyleSheet.create({
   kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   kpi: { flexBasis: '47%', flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 10, borderRadius: radius.md },
   refer: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.brandSoft, borderRadius: radius.lg, padding: 14 },
 });
