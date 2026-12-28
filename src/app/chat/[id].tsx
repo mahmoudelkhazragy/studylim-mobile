@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -22,7 +23,9 @@ import { contactName, stageOf } from '@/lib/crm';
 import { dayKey, dayLabel, digitsOnly, realPhone } from '@/lib/format';
 import { useCannedResponses, useConversation, useConversationActions, useMarkRead, useMessages, useSendMessage, type Message } from '@/lib/queries';
 import { colors, fonts, radius } from '@/lib/theme';
-import { customerLang, intentLabel, isArabicText, LANG_NAMES, summarySlots, translateTexts, useConversationAI, useIncomingTranslations } from '@/lib/chatAI';
+import { customerLang, intentLabel, isArabicText, LANG_NAMES, summarySlots, translateTexts, useConversationAI, useMessageTranslations, type TransLang } from '@/lib/chatAI';
+import { lang as appLang, isRTL } from '@/lib/i18n';
+import { cannedVoiceFile } from '@/lib/cannedVoice';
 import { useFlag } from '@/lib/flags';
 import { track } from '@/lib/analytics';
 
@@ -72,7 +75,9 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
   const lastOut = (msgs.data || []).find((m) => (m.sender_type === 'agent' || m.sender_type === 'bot') && !m.is_private);
   const aiInfo = useConversationAI(id, botOn || sumOn, lastInbound?.created_at);
   const [showTr, setShowTr] = useState(true);
-  const trans = useIncomingTranslations(id, msgs.data, trOn && showTr);
+  const trans = useMessageTranslations(id, msgs.data, trOn && showTr, appLang);
+  const [asked, setAsked] = useState<Record<string, string>>({}); // messages translated by hand, into any language
+  const [askLang, setAskLang] = useState<{ m: Message | null } | null>(null); // m = a message in the chat, null = the text being written
   const custLang = customerLang(aiInfo.data?.summary?.language, trans.data?.lang);
   const [hiddenDraft, setHiddenDraft] = useState<string | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -83,14 +88,33 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
   // hide the bot's proposal once someone replied after it, or when the composer already has text
   const showDraft = botOn && !!draftText && !note && !text.trim() && hiddenDraft !== draft?.id
     && !(lastOut && draft && lastOut.created_at > draft.at);
-  const canTranslateOut = trOn && !note && !!custLang && custLang !== 'ar' && isArabicText(text) && text.trim().length > 1;
+  const canTranslateOut = trOn && !note && text.trim().length > 1;
+  // Known and different from what he is writing in: one tap. Otherwise he picks the language.
+  const outLang = custLang && !(custLang === 'ar' && isArabicText(text)) ? custLang : null;
 
-  const translateOut = async () => {
-    if (!custLang || translating) return;
+  const translateMessage = async (m: Message, to: TransLang) => {
+    const body = (m.content || '').trim() || m.metadata?.transcript || '';
+    if (!body) return;
+    setAsked((a) => ({ ...a, [m.id]: '…' }));
+    try {
+      const [r] = await translateTexts([{ id: m.id, text: body }], to);
+      if (!r?.text?.trim()) throw new Error('حاول مرة أخرى');
+      setAsked((a) => ({ ...a, [m.id]: r.text.trim() }));
+      track('chat_translate_message', { lang: to }, 'chat');
+    } catch (e) {
+      setAsked((a) => { const n = { ...a }; delete n[m.id]; return n; });
+      Alert.alert('تعذرت الترجمة', e instanceof Error ? e.message : '');
+    }
+  };
+
+  const [beforeLang, setBeforeLang] = useState<TransLang | null>(null);
+  const translateOut = async (to: TransLang | null = outLang) => {
+    if (translating) return;
+    if (!to) { setAskLang({ m: null }); return; }
     setTranslating(true);
     try {
-      const [r] = await translateTexts([{ id: 'draft', text }], custLang);
-      if (r?.text?.trim()) { setBeforeTr(text); setText(r.text.trim()); track('chat_translate_out', { lang: custLang }, 'chat'); }
+      const [r] = await translateTexts([{ id: 'draft', text }], to);
+      if (r?.text?.trim()) { setBeforeTr(text); setBeforeLang(to); setText(r.text.trim()); track('chat_translate_out', { lang: to }, 'chat'); }
     } catch (e) {
       Alert.alert('تعذرت الترجمة', e instanceof Error ? e.message : '');
     } finally { setTranslating(false); }
@@ -251,7 +275,7 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
             keyExtractor={(it) => (it.kind === 'msg' ? it.m.id : it.key)}
             renderItem={({ item }) => item.kind === 'day'
               ? <DaySeparator label={item.label} />
-              : <MessageBubble m={item.m} onRetry={retry} onLongPress={onLong} translation={showTr ? trans.data?.map[item.m.id] : undefined} />}
+              : <MessageBubble m={item.m} onRetry={retry} onLongPress={onLong} translation={asked[item.m.id] || (showTr ? trans.data?.map[item.m.id] : undefined)} />}
             contentContainerStyle={{ paddingVertical: 10 }}
             ListEmptyComponent={/* the list turns this View over itself, each system in its own way */ <View><Empty icon="chatbubble-ellipses-outline" title="لا توجد رسائل بعد" /></View>}
             keyboardDismissMode="interactive"
@@ -280,7 +304,7 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
                 setTimeout(() => inputRef.current?.focus(), 200);
               }}>
                 <T size={11.5} w="semibold" color={colors.brand} style={{ lineHeight: 16 }}>{draft?.handoff ? '🤖 البوت حوّلها لك — رده المقترح (اضغط للتعديل)' : '🤖 رد البوت المقترح (اضغط للتعديل)'}</T>
-                <T size={13.5} numberOfLines={2} style={{ lineHeight: 20 }}>{draftText}</T>
+                <T raw size={13.5} numberOfLines={2} style={{ lineHeight: 20 }}>{draftText}</T>
               </Tap>
               <Tap hitSlop={8} onPress={() => { setHiddenDraft(draft?.id || null); track('chat_bot_draft_dismissed', {}, 'chat'); }}><Icon name="close" size={18} color={colors.muted} /></Tap>
             </View>
@@ -288,23 +312,24 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
           {beforeTr && text.trim() ? (
             <Tap style={s.undoTr} onPress={() => { setText(beforeTr); setBeforeTr(null); }}>
               <Icon name="arrow-undo-outline" size={14} color={colors.brand} />
-              <T size={12} color={colors.brand} style={{ lineHeight: 16 }}>اترجمت لـ{custLang ? LANG_NAMES[custLang] : ''} · رجوع للعربي</T>
+              <T size={12} color={colors.brand} style={{ lineHeight: 16 }}>اترجمت لـ{beforeLang ? LANG_NAMES[beforeLang] : ''} · رجوع للنص الأصلي</T>
             </Tap>
           ) : null}
           {recording ? <VoiceRecorder onCancel={() => setRecording(false)} onDone={onVoice} /> : (
             <View style={s.row}>
               {!note ? <Tap onPress={() => setAttach(true)} style={s.tool} hitSlop={4}><Icon name="add-circle-outline" size={26} color={colors.brand} /></Tap> : null}
-              <Tap onPress={() => setCanned(true)} style={s.tool} hitSlop={4}><Icon name="flash-outline" size={22} color={colors.brand} /></Tap>
+              {!text.trim() ? <Tap onPress={() => setCanned(true)} style={s.tool} hitSlop={4}><Icon name="flash-outline" size={22} color={colors.brand} /></Tap> : null}
               {canTranslateOut ? (
-                <Tap onPress={translateOut} style={s.tool} hitSlop={4}>
+                <Tap onPress={() => translateOut()} onLongPress={() => setAskLang({ m: null })} style={s.tool} hitSlop={4} accessibilityLabel="ترجمة">
                   {translating ? <ActivityIndicator size="small" color={colors.brand} /> : <Icon name="language-outline" size={22} color={colors.brand} />}
                 </Tap>
-              ) : <Tap onPress={() => setAi(true)} style={s.tool} hitSlop={4}><Icon name="sparkles-outline" size={21} color={colors.gold} /></Tap>}
+              ) : null}
+              <Tap onPress={() => setAi(true)} style={s.tool} hitSlop={4}><Icon name="sparkles-outline" size={21} color={colors.gold} /></Tap>
               <TextInput
                 ref={inputRef}
                 value={text}
                 onChangeText={setText}
-                placeholder={note ? 'ملاحظة للفريق…' : 'اكتب رسالة…'}
+                placeholder={ui(note ? 'ملاحظة للفريق…' : 'اكتب رسالة…')}
                 placeholderTextColor={colors.faint}
                 multiline
                 style={s.input}
@@ -329,6 +354,8 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
         title="الرسالة"
         actions={[
           { icon: 'copy-outline', label: 'نسخ النص', hidden: !mm?.content?.trim(), onPress: () => { Clipboard.setStringAsync(mm?.content || ''); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); } },
+          { icon: 'language-outline', label: 'ترجم الرسالة', hint: `لـ${LANG_NAMES[appLang]}`, hidden: !trOn || !(mm?.content?.trim() || mm?.metadata?.transcript), onPress: () => mm && translateMessage(mm, appLang) },
+          { icon: 'globe-outline', label: 'ترجمها للغة تانية', hidden: !trOn || !(mm?.content?.trim() || mm?.metadata?.transcript), onPress: () => setAskLang({ m: mm }) },
           { icon: 'arrow-undo-outline', label: 'استخدمه كرد', hint: 'ينسخ النص في خانة الكتابة لتعديله', hidden: !mm?.content?.trim() || mm?.sender_type === 'contact', onPress: () => { setText(mm?.content || ''); setTimeout(() => inputRef.current?.focus(), 250); } },
           { icon: 'refresh', label: 'إعادة الإرسال', hidden: mm?.status !== 'failed', onPress: () => mm && retry(mm) },
           { icon: 'information-circle-outline', label: 'سبب الفشل', hidden: mm?.status !== 'failed' || !(mm?.metadata?.error_detail || mm?.metadata?.error), onPress: () => Alert.alert('سبب الفشل', mm?.metadata?.error_detail || mm?.metadata?.error || '', [{ text: 'نسخ', onPress: () => { Clipboard.setStringAsync(mm?.metadata?.error_detail || mm?.metadata?.error || ''); } }, { text: 'تمام' }]) },
@@ -392,11 +419,18 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
           { icon: 'person-circle-outline', label: 'ملف العميل', hidden: !c?.lead_id, onPress: () => router.push(`/lead/${c!.lead_id}`) },
           { icon: 'information-circle-outline', label: 'تفاصيل المحادثة', hint: 'الوسوم، الأولوية، البوت، رقم الرد، الملاحظات', onPress: () => router.push(`/conversation/${id}`) },
           { icon: 'reader-outline', label: 'ملخص البوت للمحادثة', hint: aiInfo.data?.summary ? intentLabel(aiInfo.data.summary.intent) || undefined : 'لسه مفيش ملخص', hidden: !sumOn, onPress: () => { setSummaryOpen(true); track('chat_summary_open', {}, 'chat'); } },
-          { icon: 'language-outline', label: showTr ? 'إخفاء الترجمة' : 'ترجمة رسائل العميل للعربي', hidden: !trOn, onPress: () => setShowTr(!showTr) },
+          { icon: 'language-outline', label: showTr ? 'إيقاف الترجمة التلقائية' : 'تشغيل الترجمة التلقائية', hint: 'رسايل العميل ورسايلنا المكتوبة بلغة تانية', hidden: !trOn, onPress: () => setShowTr(!showTr) },
           { icon: 'search-outline', label: 'بحث في المحادثة', onPress: () => setFindOpen(true) },
           { icon: note ? 'chatbubble-outline' : 'lock-closed-outline', label: note ? 'وضع الرسائل العادية' : 'كتابة ملاحظة داخلية', onPress: () => setNote(!note) },
           { icon: 'mail-unread-outline', label: 'تعليم كغير مقروءة', onPress: () => markUnread.mutate(undefined, { onSuccess: () => router.back() }) },
         ]}
+      />
+
+      <ActionSheet
+        visible={!!askLang}
+        onClose={() => setAskLang(null)}
+        title={askLang?.m ? 'ترجم الرسالة لـ' : 'ترجم ردي قبل الإرسال لـ'}
+        actions={(Object.keys(LANG_NAMES) as TransLang[]).map((l) => ({ icon: 'language-outline' as const, label: LANG_NAMES[l], onPress: () => { const m = askLang?.m; if (m) translateMessage(m, l); else translateOut(l); } }))}
       />
 
       <StaffPicker visible={transfer} onClose={() => setTransfer(false)} current={c?.assignee_id} title="تحويل المحادثة إلى" allowNone onPick={(uid) => assign.mutate(uid, {
@@ -417,6 +451,12 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
         visible={canned}
         onClose={() => setCanned(false)}
         onPick={(content) => { setCanned(false); setText(content); setTimeout(() => inputRef.current?.focus(), 250); }}
+        onPickVoice={async (url) => {
+          setCanned(false);
+          setUploading('جاري إرسال الرسالة الصوتية…');
+          try { const f = await cannedVoiceFile(url); await upload(f); }
+          catch (e) { Alert.alert('لم يُرسل الملف', e instanceof Error ? e.message : ''); setUploading(null); }
+        }}
       />
     </View>
   );
@@ -427,8 +467,8 @@ const s = StyleSheet.create({
   composer: { backgroundColor: colors.card, paddingTop: 8, paddingHorizontal: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, gap: 4 },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   tool: { width: 40, height: 44, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, minHeight: 44, maxHeight: 130, backgroundColor: colors.bg, borderRadius: 22, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: fonts.regular, fontSize: 16, color: colors.text, textAlign: 'right' },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
+  input: { flex: 1, minHeight: 44, maxHeight: 130, backgroundColor: colors.bg, borderRadius: 22, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: fonts.regular, fontSize: 16, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: isRTL ? -1 : 1 }] },
   canned: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   embHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, height: 60, backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   docRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },

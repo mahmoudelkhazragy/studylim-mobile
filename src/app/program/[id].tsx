@@ -11,7 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { waLink } from '@/lib/public';
 import { toggleCompare, toggleSaved, useSaved } from '@/lib/saved';
 import { colors } from '@/lib/theme';
-import { chevron, isAr, lang, loc, noArabic, t, tv } from '@/lib/i18n';
+import { chevron, isAr, lang, loc, noArabic, t, tv, isRTL } from '@/lib/i18n';
 import { useProgramContent } from '@/lib/content';
 import { FaqList, RichText } from '@/components/RichText';
 
@@ -77,7 +77,7 @@ export default function ProgramDetail() {
             <UniLogo url={p.universities?.logo_url} size={56} />
             <View style={{ flex: 1 }}>
               <T w="bold" size={18}>{loc(p, 'name')}</T>
-              {p.name_en && p.name_en !== loc(p, 'name') ? <T size={13} color={colors.muted} style={{ writingDirection: 'ltr', textAlign: 'right' }}>{p.name_en}</T> : null}
+              {p.name_en && p.name_en !== loc(p, 'name') ? <T size={13} color={colors.muted} style={{ writingDirection: 'ltr', textAlign: isRTL ? 'right' : 'left' }}>{p.name_en}</T> : null}
               <T size={13.5} color={colors.brand} w="medium">{loc(p.universities, 'name')}{p.universities?.city ? ` · ${tv(p.universities.city)}` : ''}</T>
             </View>
           </Tap>

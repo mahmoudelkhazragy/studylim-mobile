@@ -1,3 +1,4 @@
+import { isRTL } from '@/lib/i18n';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -95,7 +96,7 @@ export default function CampaignDetail() {
               <View key={`${r.email}-${i}`} style={[s.rrow, i > 0 && s.sep]}>
                 <View style={{ flex: 1 }}>
                   <T size={14} numberOfLines={1}>{r.name || r.email}</T>
-                  <T size={12} color={colors.faint} numberOfLines={1} style={{ writingDirection: 'ltr', textAlign: 'right' }}>{r.email}</T>
+                  <T size={12} color={colors.faint} numberOfLines={1} style={{ writingDirection: 'ltr', textAlign: isRTL ? 'right' : 'left' }}>{r.email}</T>
                   {r.error ? <T size={11.5} color={colors.danger} numberOfLines={2}>{r.error}</T> : null}
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 3 }}>

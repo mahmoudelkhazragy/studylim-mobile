@@ -64,25 +64,37 @@ export async function translateTexts(texts: { id: string; text: string }[], targ
   return d?.translations || [];
 }
 
-/** Arabic translations of the customer's non-Arabic messages, keyed by message id. Cached per message set. */
-export function useIncomingTranslations(conversationId: string, messages: Message[] | undefined, on: boolean) {
+/** A message that somebody who works in `target` cannot read. Languages in Latin letters cannot be told apart here, so only another script counts for them. */
+export function needsTranslation(text: string, target: TransLang) {
+  if (target === 'ar') return needsArabic(text);
+  const t = text.trim();
+  if (t.length < 2 || !LETTER.test(t)) return false;
+  if (target === 'fa' || target === 'ur') return !(ARABIC.test(t) && needsArabic(t));
+  if (target === 'ru') return !/[\u0400-\u04FF]/.test(t);
+  return ARABIC.test(t) || /[\u0400-\u04FF]/.test(t);
+}
+
+export interface Translations { map: Record<string, string>; lang?: string }
+/** Translations into the reader's language of what he cannot read, on both sides of the chat, keyed by message id. */
+export function useMessageTranslations(conversationId: string, messages: Message[] | undefined, on: boolean, target: TransLang) {
   const todo = (messages || [])
-    .filter((m) => m.sender_type === 'contact' && !m.is_private && m.content && needsArabic(m.content))
+    .filter((m) => m.sender_type !== 'system' && !m.is_private && m.content && !/^\s*\[[^\]]*\]\s*$/.test(m.content) && needsTranslation(m.content, target))
     .slice(0, 20)
-    .map((m) => ({ id: m.id, text: m.content as string }));
-  return useQuery({
-    queryKey: ['translations', conversationId, todo.map((t) => t.id).join(',')],
+    .map((m) => ({ id: m.id, text: m.content as string, theirs: m.sender_type === 'contact' }));
+  return useQuery<Translations>({
+    queryKey: ['translations', conversationId, target, todo.map((t) => t.id).join(',')],
     enabled: on && todo.length > 0,
     staleTime: Infinity,
     gcTime: 24 * 3600_000,
+    placeholderData: (prev, q) => (q?.queryKey[1] === conversationId && q?.queryKey[2] === target ? prev : undefined),
     queryFn: async () => {
-      const out = await translateTexts(todo, 'ar');
+      const out = await translateTexts(todo.map(({ id, text }) => ({ id, text })), target);
       const map: Record<string, string> = {};
       let lang: string | undefined;
       for (const t of out) {
         const src = todo.find((x) => x.id === t.id);
         if (src && t.text.trim() && t.text.trim() !== src.text.trim()) map[t.id] = t.text.trim();
-        if (!lang && t.source_lang) lang = t.source_lang.toLowerCase().slice(0, 2);
+        if (!lang && src?.theirs && t.source_lang) lang = t.source_lang.toLowerCase().slice(0, 2);
       }
       return { map, lang };
     },

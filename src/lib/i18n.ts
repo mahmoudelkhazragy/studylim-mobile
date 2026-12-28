@@ -18,10 +18,15 @@ export const LANGS: { code: Lang; label: string; rtl: boolean }[] = [
 function initialLang(): Lang {
   const saved = readPrefs().lang as Lang | undefined;
   if (saved && LANGS.some((l) => l.code === saved)) return saved;
-  const dev = getLocales()[0]?.languageCode || 'ar';
-  const map: Record<string, Lang> = { ar: 'ar', en: 'en', tr: 'tr', ru: 'ru', fa: 'fa', tk: 'tk', uz: 'uz' };
-  return map[dev] || 'ar';
+  return phoneLang() || 'en';
 }
+
+/** The first of the phone's languages that the app has. */
+function phoneLang(): Lang | undefined {
+  for (const l of getLocales()) { const hit = LANGS.find((x) => x.code === l.languageCode); if (hit) return hit.code; }
+  return undefined;
+}
+export const phoneLanguageKnown = () => !!phoneLang();
 
 /** Fixed for the whole run: changing the language reloads the app (layout direction needs it). */
 export const lang: Lang = initialLang();

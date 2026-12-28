@@ -1,3 +1,5 @@
+import { isRTL } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Alert, StyleSheet, TextInput, View } from 'react-native';
@@ -45,13 +47,13 @@ export function TaskForm({ leadId, onDone }: { leadId?: string | null; onDone: (
 
   return (
     <View style={{ gap: 12, paddingBottom: 6 }}>
-      <TextInput value={title} onChangeText={setTitle} placeholder="عنوان المهمة" placeholderTextColor={colors.faint} style={s.input} />
+      <TextInput value={title} onChangeText={setTitle} placeholder={ui('عنوان المهمة')} placeholderTextColor={colors.faint} style={s.input} />
       <View style={s.wrap}>{QUICK.map((q) => <Chip key={q} label={q} active={title === q} onPress={() => setTitle(q)} />)}</View>
       <T size={12.5} w="medium" color={colors.muted}>الموعد</T>
       <View style={s.wrap}>{PRESETS.map((p) => <Chip key={p.key} label={p.label} active={preset === p.key} onPress={() => setPreset(p.key)} />)}</View>
       <T size={12.5} w="medium" color={colors.muted}>الأولوية</T>
       <View style={s.wrap}>{PRIORITIES.map(([k, l]) => <Chip key={k} label={l} active={priority === k} onPress={() => setPriority(k)} />)}</View>
-      <TextInput value={desc} onChangeText={setDesc} placeholder="تفاصيل (اختياري)" placeholderTextColor={colors.faint} style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]} multiline />
+      <TextInput value={desc} onChangeText={setDesc} placeholder={ui('تفاصيل (اختياري)')} placeholderTextColor={colors.faint} style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]} multiline />
       <Tap onPress={() => setPicker(true)} style={s.assignee}>
         <Icon name="person-outline" size={19} color={colors.muted} />
         <T style={{ flex: 1 }}>{assignee ? `لـ ${staffName(assignee)}` : 'لي أنا'}</T>
@@ -64,7 +66,7 @@ export function TaskForm({ leadId, onDone }: { leadId?: string | null; onDone: (
 }
 
 const s = StyleSheet.create({
-  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
+  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   assignee: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg, borderRadius: radius.md, padding: 12 },
 });

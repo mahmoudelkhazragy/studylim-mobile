@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EMPTY_FILTERS, ProgramCard, ProgramFilterBar } from '@/components/Programs';
 import { Sheet } from '@/components/Sheet';
 import { Button, Empty, Loading, T } from '@/components/ui';
-import { money, offerText, usePrograms, useScholarships, type Program, type Scholarship } from '@/lib/catalog';
+import { money, findPrograms, offerText, usePrograms, useScholarships, type Program, type Scholarship } from '@/lib/catalog';
 import { Badge, Icon, SearchBar, Tap } from '@/components/ui';
 import { contactName } from '@/lib/crm';
 import { digitsOnly } from '@/lib/format';
@@ -17,7 +17,7 @@ import { makeOfferPdf } from '@/lib/offerPdf';
 import { useConversation, useSendMessage } from '@/lib/queries';
 import { colors } from '@/lib/theme';
 
-const MAX = 10;
+const MAX = 100;
 
 export default function Offer() {
   const { conversationId } = useLocalSearchParams<{ conversationId: string }>();
@@ -37,6 +37,7 @@ export default function Offer() {
   const toggleSch = (x: Scholarship) => { Haptics.selectionAsync().catch(() => undefined); setPickedSch((o) => (o.some((y) => y.id === x.id) ? o.filter((y) => y.id !== x.id) : [...o, x])); };
   const total = picked.length + pickedSch.length;
   const [review, setReview] = useState(false);
+  const [more, setMore] = useState(15);
   const [busy, setBusy] = useState<'pdf' | 'text' | null>(null);
 
   const student = conv.data ? contactName(conv.data) : '';
@@ -45,25 +46,32 @@ export default function Offer() {
   const shownSch = schs.data || [];
   const allProgramsOn = rows.length > 0 && rows.slice(0, MAX).every((p) => picked.some((x) => x.id === p.id));
   const allSchOn = shownSch.length > 0 && shownSch.every((x) => pickedSch.some((y) => y.id === x.id));
-  const selectAll = () => {
+  const [selecting, setSelecting] = useState(false);
+  const selectAll = async () => {
+    if (selecting) return;
     Haptics.selectionAsync().catch(() => undefined);
     if (seg === 'scholarships') { setPickedSch(allSchOn ? [] : shownSch); return; }
     if (allProgramsOn) { setPicked([]); return; }
-    setPicked(rows.slice(0, MAX));
-    if (rows.length > MAX) Alert.alert(`تم تحديد أول ${MAX} برامج`, `الحد الأقصى ${MAX} برامج في العرض الواحد. ضيّق الفلاتر لو عايز برامج معينة.`);
+    // Everything the filters give, not only the rows scrolled to so far.
+    setSelecting(true);
+    try {
+      const all = q.hasNextPage ? await findPrograms(f, 0, MAX + 1) : rows;
+      setPicked(all.slice(0, MAX));
+      if (all.length > MAX) Alert.alert(`تم تحديد أول ${MAX} برنامج`, `الحد الأقصى ${MAX} برنامج في العرض الواحد. ضيّق الفلاتر لو عايز برامج معينة.`);
+    } catch (e) { Alert.alert('تعذر تحميل البرامج', e instanceof Error ? e.message : ''); } finally { setSelecting(false); }
   };
   // Called as a function, not rendered as <SelectAllRow/>: a component created inside render remounts every time.
   const SelectAllRow = ({ count, on }: { count: number; on: boolean }) => (
     count ? (
       <Tap onPress={selectAll} style={s.allRow} hitSlop={6}>
         <Icon name={on ? 'checkmark-done-circle' : 'checkmark-circle-outline'} size={20} color={colors.brand} />
-        <T w="semibold" size={14} color={colors.brand}>{on ? 'إلغاء تحديد الكل' : `تحديد الكل (${seg === 'programs' ? Math.min(count, MAX) : count})`}</T>
+        <T w="semibold" size={14} color={colors.brand}>{on ? 'إلغاء تحديد الكل' : selecting ? 'جاري التحديد…' : seg === 'programs' && q.hasNextPage ? 'تحديد الكل' : `تحديد الكل (${seg === 'programs' ? Math.min(count, MAX) : count})`}</T>
       </Tap>
     ) : null
   );
   const toggle = (p: Program) => {
     Haptics.selectionAsync().catch(() => undefined);
-    setPicked((old) => (old.some((x) => x.id === p.id) ? old.filter((x) => x.id !== p.id) : old.length >= MAX ? (Alert.alert(`الحد الأقصى ${MAX} برامج`), old) : [...old, p]));
+    setPicked((old) => (old.some((x) => x.id === p.id) ? old.filter((x) => x.id !== p.id) : old.length >= MAX ? (Alert.alert(`الحد الأقصى ${MAX} برنامج`), old) : [...old, p]));
   };
 
   const sendPdf = async () => {
@@ -150,7 +158,8 @@ export default function Offer() {
 
       <Sheet visible={review} onClose={() => setReview(false)} title="مراجعة العرض">
         <View style={{ gap: 8 }}>
-          {picked.map((p) => <ProgramCard key={p.id} p={p} selected onPress={() => toggle(p)} />)}
+          {picked.slice(0, more).map((p) => <ProgramCard key={p.id} p={p} selected onPress={() => toggle(p)} />)}
+          {picked.length > more ? <Button title={`عرض باقي البرامج (${picked.length - more})`} variant="ghost" onPress={() => setMore(MAX)} /> : null}
           {pickedSch.map((x) => (
             <Tap key={x.id} onPress={() => toggleSch(x)} style={[s.sch, { borderColor: colors.brand }]}>
               <Icon name="checkmark-circle" size={22} color={colors.brand} />
@@ -158,7 +167,7 @@ export default function Offer() {
               <Badge label={`${x.discount_percentage}%`} fg="#fff" bg={colors.gold} />
             </Tap>
           ))}
-          <View style={s.preview}><T size={13} color={colors.muted} numberOfLines={6}>{offerText(picked, student, pickedSch)}</T></View>
+          <View style={s.preview}><T size={13} color={colors.muted} numberOfLines={6}>{offerText(picked.slice(0, 3), student, pickedSch.slice(0, 3))}</T></View>
           <Button title="إرسال كملف PDF" icon="document-text" loading={busy === 'pdf'} disabled={!!busy || !total} onPress={sendPdf} />
           <Button title="إرسال كرسالة نصية" icon="chatbubble-ellipses-outline" variant="soft" loading={busy === 'text'} disabled={!!busy || !total} onPress={sendAsText} />
         </View>

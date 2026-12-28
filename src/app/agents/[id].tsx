@@ -1,3 +1,5 @@
+import { isRTL, chevron } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -139,7 +141,7 @@ function Notes({ d }: { d: AgentDetail }) {
     <>
       <SectionTitle>الملاحظات</SectionTitle>
       <Card style={{ gap: 10 }}>
-        <TextInput value={text} onChangeText={setText} placeholder="اكتب ملاحظة عن الوكيل" multiline placeholderTextColor={colors.faint} style={[s.input, { minHeight: 64, textAlignVertical: 'top' }]} />
+        <TextInput value={text} onChangeText={setText} placeholder={ui('اكتب ملاحظة عن الوكيل')} multiline placeholderTextColor={colors.faint} style={[s.input, { minHeight: 64, textAlignVertical: 'top' }]} />
         <Button title="إضافة ملاحظة" variant="soft" icon="add" loading={add.isPending} disabled={!text.trim()} onPress={() => add.mutate(text, { onSuccess: () => { setText(''); ok(); }, onError: (e) => Alert.alert('تعذر الحفظ', agentErrorText(e)) })} />
         {(d.notes || []).map((n) => (
           <View key={n.id} style={s.note}>
@@ -276,7 +278,7 @@ export default function AgentScreen() {
   return (
     <>
       <Stack.Screen options={{
-        title: 'الوكيل',
+        title: ui('الوكيل'),
         headerRight: d.can_edit ? () => <Tap onPress={() => router.push({ pathname: '/agents/edit', params: { id: a.id } })} hitSlop={8}><Icon name="create-outline" size={22} color={colors.brand} /></Tap> : undefined,
       }} />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 48 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} tintColor={colors.brand} colors={[colors.brand]} />}>
@@ -311,7 +313,7 @@ export default function AgentScreen() {
           {d.scope === 'all' && d.can_edit ? (
             <Tap onPress={() => setOwnerOpen(true)} style={s.info}>
               <T size={13} color={colors.muted}>المسؤول عندنا</T>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><T size={14} w="medium" color={a.owner_name ? colors.text : colors.warning}>{a.owner_name || 'بدون مسؤول'}</T><Icon name="chevron-back" size={16} color={colors.faint} /></View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><T size={14} w="medium" color={a.owner_name ? colors.text : colors.warning}>{a.owner_name || 'بدون مسؤول'}</T><Icon name={chevron} size={16} color={colors.faint} /></View>
             </Tap>
           ) : <InfoRow label="المسؤول عندنا" value={a.owner_name || 'بدون مسؤول'} />}
           <InfoRow label="لغة التواصل" value={a.language ? LANG_NAME[a.language] || a.language : null} />
@@ -385,5 +387,5 @@ const s = StyleSheet.create({
   note: { backgroundColor: colors.note, borderColor: colors.noteBorder, borderWidth: 1, borderRadius: radius.md, padding: 10, gap: 4 },
   sug: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg, borderRadius: radius.md, padding: 10 },
   staff: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
+  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
 });

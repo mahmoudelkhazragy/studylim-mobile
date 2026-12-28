@@ -1,3 +1,5 @@
+import { isRTL } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
@@ -115,7 +117,7 @@ export default function ConversationInfo() {
           {SUGGESTED_TAGS.filter((t) => !tags.includes(t)).map((t) => <Chip key={t} label={`+ ${t}`} onPress={() => addTag(t)} />)}
         </View>
         <View style={s.inputRow}>
-          <TextInput value={tag} onChangeText={setTag} onSubmitEditing={() => addTag(tag)} placeholder="وسم جديد" placeholderTextColor={colors.faint} style={s.input} returnKeyType="done" />
+          <TextInput value={tag} onChangeText={setTag} onSubmitEditing={() => addTag(tag)} placeholder={ui('وسم جديد')} placeholderTextColor={colors.faint} style={s.input} returnKeyType="done" />
           <Tap onPress={() => addTag(tag)} style={s.addBtn}><Icon name="add" size={22} color="#fff" /></Tap>
         </View>
       </View>
@@ -123,7 +125,7 @@ export default function ConversationInfo() {
       <View>
         <SectionTitle>ملاحظات الفريق</SectionTitle>
         <View style={s.inputRow}>
-          <TextInput value={note} onChangeText={setNote} placeholder="اكتب ملاحظة تظهر للفريق فقط" placeholderTextColor={colors.faint} style={[s.input, { minHeight: 44 }]} multiline />
+          <TextInput value={note} onChangeText={setNote} placeholder={ui('اكتب ملاحظة تظهر للفريق فقط')} placeholderTextColor={colors.faint} style={[s.input, { minHeight: 44 }]} multiline />
           <Tap onPress={() => note.trim() && addNote.mutate(note.trim(), { onSuccess: () => { setNote(''); ok(''); }, onError: (e) => Alert.alert('تعذر الحفظ', e instanceof Error ? e.message : '') })} style={s.addBtn}>
             <Icon name="checkmark" size={22} color="#fff" />
           </Tap>
@@ -148,7 +150,7 @@ export default function ConversationInfo() {
             <Icon name="logo-whatsapp" size={22} color={n.status === 'connected' ? colors.whatsapp : colors.faint} />
             <View style={{ flex: 1 }}>
               <T w="medium" size={15}>{n.label || n.name}</T>
-              <T size={12} color={colors.muted} style={{ writingDirection: 'ltr', textAlign: 'right' }}>{n.phone_number ? `+${digitsOnly(n.phone_number)}` : ''}{n.status !== 'connected' ? '  (مفصول)' : ''}</T>
+              <T size={12} color={colors.muted} style={{ writingDirection: 'ltr', textAlign: isRTL ? 'right' : 'left' }}>{n.phone_number ? `+${digitsOnly(n.phone_number)}` : ''}{n.status !== 'connected' ? '  (مفصول)' : ''}</T>
             </View>
           </Tap>
         ))}
@@ -163,7 +165,7 @@ const s = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, height: 32, borderRadius: radius.pill, backgroundColor: colors.brandSoft },
   inputRow: { flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'flex-end' },
-  input: { flex: 1, minHeight: 44, maxHeight: 120, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
+  input: { flex: 1, minHeight: 44, maxHeight: 120, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
   addBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   note: { backgroundColor: colors.note, borderRadius: radius.md, padding: 12, gap: 4 },
 });

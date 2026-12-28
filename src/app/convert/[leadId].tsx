@@ -23,8 +23,8 @@ export default function ConvertLead() {
   // Start from what the student asked for.
   const initial: ProgramFilters = useMemo(() => ({
     ...EMPTY_FILTERS,
-    degree: DEGREES.includes(String(l?.degree_interest ?? '')) ? String(l?.degree_interest) : null,
-    country: ['تركيا', 'شمال قبرص'].includes(String(l?.country_interest ?? '')) ? String(l?.country_interest) : null,
+    degree: DEGREES.includes(String(l?.degree_interest ?? '')) ? [String(l?.degree_interest)] : [],
+    country: ['تركيا', 'شمال قبرص'].includes(String(l?.country_interest ?? '')) ? [String(l?.country_interest)] : [],
   }), [l?.degree_interest, l?.country_interest]); // eslint-disable-line react-hooks/exhaustive-deps
   const [f, setF] = useState<ProgramFilters | null>(null);
   const filters = f ?? initial;

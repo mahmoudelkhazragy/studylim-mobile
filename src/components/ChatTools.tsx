@@ -1,3 +1,5 @@
+import { isRTL } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
@@ -91,7 +93,7 @@ export function AISheet({ visible, onClose, conversationId, messages, draft, onU
           </Tap>
         ))}
       </View>
-      <TextInput value={hint} onChangeText={setHint} placeholder="توجيه اختياري: مثلاً اذكر منحة بيكوز ٥٠٪" placeholderTextColor={colors.faint} style={s.hint} />
+      <TextInput value={hint} onChangeText={setHint} placeholder={ui('توجيه اختياري: مثلاً اذكر منحة بيكوز ٥٠٪')} placeholderTextColor={colors.faint} style={s.hint} />
       {result ? (
         <View style={{ gap: 10, marginTop: 6 }}>
           <View style={s.result}><T size={14.5} selectable>{result.text}</T></View>
@@ -113,9 +115,9 @@ const s = StyleSheet.create({
   recBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dangerSoft },
   recMid: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg, borderRadius: 22, height: 44, paddingHorizontal: 16 },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
-  sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
+  sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: isRTL ? -1 : 1 }] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mode: { width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: radius.md, backgroundColor: colors.bg, borderWidth: 1, borderColor: 'transparent' },
-  hint: { marginTop: 10, backgroundColor: colors.bg, borderRadius: radius.md, paddingHorizontal: 12, height: 44, fontFamily: fonts.regular, fontSize: 14, color: colors.text, textAlign: 'right' },
+  hint: { marginTop: 10, backgroundColor: colors.bg, borderRadius: radius.md, paddingHorizontal: 12, height: 44, fontFamily: fonts.regular, fontSize: 14, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
   result: { backgroundColor: colors.brandSoft, borderRadius: radius.md, padding: 12 },
 });

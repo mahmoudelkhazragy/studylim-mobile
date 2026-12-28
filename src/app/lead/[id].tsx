@@ -1,3 +1,5 @@
+import { isRTL, chevron } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -34,7 +36,7 @@ function InfoRow({ icon, label, value, onPress }: { icon: IconName; label: strin
         <T size={12} color={colors.muted} style={{ lineHeight: 16 }}>{label}</T>
         <T size={15} selectable style={/^[+\w]/.test(value) ? { writingDirection: 'ltr', textAlign: 'left' } : undefined}>{value}</T>
       </View>
-      {onPress ? <Icon name="chevron-back" size={18} color={colors.faint} /> : null}
+      {onPress ? <Icon name={chevron} size={18} color={colors.faint} /> : null}
     </Tap>
   );
 }
@@ -379,7 +381,7 @@ export default function LeadDetail() {
       </Sheet>
 
       <Sheet visible={!!log} onClose={() => setLog(null)} title={log ? `تسجيل ${log.label}` : ''}>
-        <TextInput value={logText} onChangeText={setLogText} placeholder="إيه اللي حصل؟ (اختياري)" placeholderTextColor={colors.faint} multiline style={s.input} autoFocus />
+        <TextInput value={logText} onChangeText={setLogText} placeholder={ui('إيه اللي حصل؟ (اختياري)')} placeholderTextColor={colors.faint} multiline style={s.input} autoFocus />
         <View style={[s.wrap, { marginVertical: 10 }]}>
           {['رد ومهتم', 'لم يرد', 'طلب يفكر', 'طلب تفاصيل الأسعار', 'أرسل المستندات'].map((q) => <Chip key={q} label={q} onPress={() => setLogText((t) => (t ? `${t} — ${q}` : q))} />)}
         </View>
@@ -404,5 +406,5 @@ const s = StyleSheet.create({
   act: { flexDirection: 'row', gap: 10, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   actIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
   docChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 30, borderRadius: radius.pill },
-  input: { minHeight: 90, backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right', textAlignVertical: 'top' },
+  input: { minHeight: 90, backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left', textAlignVertical: 'top' },
 });

@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -55,9 +56,9 @@ export default function Contact() {
           </Card>
         ) : (
           <Card style={{ gap: 12 }}>
-            <TextInput value={name} onChangeText={setName} placeholder={t('الاسم بالكامل')} placeholderTextColor={colors.faint} style={s.input} />
-            <TextInput value={phone} onChangeText={setPhone} placeholder={t('رقم الواتساب (بكود الدولة)')} placeholderTextColor={colors.faint} keyboardType="phone-pad" style={[s.input, { writingDirection: 'ltr' }]} />
-            <TextInput value={msg} onChangeText={setMsg} placeholder={t('رسالتك')} placeholderTextColor={colors.faint} multiline style={[s.input, { height: 110, textAlignVertical: 'top', paddingTop: 12 }]} />
+            <TextInput value={name} onChangeText={setName} placeholder={ui(t('الاسم بالكامل'))} placeholderTextColor={colors.faint} style={s.input} />
+            <TextInput value={phone} onChangeText={setPhone} placeholder={ui(t('رقم الواتساب (بكود الدولة)'))} placeholderTextColor={colors.faint} keyboardType="phone-pad" style={[s.input, { writingDirection: 'ltr' }]} />
+            <TextInput value={msg} onChangeText={setMsg} placeholder={ui(t('رسالتك'))} placeholderTextColor={colors.faint} multiline style={[s.input, { height: 110, textAlignVertical: 'top', paddingTop: 12 }]} />
             {state === 'error' ? <T size={13} color={colors.danger}>{t('اكتب اسمك ورقم واتساب صحيح، وحاول تاني.')}</T> : null}
             <Button title={t('إرسال')} icon="paper-plane" loading={busy} onPress={send} />
           </Card>

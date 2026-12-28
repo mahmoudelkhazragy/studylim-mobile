@@ -1,9 +1,10 @@
+import { ui } from '@/lib/uiText';
 import * as Application from 'expo-application';
 import * as WebBrowser from 'expo-web-browser';
 import { router } from 'expo-router';
 import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { reloadApp } from '@/lib/i18n';
+import { lang, LANGS, reloadApp, isRTL, chevron } from '@/lib/i18n';
 import { writePrefs } from '@/lib/prefs';
 import { recentErrors } from '@/lib/errors';
 import { useStudentRights } from '@/lib/agencyStudents';
@@ -25,7 +26,7 @@ function Item({ icon, label, onPress, danger, badge }: { icon: IconName; label: 
       <Icon name={icon} size={21} color={danger ? colors.danger : colors.brand} />
       <T size={15.5} color={danger ? colors.danger : colors.text} style={{ flex: 1 }}>{label}</T>
       {badge ? <View style={s.badge}><T w="bold" size={11} color="#fff" style={{ lineHeight: 16 }}>{badge > 99 ? '99+' : badge}</T></View> : null}
-      {!danger ? <Icon name="chevron-back" size={18} color={colors.faint} /> : null}
+      {!danger ? <Icon name={chevron} size={18} color={colors.faint} /> : null}
     </Tap>
   );
 }
@@ -80,7 +81,7 @@ export default function Account() {
         <Avatar name={fullName || email || '؟'} size={60} tint={colors.brand} />
         <View style={{ flex: 1 }}>
           <T w="bold" size={18}>{fullName || '—'}</T>
-          <T size={13.5} color={colors.muted} style={{ writingDirection: 'ltr', textAlign: 'right' }}>{email}</T>
+          <T size={13.5} color={colors.muted} style={{ writingDirection: 'ltr', textAlign: isRTL ? 'right' : 'left' }}>{email}</T>
           {roleNames.length ? <T size={13} color={colors.brand} w="medium">{roleNames.join(' · ')}</T> : null}
         </View>
       </Card>
@@ -120,6 +121,7 @@ export default function Account() {
               ]);
             }} />
           ) : null}
+          <Item icon="language-outline" label={`${ui('اللغة')}: ${LANGS.find((l) => l.code === lang)?.label}`} onPress={() => router.push('/language')} />
           <UpdateItem />
           <Item icon="bug-outline" label="سجل الأعطال" onPress={async () => {
             const list = await recentErrors();

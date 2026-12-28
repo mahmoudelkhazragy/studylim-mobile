@@ -1,6 +1,7 @@
 // Owner review of answers the WhatsApp bot learned from staff replies.
 // Approving copies the (optionally edited) Q/A into ai_knowledge_overrides,
 // which the bot indexes and uses from the next hour on.
+import { isRTL } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Alert, FlatList, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
@@ -41,9 +42,9 @@ function Item({ r }: { r: Row }) {
     <Card style={{ gap: 8 }}>
       <Badge label={r.source === 'human_reply_to_draft' ? 'رد موظف بدل رد البوت' : 'سؤال البوت مكنش عارفه'} fg={colors.brand} bg={colors.brandSoft} />
       <T size={12} color={colors.muted}>سؤال العميل</T>
-      <TextInput value={q} onChangeText={setQ} multiline style={s.input} textAlign="right" />
+      <TextInput value={q} onChangeText={setQ} multiline style={s.input} textAlign={isRTL ? 'right' : 'left'} />
       <T size={12} color={colors.muted}>الإجابة اللي البوت هيتعلمها (عدّلها وشيل أي بيانات خاصة بالعميل)</T>
-      <TextInput value={a} onChangeText={setA} multiline style={[s.input, { minHeight: 90 }]} textAlign="right" />
+      <TextInput value={a} onChangeText={setA} multiline style={[s.input, { minHeight: 90 }]} textAlign={isRTL ? 'right' : 'left'} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Button title="اعتمد" icon="checkmark" onPress={() => m.mutate(true)} loading={m.isPending && m.variables === true} style={{ flex: 1 }} />
         <Button title="ارفض" icon="close" variant="danger" onPress={() => m.mutate(false)} loading={m.isPending && m.variables === false} style={{ flex: 1 }} />
