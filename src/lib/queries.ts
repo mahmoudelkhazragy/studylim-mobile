@@ -605,7 +605,7 @@ export function useInboxSignals(ids: string[]) {
   });
 }
 
-/** Swipe actions from the inbox list: mark solved, or snooze for a few hours. */
+/** Long-press actions from the inbox list: mark solved, or snooze for a few hours. */
 export function useQuickConversationAction() {
   const qc = useQueryClient();
   return useMutation({
