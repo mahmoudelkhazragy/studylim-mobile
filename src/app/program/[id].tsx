@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Alert, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { MyCommission } from '@/components/MyCommission';
 import { UniLogo } from '@/components/Programs';
 import { Cover } from '@/components/Visual';
 import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
@@ -102,6 +103,8 @@ export default function ProgramDetail() {
             </Tap>
           ) : null}
         </Card>
+
+        {role === 'agent' ? <MyCommission program={p} /> : null}
 
         <Card style={{ paddingVertical: 4 }}>
           <Fact icon="time-outline" label={t('مدة الدراسة')} value={p.duration ? t('{0} سنوات', p.duration) : null} />

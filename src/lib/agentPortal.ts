@@ -357,11 +357,15 @@ export interface TierProgress {
   assigned: { name: string; name_en: string | null; color: string | null } | null;
   earned: { name: string; name_en: string | null; min: number } | null;
   next: { name: string; name_en: string | null; min: number; left: number } | null;
-  levels: { name: string; name_en: string | null; min: number; color: string | null }[];
+  /** The general rate, a share of the tuition actually paid; the owner's only. The signed contract decides. */
+  rate?: number | null;
+  levels: { name: string; name_en: string | null; min: number; color: string | null; rate?: number | null }[];
 }
-export function useTierProgress() {
+export function useTierProgress(enabled = true) {
   return useQuery({
     queryKey: ['agent-tier'],
+    enabled,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('app_agent_tier_progress');
       if (error) throw error;

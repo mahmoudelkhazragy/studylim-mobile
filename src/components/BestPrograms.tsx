@@ -3,10 +3,11 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { UniLogo } from './Programs';
 import { Sheet } from './Sheet';
 import { Button, Chip, Icon, SearchBar, T, Tap } from './ui';
-import { gradePercent, type ProgramHit } from '@/lib/agentPortal';
+import { RATE_NOTE } from './MyCommission';
+import { gradePercent, useTierProgress, type ProgramHit } from '@/lib/agentPortal';
 import { DEGREES, money } from '@/lib/catalog';
 import { loc, t, tv } from '@/lib/i18n';
-import { useBestPrograms, type Fit, type Want } from '@/lib/match';
+import { useBestPrograms, yearCommission, type Fit, type Want } from '@/lib/match';
 import { colors, radius } from '@/lib/theme';
 
 const BUDGETS = [2000, 3000, 5000, 8000];
@@ -22,6 +23,8 @@ export function BestPrograms({ visible, onClose, onDone, grade = '', initial = [
   const q = useBestPrograms({ ...w, percent }, visible);
   const r = q.data;
   const toggle = (p: ProgramHit) => setPicked((c) => (c.some((x) => x.id === p.id) ? c.filter((x) => x.id !== p.id) : c.length >= 5 ? c : [...c, p]));
+  const rate = useTierProgress(visible).data?.rate;
+  const [showMine, setShowMine] = useState(false);
   const why: string[] = [];
   if (r?.overBudget) why.push(t('{0} برنامج فوق الميزانية، وأرخصهم {1} في {2}.', r.overBudget.count, price(r.overBudget.from), loc(r.overBudget.from.program.universities, 'name')));
   if (r?.otherLanguages.length) why.push(t('التخصص ده مش موجود بـ{0}. موجود بـ{1}.', tv(w.language), r.otherLanguages.map(tv).join('، ')));
@@ -46,6 +49,13 @@ export function BestPrograms({ visible, onClose, onDone, grade = '', initial = [
             </View>
           </View>
         ) : null}
+        {rate && r?.best.length ? (
+          <Tap onPress={() => setShowMine(!showMine)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon name={showMine ? 'eye-off-outline' : 'eye-outline'} size={18} color={colors.gold} />
+            <T size={13} w="semibold" color={colors.gold}>{showMine ? t('إخفاء عمولتي') : t('إظهار عمولتي')}</T>
+          </Tap>
+        ) : null}
+        {showMine ? <T size={12.5}>{RATE_NOTE}</T> : null}
         {r?.best.map((f) => {
           const h = hit(f), on = picked.some((x) => x.id === h.id);
           return (
@@ -55,6 +65,7 @@ export function BestPrograms({ visible, onClose, onDone, grade = '', initial = [
                 <T w="semibold" size={14.5} numberOfLines={2}>{loc(f.program, 'name')}</T>
                 <T size={12.5} color={colors.muted} numberOfLines={1}>{[loc(f.program.universities, 'name'), tv(f.program.language)].filter(Boolean).join(' · ')}</T>
                 <T size={13} w="semibold" color={f.grant ? colors.success : colors.brand}>{price(f)}</T>
+                {showMine && rate && f.perYear ? <T size={12.5} w="semibold" color={colors.gold}>{t('عمولتك حوالي {0} عن كل سنة مدفوعة', money(yearCommission(f.perYear, rate), f.currency))}</T> : null}
               </View>
               <Icon name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? colors.brand : colors.faint} />
             </Tap>
