@@ -14,6 +14,7 @@ const ICON: Record<string, [IconName, string]> = {
   inbox_unanswered: ['time', colors.warning],
   inbox_handoff: ['hand-left', colors.warning],
   deal_stage_change: ['briefcase', '#7E22CE'],
+  papers_ready: ['document-attach', colors.danger],
   operational_alert: ['warning', colors.danger],
   escalation: ['alert-circle', colors.danger],
 };

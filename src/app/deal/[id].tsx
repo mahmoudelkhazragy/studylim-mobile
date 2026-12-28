@@ -2,13 +2,15 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { PaperData, type Papers } from '@/components/PaperData';
 import { ProgramCard, EMPTY_FILTERS, ProgramFilterBar } from '@/components/Programs';
 import { Sheet, StaffPicker } from '@/components/Sheet';
 import { Badge, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
 import { money, usePrograms } from '@/lib/catalog';
 import { DEAL_STAGES, dealStage, useDeal, useStaffName, useUpdateDeal } from '@/lib/crmQueries';
 import { dateShort } from '@/lib/format';
-import { sendTrackingLink } from '@/lib/docs';
+import { docLabel, sendTrackingLink, useLeadDocuments } from '@/lib/docs';
+import * as WebBrowser from 'expo-web-browser';
 import { colors, fonts, radius } from '@/lib/theme';
 
 const PAY: [string, string][] = [['unpaid', 'لم يدفع'], ['partial', 'دفع جزئي'], ['paid', 'مدفوع']];
@@ -21,6 +23,26 @@ function ProgramPicker({ onPick }: { onPick: (programId: string, universityId: s
     <View style={{ gap: 8 }}>
       <ProgramFilterBar f={f} set={setF} />
       {q.isLoading ? <Loading /> : rows.slice(0, 40).map((p) => <ProgramCard key={p.id} p={p} onPress={() => onPick(p.id, p.universities?.id || null, `${p.name} — ${p.universities?.name || ''}`)} />)}
+    </View>
+  );
+}
+
+/** The pictures next to the data, to check one against the other. */
+function Docs({ leadId }: { leadId: string }) {
+  const rows = useLeadDocuments(leadId).data || [];
+  if (!rows.length) return null;
+  return (
+    <View>
+      <SectionTitle>أوراق الطالب</SectionTitle>
+      <Card style={{ paddingVertical: 4 }}>
+        {rows.map((x) => (
+          <Tap key={x.id} style={s.row} onPress={() => x._signed && WebBrowser.openBrowserAsync(x._signed)}>
+            <Icon name="document-text-outline" size={20} color={colors.brand} />
+            <T w="medium" style={{ flex: 1 }}>{docLabel(x.doc_type)}</T>
+            <Icon name="open-outline" size={18} color={colors.faint} />
+          </Tap>
+        ))}
+      </Card>
     </View>
   );
 }
@@ -62,6 +84,9 @@ export default function DealDetail() {
             <Button title={d.majors?.name ? 'تغيير البرنامج' : 'اختيار البرنامج'} icon="school-outline" variant="soft" onPress={() => setProgOpen(true)} style={{ flex: 1, height: 42 }} />
           </View>
         </Card>
+
+        <PaperData papers={(d.leads as { custom_fields?: { papers?: Papers } | null } | null)?.custom_fields?.papers} />
+        <Docs leadId={d.lead_id} />
 
         <View>
           <SectionTitle>مرحلة الطلب</SectionTitle>
