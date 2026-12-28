@@ -14,6 +14,9 @@ import { contactName } from '@/lib/crm';
 import { digitsOnly } from '@/lib/format';
 import { sendMedia } from '@/lib/media';
 import { makeOfferPdf } from '@/lib/offerPdf';
+import { oneMajor } from '@/lib/catalog';
+import { lang } from '@/lib/i18n';
+import { offerCaption, type OfferLang } from '@/lib/shared/offerSheet';
 import { useConversation, useSendMessage } from '@/lib/queries';
 import { colors } from '@/lib/theme';
 
@@ -79,7 +82,7 @@ export default function Offer() {
     setBusy('pdf');
     try {
       const file = await makeOfferPdf(picked, pickedSch, student);
-      await sendMedia(conversationId, phone, { ...file, mime: 'application/pdf', kind: 'document' }, `${picked.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة'}${student ? ` لـ ${student}` : ''} 📄`);
+      await sendMedia(conversationId, phone, { ...file, mime: 'application/pdf', kind: 'document' }, offerCaption(lang as OfferLang, oneMajor(picked)));
       qc.invalidateQueries({ queryKey: ['messages', conversationId] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       router.back();

@@ -1,3 +1,4 @@
+import { offerCaption, offerWords, type OfferLang } from './shared/offerSheet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
@@ -491,11 +492,17 @@ export function scholarshipLine(x: Scholarship) {
   return `⭐ ${loc(x, 'title')}\n🏛 ${[loc(x.universities, 'name'), tv(x.country)].filter(Boolean).join(' · ')}\n🎓 ${[tv(x.degree), tv(x.language)].filter(Boolean).join(' · ') || '—'}\n💰 ${t('خصم {0}%', x.discount_percentage)}${x.discounted_price ? ` — ${t('{0} لكل سنوات الدراسة', money(x.discounted_price, x.currency))} ${t('بدل {0}', money(x.original_price, x.currency))}` : ''}${x.deadline ? `\n⏳ ${t('آخر موعد: {0}', x.deadline.slice(0, 10))}` : ''}`;
 }
 
-export function offerText(programs: Program[], studentName?: string, scholarships: Scholarship[] = []) {
-  const head = `📋 ${programs.length ? t('عرض البرامج الدراسية') : t('عرض المنح الدراسية')} — StudyLim${studentName ? `\n${t('مُعد خصيصاً لـ: {0}', studentName)}` : ''}`;
+/** The major, when the whole offer is about one. */
+export const oneMajor = (programs: Program[]): string | null => {
+  const names = new Set(programs.map((p) => loc(p, 'name')));
+  return names.size === 1 ? [...names][0] : null;
+};
+
+/** The offer as a message: written as one person to another, with the prices first in what follows. */
+export function offerText(programs: Program[], _studentName?: string, scholarships: Scholarship[] = []) {
   const body = programs.map((p, i) => `${i + 1}) ${programLine(p)}`).join('\n\n');
   const sch = scholarships.length ? `${programs.length ? `\n\n— ${t('المنح المتاحة')} —\n\n` : ''}${scholarships.map((x, i) => `${i + 1}) ${scholarshipLine(x)}`).join('\n\n')}` : '';
-  return `${head}\n\n${body}${sch}\n\n${t('الأسعار قابلة للتغيير حسب سياسة الجامعة. للتسجيل أو أي استفسار رد على الرسالة دي 🌟')}`;
+  return `${offerCaption(lang as OfferLang, oneMajor(programs))}\n\n${body}${sch}\n\n${offerWords(lang as OfferLang).note}`;
 }
 
 const COUNTRY_SLUG: Record<string, string> = { 'تركيا': 'turkey', 'شمال قبرص': 'north-cyprus', 'قبرص': 'north-cyprus', 'ماليزيا': 'malaysia' };

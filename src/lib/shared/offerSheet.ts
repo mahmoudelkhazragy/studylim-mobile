@@ -57,6 +57,30 @@ const W: Record<OfferLang, Words> = {
   uz: { title: "O‘qish taklifingiz", grants: "Ochiq grantlar", to: "Kimga", date: "Narxlar sanasi", valid: "Taklif muddati", ref: "Raqam", allYears: "Grant bilan barcha yillar", instead: "o‘rniga", year: "yiliga", yearNo: "Grantsiz yiliga", whole: "Butun dastur", cash: "Naqd yiliga", cashWhole: "Naqd, butun dastur", yearly: "Grant bilan yillik to‘lov", all: "Barcha to‘lovlar kiritilgan", prep: "Kerak bo‘lsa til yili", first: "Birinchi to‘lov", total: "Bitirguncha jami", deadline: "Oxirgi muddat", lowest: "Eng past narx", count: "Dastur: {p} · Universitet: {u}", scan: "Yangi narxlar uchun kodni skanerlang", scanWa: "WhatsApp uchun kodni skanerlang", note: "Grant narxi barcha o‘qish yillari uchun bitta summa. To‘lovdan oldin narxni tasdiqlaymiz.", page: "{x} / {y} sahifa", years1: "1 yil", years2: "2 yil", years: "{n} yil", file: "Offer" },
 };
 
+const CAPTION: Record<OfferLang, string[]> = {
+  ar: ["دي الجامعات والأسعار المتاحة{s}. شوفها على راحتك، وقولي أنسب واحدة ليك ونكمل عليها", "جمعت لك الخيارات المتاحة{s} في ملف واحد: كل جامعة ورسومها. أي جامعة أقرب لك؟", "هنا الجامعات المتاحة{s} ورسوم كل واحدة. لو محتار بين اتنين نقارنهم سوا", "الملف فيه الخيارات المتاحة{s} والرسوم السنوية لكل جامعة. اختار اللي يناسبك ونبدأ فيها"],
+  en: ["Here are the universities and prices{s}. Take your time, and tell me which one suits you best"],
+  tr: ["Üniversiteler ve ücretler burada{s}. İnceleyin, size en uygun olanı yazın"],
+  ru: ["Здесь университеты и цены{s}. Посмотрите и напишите, какой вариант вам ближе"],
+  fa: ["دانشگاه‌ها و هزینه‌ها{s} اینجاست. ببینید و بگویید کدام برایتان مناسب‌تر است"],
+  tk: ["Uniwersitetler we bahalar{s} şu ýerde. Göz aýlaň we özüňize laýygyny ýazyň"],
+  uz: ["Universitetlar va narxlar{s} shu yerda. Ko‘rib chiqing va sizga qulayini yozing"],
+};
+const ABOUT: Record<OfferLang, string> = { ar: " لتخصص {x}", en: " for {x}", tr: " ({x})", ru: " ({x})", fa: " برای {x}", tk: " ({x})", uz: " ({x})" };
+/** What is written with the file: one person to another. No name, because a contact's name is often a number or a row of pictures. */
+export function offerCaption(lang: OfferLang, subject?: string | null, turn = Date.now()): string {
+  const list = CAPTION[lang] ?? CAPTION.ar, x = (subject || "").trim();
+  return list[Math.abs(Math.floor(turn)) % list.length].replace("{s}", x ? ABOUT[lang].replace("{x}", x) : "");
+}
+/** The contact's name when it is one: not a number and not only pictures. */
+export const realName = (name?: string | null): string => {
+  const n = (name || "").replace(/[^\p{L}\p{M}\p{Zs}'.-]/gu, " ").replace(/\s+/g, " ").trim();
+  return !/\d{5,}/.test(name || "") && (n.match(/\p{L}/gu) || []).length >= 2 ? n : "";
+};
+
+/** The words of one language, for the server's own drawing of the document (offer-picture.ts). */
+export const offerWords = (lang: OfferLang): Words => W[lang];
+
 const SIGN: Record<string, string> = { USD: "$", EUR: "€", TRY: "₺", GBP: "£", MYR: "RM " };
 const num = (v: unknown): number => { const n = Number(v); return isFinite(n) && n > 0 ? n : 0; };
 const money = (v: number, c?: string | null) => `${SIGN[(c || "USD").toUpperCase()] ?? `${c} `}${Math.round(v).toLocaleString("en-US")}`;
@@ -108,8 +132,8 @@ export const orderOffer = (items: OfferItem[]): OfferItem[] => {
 /** "عرض طب الأسنان - أحمد.pdf" */
 export function offerFileName(o: Pick<OfferSheet, "lang" | "subject" | "student" | "kind">): string {
   const w = W[o.lang], clean = (s?: string | null) => (s || "").replace(/[^\p{L}\p{N} _.-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 50);
-  const head = o.kind === "scholarships" ? w.grants : [w.file, clean(o.subject) || "StudyLim"].join(" ");
-  return `${[head, clean(o.student)].filter(Boolean).join(" - ")}.pdf`;
+  const student = realName(o.student), head = o.kind === "scholarships" ? w.grants : [w.file, clean(o.subject) || "StudyLim"].join(" ");
+  return `${[head, clean(student)].filter(Boolean).join(" - ")}.pdf`;
 }
 
 export const OFFER_PAGE = { width: 794, height: 1123 };
@@ -159,7 +183,8 @@ function card(x: OfferItem, o: OfferSheet): string {
 }
 
 /** The pages, each a fixed A4 sheet, and the style they share. */
-export function offerPages(o: OfferSheet): { css: string; pages: string[] } {
+export function offerPages(sheet: OfferSheet): { css: string; pages: string[] } {
+  const o = { ...sheet, student: realName(sheet.student) };
   const w = W[o.lang], now = o.now ?? new Date(), until = new Date(now.getTime() + OFFER_DAYS * 86_400_000), items = orderOffer(o.items);
   const groups: OfferItem[][] = [items.slice(0, FIRST)];
   for (let i = FIRST; i < items.length; i += NEXT) groups.push(items.slice(i, i + NEXT));

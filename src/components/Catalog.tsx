@@ -16,13 +16,15 @@ import { agencyLogoUrl } from '@/lib/agentPortal';
 import { useAuth } from '@/lib/auth';
 import { contactName } from '@/lib/crm';
 import { makeOfferPdf } from '@/lib/offerPdf';
+import { oneMajor } from '@/lib/catalog';
+import { offerCaption, type OfferLang } from '@/lib/shared/offerSheet';
 import { digitsOnly } from '@/lib/format';
 import { sendMedia } from '@/lib/media';
 import { useConversations } from '@/lib/queries';
 import { countryLabel } from '@/lib/crm';
 import { dateShort } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
-import { loc, noArabic, t, tv, schTitle } from '@/lib/i18n';
+import { lang, loc, noArabic, t, tv, schTitle } from '@/lib/i18n';
 
 export type Seg = 'programs' | 'universities' | 'scholarships';
 
@@ -96,7 +98,7 @@ function BasketBar({ staff, basket, count, allOn, canAll, onSelectAll, onDone }:
     setBusy('send');
     try {
       const file = await pdf(name);
-      await sendMedia(conversationId, phone, { ...file, mime: 'application/pdf', kind: 'document' }, t('{0} لـ {1} 📄', basket.programs.length ? 'عرض البرامج المقترحة' : 'المنح المتاحة', name));
+      await sendMedia(conversationId, phone, { ...file, mime: 'application/pdf', kind: 'document' }, offerCaption(lang as OfferLang, oneMajor(basket.programs)));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       Alert.alert(t('اتبعت'), t('العرض وصل لمحادثة {0}.', name));
       onDone();
