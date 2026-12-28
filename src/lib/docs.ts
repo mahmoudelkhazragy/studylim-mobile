@@ -10,6 +10,8 @@ export const DOC_TYPES: { value: string; label: string }[] = [
   { value: 'personal_photo', label: 'صورة شخصية' },
   { value: 'high_school_certificate', label: 'شهادة الثانوية' },
   { value: 'high_school_transcript', label: 'كشف درجات الثانوية' },
+  { value: 'institute_certificate', label: 'شهادة المعهد' },
+  { value: 'institute_transcript', label: 'كشف درجات المعهد' },
   { value: 'bachelor_certificate', label: 'شهادة البكالوريوس' },
   { value: 'bachelor_transcript', label: 'كشف درجات البكالوريوس' },
   { value: 'master_certificate', label: 'شهادة الماجستير' },
@@ -30,7 +32,7 @@ export const CORE_DOCS = ['passport', 'personal_photo', 'high_school_certificate
 
 export const CATEGORY: Record<string, string> = {
   passport: 'identity', personal_photo: 'identity', id_card: 'identity',
-  high_school_certificate: 'academic', high_school_transcript: 'academic', bachelor_certificate: 'academic', bachelor_transcript: 'academic',
+  high_school_certificate: 'academic', high_school_transcript: 'academic', institute_certificate: 'academic', institute_transcript: 'academic', bachelor_certificate: 'academic', bachelor_transcript: 'academic',
   master_certificate: 'academic', master_transcript: 'academic', language_certificate: 'language',
   residence_permit: 'visa', visa: 'visa', financial_proof: 'financial',
 };
