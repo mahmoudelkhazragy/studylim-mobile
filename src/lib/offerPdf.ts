@@ -1,11 +1,12 @@
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import QRCode from 'qrcode';
+import { Platform } from 'react-native';
 import { isPostgraduate, programScholarship, type Program, type Scholarship } from './catalog';
 import { lang, loc, tv } from './i18n';
 import { WHATSAPP } from './public';
 import { MAX_IN_LINK, offerLink } from './shared/offerLink';
-import { offerDocument, offerFileName, OFFER_PAGE, type OfferItem, type OfferLang } from './shared/offerSheet';
+import { offerDocument, offerFileName, IOS_PAPER, OFFER_PAGE, type OfferItem, type OfferLang } from './shared/offerSheet';
 
 export interface OfferAgent { name: string; logo?: string | null; phone?: string | null; email?: string | null }
 
@@ -48,7 +49,7 @@ export async function makeOfferPdf(programs: Program[], scholarships: Scholarshi
     brand: agent ? { name: agent.name, logo: agent.logo?.startsWith('http') ? agent.logo : null, phone: agent.phone, email: agent.email }
       : { name: 'StudyLim', logo: 'https://studylim.com/logo-horizontal.png?v=2', phone: `+${WHATSAPP}`, email: 'info@studylim.com', site: 'studylim.com' },
   });
-  const { uri } = await Print.printToFileAsync({ html, width: OFFER_PAGE.width, height: OFFER_PAGE.height, margins: { top: 0, bottom: 0, left: 0, right: 0 } });
+  const { uri } = await Print.printToFileAsync({ html, ...(Platform.OS === 'ios' ? IOS_PAPER : OFFER_PAGE), margins: { top: 0, bottom: 0, left: 0, right: 0 } });
   const name = offerFileName(head);
   try {
     // A readable name in the share sheet: "عرض طب الأسنان - أحمد.pdf".

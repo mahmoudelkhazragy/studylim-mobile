@@ -12,8 +12,10 @@ const p = (id: string, uni: string, price: number, more: object = {}) => ({ id, 
 const want = { major: '', degree: 'بكالوريوس', language: null, budget: null, percent: 80 };
 describe('the best programmes for a student', () => {
   it('gives five, one for each university, in the order they came', () => expect(pickBest([p('1', 'a', 1), p('2', 'a', 1), ...['b', 'c', 'd', 'e', 'f'].map((u) => p(u, u, 1))], want).best.map((f) => f.program.id)).toEqual(['1', 'b', 'c', 'd', 'e']));
-  it('stops a bachelor under 60%, not a diploma', () => {
-    expect(pickBest([p('1', 'a', 1)], { ...want, percent: 55 })).toMatchObject({ best: [], blocked: 'grade' });
+  it('stops a bachelor under 60% in Cyprus, not in Turkey, and not a diploma', () => {
+    const cy = p('1', 'a', 1, { universities: { id: 'a', country: 'قبرص الشمالية' } });
+    expect(pickBest([cy], { ...want, percent: 55 })).toMatchObject({ best: [], blocked: 'grade' });
+    expect(pickBest([cy, p('2', 'b', 1, { universities: { id: 'b', country: 'تركيا' } })], { ...want, percent: 55 }).best.map((f) => f.program.id)).toEqual(['2']);
     expect(pickBest([p('1', 'a', 1)], { ...want, percent: 55, degree: 'دبلوم' }).best).toHaveLength(1);
   });
   it('holds the budget against one year, a scholarship spread over the years with its fees', () => {

@@ -136,7 +136,7 @@ export default function NewAgentStudent() {
       <Field label={t('إيميل الطالب')} required value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
       <Field label={t('المعدل / النسبة')} value={f.high_school_gpa} onChangeText={set('high_school_gpa')} placeholder={t('مثلا 85%')} hint={mark('high_school_gpa')} />
       {(() => { const g = gradePercent(f.high_school_gpa); return g !== null && g < 60 && f.student_type === 'new' ? (
-        <T size={12.5} color={colors.warning}>{t('أقل معدل للبكالوريوس في كل الجامعات 60%. الطالب ده ينفع يقدّم على دبلوم سنتين.')}</T>
+        <T size={12.5} color={colors.warning}>{t('المعدل أقل من 60%: ينفع بكالوريوس في تركيا، لكن مش في قبرص. التخصصات الطبية محتاجة معدل أعلى.')}</T>
       ) : null; })()}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label={t('طالب جديد')} active={f.student_type === 'new'} onPress={() => set('student_type')('new')} />

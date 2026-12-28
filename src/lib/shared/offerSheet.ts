@@ -63,8 +63,8 @@ const money = (v: number, c?: string | null) => `${SIGN[(c || "USD").toUpperCase
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const rtl = (l: OfferLang) => l === "ar" || l === "fa";
 const day = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-/** Days an offer stands. The prices are confirmed before any payment in any case. */
-export const OFFER_DAYS = 14;
+/** Days an offer stands: a month. The prices are confirmed before any payment in any case. */
+export const OFFER_DAYS = 30;
 
 export interface OfferCard { main: { label: string; value: string; instead?: string; note?: string; grant: boolean }; cells: Array<{ label: string; value: string }> }
 
@@ -179,9 +179,13 @@ export function offerPages(o: OfferSheet): { css: string; pages: string[] } {
   return { css: CSS, pages };
 }
 
+/** An iPhone and an iPad draw a printed page at 0.8 of its size, so there the paper is asked for at 0.8 too; asked for at
+ *  full size, a fifth of its width and height stayed empty. */
+export const IOS_PAPER = { width: 636, height: 899 };
+
 /** The whole document, for a printer of HTML (the app). `fonts` is extra CSS with the font faces. A sheet of paper is
- *  1122.5 points high: one point more would add an empty page after each. */
+ *  1122.5 points high: one point more would add an empty page after each. The pages take the width of the paper. */
 export function offerDocument(o: OfferSheet, fonts = ""): string {
   const { css, pages } = offerPages(o);
-  return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=794"><style>${fonts}@page{size:A4;margin:0}html,body{margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}${css}.of-page{height:1122px}</style></head><body>${pages.join("")}</body></html>`;
+  return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=794"><style>${fonts}@page{size:A4;margin:0}html,body{margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}${css}.of-page{width:100%;height:1122px}</style></head><body>${pages.join("")}</body></html>`;
 }
