@@ -10,13 +10,15 @@ import { makeTranslator } from './uiMatch';
  * label up in stringsStaff.ts on the way to the screen, so the screens themselves need no change. A label that is not
  * there stays as it is. Names and messages that people wrote are shown with <T raw>.
  */
+const at = ['en', 'tr', 'ru', 'fa', 'tk', 'uz'].indexOf(lang);
 const look = (ar: string): string | undefined => {
+  const s = STAFF[ar];
+  if (s) return s[at] || s[0];
+  const p = STRINGS[ar] as Record<string, string> | undefined;
+  if (p?.[lang]) return p[lang];
   // Persian shares the script: a word both languages write alike (مصر، قطر) is already right.
   if (lang === 'fa' && !/[ةىيكأإؤئ]/.test(ar)) return undefined;
-  const s = STAFF[ar];
-  if (s) return (lang === 'tr' ? s[1] : s[0]) || s[0];
-  const p = STRINGS[ar] as Record<string, string> | undefined;
-  return p?.[lang] || p?.en;
+  return p?.en;
 };
 const translate = isAr ? null : makeTranslator(look, Object.keys(STAFF));
 

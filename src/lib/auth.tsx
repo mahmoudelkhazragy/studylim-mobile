@@ -16,6 +16,8 @@ interface AuthState {
   /** RBAC scope for the inbox: 'all' sees everything, others mostly their own. */
   inboxScope: string;
   roleNames: string[];
+  /** Asks the server again what this person may open (an agency that has just been approved). */
+  refresh: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -115,6 +117,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     role: profile?.role ?? 'none',
     inboxScope: profile?.inboxScope ?? 'own',
     roleNames: profile?.roleNames ?? [],
+    refresh: async () => {
+      const uid = session?.user.id;
+      if (!uid) return;
+      const p = await loadProfile(uid).catch(() => null);
+      if (p) { setProfile(p); AsyncStorage.setItem(profileKey(uid), JSON.stringify(p)).catch(() => undefined); }
+    },
     signOut: async () => { await unregisterPush().catch(() => undefined); if (session) await AsyncStorage.removeItem(profileKey(session.user.id)).catch(() => undefined); await supabase.auth.signOut({ scope: 'local' }); }, // this device only: the browser and other phones stay signed in
   }), [ready, session, profile]);
 

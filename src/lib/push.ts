@@ -62,7 +62,9 @@ export function routeFromData(data: Record<string, unknown> | undefined) {
   const conv = s('conversation_id'); const lead = s('lead_id'); const deal = s('deal_id'); const task = s('task_id');
   const agencyApp = s('agency_application_id'); const agencyStudent = s('agent_student_id');
   // An agency hears about a student who registered on its page; our own team about the agencies' students.
-  if (agencyStudent && s('type') === 'agency_page_student') router.push(`/agent-student/${agencyStudent}`);
+  if (s('type') === 'agency_approved') router.push('/');
+  else if (s('agent_id')) router.push(`/agents/${s('agent_id')}`);
+  else if (agencyStudent && s('type') === 'agency_page_student') router.push(`/agent-student/${agencyStudent}`);
   else if (agencyApp) router.push(`/agents/application/${agencyApp}`);
   else if (agencyStudent) router.push(`/agents/student/${agencyStudent}`);
   else if (conv) router.push(`/chat/${conv}`);

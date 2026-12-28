@@ -105,6 +105,7 @@ export default function Agents() {
       <View style={s.head}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           <Kpi label="كل الوكلاء" value={d?.total} onPress={() => { setStatus(null); setOwner(null); }} />
+          {d?.requests ? <Kpi label="طلبات مستنية موافقتك" value={d.requests} tone={colors.danger} onPress={() => { setOwner(null); setStatus('pending'); }} /> : null}
           <Kpi label="رسايل غير مقروءة" value={d?.unread_convs} tone={colors.info} onPress={() => router.push('/agents/inbox')} />
           <Kpi label="متابعة مستحقة" value={d?.follow_up_due} tone={colors.danger} onPress={() => setStatus('follow_up_due')} />
           {scope === 'all' ? <Kpi label="بدون مسؤول" value={d?.no_owner} tone={colors.warning} onPress={() => setOwner('none')} /> : null}

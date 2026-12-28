@@ -36,7 +36,10 @@ export interface AgentDetail {
       suggested: Partial<Record<'email' | 'website' | 'phone' | 'whatsapp' | 'city' | 'address' | 'instagram' | 'facebook' | 'linkedin', string | null>> | null;
     } | null;
   };
-  login: { user_id: string; active: boolean; role: string; email: string | null }[] | null;
+  /** Set while the agency's own application waits for us, or after we refused it. */
+  application: { state: 'waiting' | 'rejected'; at: string; has_account: boolean; reason: string | null; message: string | null } | null;
+  can_decide?: boolean;
+  login: { user_id: string; active: boolean; waiting?: boolean; role: string; email: string | null }[] | null;
   stats: { students: number; commissions_total: number; commissions_pending: number };
   students: { id: string; name: string; status: string | null; nationality: string | null; created_at: string }[] | null;
   notes: { id: string; content: string; created_at: string; by: string | null }[] | null;
@@ -48,6 +51,7 @@ export const AGENT_STATUS: Record<string, { label: string; tone: 'success' | 'wa
   active: { label: 'نشط', tone: 'success' },
   imported_no_login: { label: 'بدون حساب دخول', tone: 'muted' },
   pending: { label: 'قيد المراجعة', tone: 'warning' },
+  inactive: { label: 'مرفوض', tone: 'danger' },
   suspended: { label: 'موقوف', tone: 'danger' },
   archived: { label: 'مؤرشف', tone: 'danger' },
 };
@@ -201,6 +205,19 @@ export function useAgentInvite(id: string) {
   return useMutation({ mutationFn: () => callFn<{ url: string; expires_at: string; language: string }>('agent-invite', { action: 'create', agent_id: id }) });
 }
 
+/** Approve an agency that registered itself (its login opens), or refuse it with a reason it can read. */
+export function useDecideAgent(id: string) {
+  const refresh = useRefreshAgents();
+  return useMutation({
+    mutationFn: async (v: { approve: boolean; reason?: string }) => {
+      const { data, error } = await supabase.rpc('app_agent_decide', { p_agent: id, p_approve: v.approve, p_reason: v.reason || null });
+      if (error) throw error;
+      return data as { ok: boolean; logins: number };
+    },
+    onSuccess: () => refresh(id),
+  });
+}
+
 export function useToggleAgentLogin(id: string) {
   const refresh = useRefreshAgents();
   return useMutation({
@@ -290,7 +307,7 @@ export function openErrorText(e: unknown) {
 
 export interface AgentsDashboard {
   scope: AgentScope; total: number; active: number; no_owner: number; mine: number; follow_up_due: number; never_contacted: number;
-  new_week: number; students_total: number; unread_convs: number; missing_email: number; suggestions: number;
+  new_week: number; students_total: number; unread_convs: number; requests?: number; missing_email: number; suggestions: number;
   by_language: Record<string, number> | null; top_countries: { c: string; n: number }[] | null;
 }
 
