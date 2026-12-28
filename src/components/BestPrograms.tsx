@@ -44,7 +44,7 @@ export function BestPrograms({ visible, onClose, onDone, grade = '', initial = [
           <View style={s.note}>
             <Icon name="alert-circle-outline" size={20} color={colors.warning} />
             <View style={{ flex: 1, gap: 6 }}>
-              <T size={13.5}>{t('مش هينفع بكالوريوس: أقل معدل في كل الجامعات 60%.')}</T>
+              <T size={13.5}>{t('التخصص ده بكالوريوس في قبرص بس، وقبرص محتاجة 60% على الأقل.')}</T>
               <Button title={t('شوف الدبلوم المناسب')} variant="soft" onPress={() => setW({ ...w, degree: 'دبلوم' })} />
             </View>
           </View>

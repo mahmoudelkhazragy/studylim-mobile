@@ -22,9 +22,11 @@ const usd = (f: Fit) => (f.perYear ?? 0) * (TO_USD[f.currency] || 1);
 
 /** The rows come best first (the core universities, a scholarship, the price): one programme for each university, five in all. */
 export function pickBest(rows: Program[], want: Want): MatchResult {
-  const fits = rows.map(fitOf);
-  // Owner rule: a bachelor's needs 60% in every university.
-  const blocked = want.degree === 'بكالوريوس' && want.percent !== null && want.percent < 60 ? 'grade' as const : null;
+  // Owner rule: below 60% a bachelor's is possible in Turkey, not in North Cyprus.
+  const low = want.degree === 'بكالوريوس' && want.percent !== null && want.percent < 60;
+  const open = low ? rows.filter((p) => !/قبرص|cyprus/i.test(p.universities?.country ?? '')) : rows;
+  const blocked = low && rows.length > 0 && !open.length ? 'grade' as const : null;
+  const fits = open.map(fitOf);
   const spoken = want.language ? fits.filter((f) => f.program.language === want.language) : fits;
   const inside = want.budget ? spoken.filter((f) => f.perYear !== null && usd(f) <= want.budget!) : spoken;
   const over = want.budget ? spoken.filter((f) => f.perYear !== null && usd(f) > want.budget!).sort((a, b) => usd(a) - usd(b)) : [];

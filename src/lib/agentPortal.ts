@@ -374,7 +374,7 @@ export function useTierProgress(enabled = true) {
   });
 }
 
-/** Bachelor needs at least 60% in every university (owner rule). Returns the number when it can read one. */
+/** Below 60% a bachelor's is possible in Turkey only (owner rule). Returns the number when it can read one. */
 export function gradePercent(v: string): number | null {
   const m = v.replace(/,/g, '.').match(/(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/);
   if (!m) return null;
