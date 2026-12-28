@@ -1,11 +1,13 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { BestPrograms } from '@/components/BestPrograms';
 import { ProgramPicker, StageBadge } from '@/components/AgentBits';
 import { ActionSheet } from '@/components/Sheet';
 import { Avatar, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
-import { DOC_TYPES, money, useAddApplications, useAgentHome, useMyStudent, useUploadDoc } from '@/lib/agentPortal';
+import { DOC_TYPES, money, useAddApplications, useAgentHome, useFollowLink, useMyStudent, useUploadDoc, type ProgramHit } from '@/lib/agentPortal';
+import { track } from '@/lib/analytics';
 import { dayLabel, digitsOnly } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import { t } from '@/lib/i18n';
@@ -22,6 +24,12 @@ export default function AgentStudentScreen() {
   const add = useAddApplications(id);
   const upload = useUploadDoc(home.data?.agent.id, id);
   const [picker, setPicker] = useState(false);
+  const [best, setBest] = useState(false);
+  const follow = useFollowLink(id);
+  const apply = (p: ProgramHit[]) => p.length && add.mutate(p, {
+    onSuccess: (n) => Alert.alert(t('تم ✅'), t('اتعمل {0} طلب.', n)),
+    onError: (e) => Alert.alert(t('ما اتعملش'), e instanceof Error ? e.message : ''),
+  });
   const [docMenu, setDocMenu] = useState(false);
   const d = q.data;
   if (q.isLoading) return <Loading />;
@@ -51,6 +59,18 @@ export default function AgentStudentScreen() {
         {phone ? <Tap hitSlop={8} onPress={() => Linking.openURL(`https://wa.me/${phone}`)}><Icon name="logo-whatsapp" size={24} color={colors.whatsapp} /></Tap> : null}
       </Card>
 
+      <Tap style={s.follow} disabled={follow.isPending} onPress={() => follow.mutate(undefined, {
+        onSuccess: (l) => { track('agent_follow_link', { opens: l.opens }, 'agent-student'); Share.share({ message: `${t('تابعوا طلبات {0} من اللينك ده في أي وقت:', st.name.trim().split(/\s+/)[0])}\n${l.url}` }).catch(() => undefined); },
+        onError: () => Alert.alert(t('ما اتعملش'), t('حاول تاني')),
+      })}>
+        <Icon name="people-circle-outline" size={28} color={colors.brand} />
+        <View style={{ flex: 1 }}>
+          <T w="semibold">{t('ابعت لينك متابعة للأهل')}</T>
+          <T size={12.5} color={colors.muted}>{follow.data?.opens ? t('اتفتح {0} مرة، آخرها {1}', follow.data.opens, dayLabel(follow.data.last_opened_at || '')) : t('صفحة باسم وكالتك وشعارك، بتوري الطلب وصل لفين.')}</T>
+        </View>
+        <Icon name="share-social-outline" size={20} color={colors.brand} />
+      </Tap>
+
       <SectionTitle>{t('الطلبات')}</SectionTitle>
       {d.applications.length ? d.applications.map((a) => (
         <Tap key={a.id} style={s.app} onPress={() => router.push(`/agent-app/${a.id}`)}>
@@ -66,6 +86,7 @@ export default function AgentStudentScreen() {
           </View>
         </Tap>
       )) : <T color={colors.muted}>{t('مفيش طلبات لسه.')}</T>}
+      <Button title={t('الطالب ده ينفع فين؟')} icon="sparkles-outline" onPress={() => setBest(true)} />
       <Button title={t('قدّم على برامج تانية')} icon="add-circle-outline" variant="soft" loading={add.isPending} onPress={() => setPicker(true)} />
 
       <SectionTitle>{t('المستندات')}</SectionTitle>
@@ -87,15 +108,14 @@ export default function AgentStudentScreen() {
       <Button title={t('رفع مستند')} icon="cloud-upload-outline" variant="soft" loading={upload.isPending} onPress={() => setDocMenu(true)} />
 
       <ActionSheet visible={docMenu} onClose={() => setDocMenu(false)} title={t('نوع المستند')} actions={DOC_TYPES.map((t) => ({ icon: 'document-attach-outline' as const, label: t.label, onPress: () => pickDoc(t.value) }))} />
-      <ProgramPicker visible={picker} onClose={() => setPicker(false)} onDone={(p) => p.length && add.mutate(p, {
-        onSuccess: (n) => Alert.alert(t('تم ✅'), t('اتعمل {0} طلب.', n)),
-        onError: (e) => Alert.alert(t('ما اتعملش'), e instanceof Error ? e.message : ''),
-      })} />
+      <ProgramPicker visible={picker} onClose={() => setPicker(false)} onDone={apply} />
+      <BestPrograms visible={best} onClose={() => setBest(false)} onDone={apply} grade={st.high_school_gpa || ''} />
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
+  follow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.brandSoft, borderRadius: radius.lg, padding: 14 },
   app: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   doc: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });

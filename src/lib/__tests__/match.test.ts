@@ -1,0 +1,28 @@
+import { describe, expect, it, jest } from '@jest/globals';
+jest.mock('../supabase', () => ({ supabase: {} }));
+jest.mock('../i18n', () => ({ t: (s: string) => s, lang: 'ar', isRTL: true, loc: () => '', locCols: () => '', tv: (s: string) => s, siteLang: 'ar' }));
+jest.mock('../analytics', () => ({ track: () => undefined }));
+jest.mock('expo-file-system', () => ({ File: class {} }));
+jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: {} }));
+import { gradePercent } from '../agentPortal';
+import type { Program } from '../catalog';
+import { pickBest } from '../match';
+
+const p = (id: string, uni: string, price: number, more: object = {}) => ({ id, universities: { id: uni }, language: 'إنجليزي', duration: 4, price, discounted_price: null, cash_price: null, price_currency: 'USD', ...more }) as unknown as Program;
+const want = { major: '', degree: 'بكالوريوس', language: null, budget: null, percent: 80 };
+describe('the best programmes for a student', () => {
+  it('gives five, one for each university, in the order they came', () => expect(pickBest([p('1', 'a', 1), p('2', 'a', 1), ...['b', 'c', 'd', 'e', 'f'].map((u) => p(u, u, 1))], want).best.map((f) => f.program.id)).toEqual(['1', 'b', 'c', 'd', 'e']));
+  it('stops a bachelor under 60%, not a diploma', () => {
+    expect(pickBest([p('1', 'a', 1)], { ...want, percent: 55 })).toMatchObject({ best: [], blocked: 'grade' });
+    expect(pickBest([p('1', 'a', 1)], { ...want, percent: 55, degree: 'دبلوم' }).best).toHaveLength(1);
+  });
+  it('holds the budget against one year, a scholarship spread over the years with its fees', () => {
+    const grant = p('g', 'g', 20000, { price_currency: 'EUR', scholarship_programs: [{ scholarships: { id: 's', is_active: true, original_price: 9000, discounted_price: 4000, currency: 'EUR', tags: ['annual_fee:890'] } }] });
+    const r = pickBest([grant, p('x', 'x', 5000), p('y', 'y', 4000)], { ...want, budget: 3000 });
+    expect(r.best.map((f) => f.program.id)).toEqual(['g']);
+    expect(r.best[0].perYear).toBe(1890);
+    expect(r.overBudget).toMatchObject({ count: 2, from: { program: { id: 'y' } } });
+  });
+  it('says in which languages the major is taught', () => expect(pickBest([p('1', 'a', 1, { language: 'تركي' })], { ...want, language: 'إنجليزي' }).otherLanguages).toEqual(['تركي']));
+  it('reads a grade as it is written', () => { expect(gradePercent('85%')).toBe(85); expect(gradePercent('387 / 410')).toBe(94.4); expect(gradePercent('3.2 / 4')).toBeNull(); expect(gradePercent('3.2')).toBeNull(); });
+});
