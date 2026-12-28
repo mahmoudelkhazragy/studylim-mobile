@@ -1,3 +1,5 @@
+import { isRTL } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import * as DocumentPicker from 'expo-document-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -109,7 +111,7 @@ export default function AgencyApplication() {
         }) : <T size={13} color={colors.muted}>مفيش رسايل على الطلب ده.</T>}
         {rights?.work ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
-            <TextInput value={msg} onChangeText={setMsg} placeholder="اكتب للوكيل…" placeholderTextColor={colors.faint} multiline style={s.input} />
+            <TextInput value={msg} onChangeText={setMsg} placeholder={ui('اكتب للوكيل…')} placeholderTextColor={colors.faint} multiline style={s.input} />
             <Tap accessibilityLabel="إرسال" disabled={!msg.trim() || send.isPending} style={[s.send, { opacity: msg.trim() ? 1 : 0.4 }]} onPress={() => send.mutate(msg, { onSuccess: () => setMsg(''), onError: failed('ما اتبعتتش') })}>
               <Icon name="send" size={18} color="#fff" />
             </Tap>
@@ -140,7 +142,7 @@ export default function AgencyApplication() {
 
       <Sheet visible={!!target} onClose={() => setTarget(null)} title={target ? `نقل إلى: ${stageOf(target).label}` : ''}>
         <View style={{ gap: 12 }}>
-          {target && ENDS.includes(target) ? <TextInput value={note} onChangeText={setNote} placeholder="السبب (الوكيل هيشوفه)" placeholderTextColor={colors.faint} multiline style={[s.input, { minHeight: 80 }]} /> : null}
+          {target && ENDS.includes(target) ? <TextInput value={note} onChangeText={setNote} placeholder={ui('السبب (الوكيل هيشوفه)')} placeholderTextColor={colors.faint} multiline style={[s.input, { minHeight: 80 }]} /> : null}
           <T size={13} color={colors.muted}>الوكيل هيوصله إشعار بالمرحلة الجديدة.</T>
           <Button title="تأكيد النقل" loading={move.isPending} disabled={!!target && ENDS.includes(target) && !note.trim()} variant={target && ENDS.includes(target) ? 'danger' : 'primary'}
             onPress={() => { if (target) move.mutate({ stage: target, note }, { onSuccess: () => setTarget(null), onError: failed('المرحلة ما اتغيرتش') }); }} />
@@ -151,7 +153,7 @@ export default function AgencyApplication() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {MISSING_DOCS.map((d) => <Chip key={d.key} label={d.label} active={keys.includes(d.key)} onPress={() => setKeys((x) => (x.includes(d.key) ? x.filter((k) => k !== d.key) : [...x, d.key]))} />)}
           </View>
-          <TextInput value={note} onChangeText={setNote} placeholder="ملاحظة للوكيل (اختياري)" placeholderTextColor={colors.faint} multiline style={[s.input, { minHeight: 70 }]} />
+          <TextInput value={note} onChangeText={setNote} placeholder={ui('ملاحظة للوكيل (اختياري)')} placeholderTextColor={colors.faint} multiline style={[s.input, { minHeight: 70 }]} />
           <Button title={keys.length ? `اطلب ${keys.length} من الوكيل` : 'اختار الأوراق'} loading={request.isPending} disabled={!keys.length} onPress={() => request.mutate({ keys, note }, { onSuccess: () => setAsking(false), onError: failed('الطلب ما اتبعتش') })} />
         </View>
       </Sheet>
@@ -164,6 +166,6 @@ const s = StyleSheet.create({
   msg: { maxWidth: '85%', borderRadius: radius.lg, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
   ours: { alignSelf: 'flex-end', backgroundColor: colors.bubbleOut },
   theirs: { alignSelf: 'flex-start', backgroundColor: colors.bubbleIn },
-  input: { flexGrow: 1, flexShrink: 1, minHeight: 44, maxHeight: 140, backgroundColor: colors.bg, borderRadius: radius.lg, paddingHorizontal: 14, paddingVertical: 11, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right', textAlignVertical: 'top' },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: -1 }] },
+  input: { flexGrow: 1, flexShrink: 1, minHeight: 44, maxHeight: 140, backgroundColor: colors.bg, borderRadius: radius.lg, paddingHorizontal: 14, paddingVertical: 11, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left', textAlignVertical: 'top' },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: isRTL ? -1 : 1 }] },
 });

@@ -1,3 +1,4 @@
+import { isRTL } from '@/lib/i18n';
 import { useState } from 'react';
 import { StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import { DEGREES } from '@/lib/catalog';
@@ -68,7 +69,7 @@ export function LeadForm({ initial, onSubmit, submitLabel, loading, isNew }: { i
 }
 
 const s = StyleSheet.create({
-  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
+  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   toggle: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 6 },
 });

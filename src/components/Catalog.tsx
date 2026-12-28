@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import * as Sharing from 'expo-sharing';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -10,7 +10,7 @@ import { EMPTY_FILTERS, NoPrograms, ProgramCard, ProgramFilterBar, UniLogo } fro
 import { Cover } from './Visual';
 import { Sheet } from './Sheet';
 import { Avatar, Badge, Button, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from './ui';
-import { money, usePrograms, type ProgramFilters, useScholarships, useUniversities, useCountries, type Program, type Scholarship, type University } from '@/lib/catalog';
+import { money, usePrograms, type ProgramFilters, type Topic, findPrograms, useScholarships, useUniversities, useCountries, type Program, type Scholarship, type University } from '@/lib/catalog';
 import type { AgentHome } from '@/lib/agentPortal';
 import { agencyLogoUrl } from '@/lib/agentPortal';
 import { useAuth } from '@/lib/auth';
@@ -29,7 +29,7 @@ export type Seg = 'programs' | 'universities' | 'scholarships';
 interface Basket { programs: Program[]; scholarships: Scholarship[] }
 
 /** Programs / universities / scholarships browser. Staff can pick items and send them as a PDF; everyone can share. */
-export function Catalog({ staff, initialSeg, initialTopic, initialSearch }: { staff: boolean; initialSeg?: Seg; initialTopic?: ProgramFilters['topic']; initialSearch?: string }) {
+export function Catalog({ staff, initialSeg, initialTopic, initialSearch }: { staff: boolean; initialSeg?: Seg; initialTopic?: Topic | null; initialSearch?: string }) {
   const [seg, setSeg] = useState<Seg>(initialSeg || 'programs');
   const [basket, setBasket] = useState<Basket>({ programs: [], scholarships: [] });
   const [picking, setPicking] = useState(false);
@@ -40,8 +40,15 @@ export function Catalog({ staff, initialSeg, initialTopic, initialSearch }: { st
   const [visible, setVisible] = useState<{ programs: Program[]; scholarships: Scholarship[] }>({ programs: [], scholarships: [] });
   const shown = seg === 'scholarships' ? visible.scholarships : visible.programs;
   const allOn = shown.length > 0 && shown.slice(0, MAX_PICK).every((x) => (seg === 'scholarships' ? basket.scholarships : basket.programs).some((y) => y.id === x.id));
-  const selectAll = () => {
+  const filters = useRef<ProgramFilters>(EMPTY_FILTERS);
+  const selectAll = async () => {
     Haptics.selectionAsync().catch(() => undefined);
+    // everything the filters give, not only the rows scrolled to so far
+    if (seg === 'programs' && !allOn) {
+      const all = await findPrograms(filters.current, 0, MAX_PICK).catch(() => visible.programs.slice(0, MAX_PICK));
+      setBasket((b) => ({ ...b, programs: all }));
+      return;
+    }
     setBasket((b) => {
       if (seg === 'scholarships') return { ...b, scholarships: allOn ? [] : visible.scholarships.slice(0, MAX_PICK) };
       return { ...b, programs: allOn ? [] : visible.programs.slice(0, MAX_PICK) };
@@ -56,7 +63,7 @@ export function Catalog({ staff, initialSeg, initialTopic, initialSearch }: { st
           </Tap>
         ))}
       </View>
-      {seg === 'programs' ? <ProgramsList initialTopic={initialTopic} initialSearch={initialSearch} onRows={(r) => setVisible((v) => ({ ...v, programs: r }))} picking={picking} basket={basket} toggle={togglePrograms} onStartPick={(p) => { setPicking(true); togglePrograms(p); }} />
+      {seg === 'programs' ? <ProgramsList initialTopic={initialTopic} initialSearch={initialSearch} onRows={(r, f) => { setVisible((v) => ({ ...v, programs: r })); if (f) filters.current = f; }} picking={picking} basket={basket} toggle={togglePrograms} onStartPick={(p) => { setPicking(true); togglePrograms(p); }} />
         : seg === 'universities' ? <UniversitiesList /> : <ScholarshipsList onRows={(r) => setVisible((v) => ({ ...v, scholarships: r }))} picking={picking} basket={basket} toggle={toggleSch} onStartPick={(x) => { setPicking(true); toggleSch(x); }} />}
       {seg !== 'universities' ? (
         picking ? <BasketBar staff={staff} basket={basket} count={count} allOn={allOn} canAll={shown.length > 0} onSelectAll={selectAll} onDone={() => { setPicking(false); setBasket({ programs: [], scholarships: [] }); }} />
@@ -136,16 +143,16 @@ function ConversationPicker({ visible, onClose, onPick }: { visible: boolean; on
   );
 }
 
-type PickProps<T> = { picking: boolean; basket: Basket; toggle: (x: T) => void; onStartPick: (x: T) => void; onRows: (rows: T[]) => void };
+type PickProps<T> = { picking: boolean; basket: Basket; toggle: (x: T) => void; onStartPick: (x: T) => void; onRows: (rows: T[], f?: ProgramFilters) => void };
 /** A PDF offer stays readable: "Select all" takes at most this many of the shown results. */
-const MAX_PICK = 30;
+const MAX_PICK = 100;
 
-function ProgramsList({ picking, basket, toggle, onStartPick, onRows, initialTopic, initialSearch }: PickProps<Program> & { initialTopic?: ProgramFilters['topic']; initialSearch?: string }) {
-  const [f, setF] = useState<ProgramFilters>({ ...EMPTY_FILTERS, topic: initialTopic || null, search: initialSearch || '' });
+function ProgramsList({ picking, basket, toggle, onStartPick, onRows, initialTopic, initialSearch }: PickProps<Program> & { initialTopic?: Topic | null; initialSearch?: string }) {
+  const [f, setF] = useState<ProgramFilters>({ ...EMPTY_FILTERS, topics: initialTopic ? [initialTopic] : [], search: initialSearch || '' });
   const deferred = useDeferredValue(f);
   const q = usePrograms(deferred);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
-  useEffect(() => { onRows(rows); }, [rows]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onRows(rows, deferred); }, [rows, deferred]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <View style={s.head}><ProgramFilterBar f={f} set={setF} /></View>

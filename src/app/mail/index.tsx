@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import { useBottomSpace } from '@/lib/useBottomSpace';
 import { FlashList } from '@shopify/flash-list';
 import { router, Stack } from 'expo-router';
@@ -160,7 +161,7 @@ export default function MailCenter() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen options={{
-        title: 'الإيميل',
+        title: ui('الإيميل'),
         headerRight: () => (
           <Tap onPress={() => router.push('/mail/campaigns')} style={{ paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Icon name="megaphone-outline" size={20} color={colors.brand} />

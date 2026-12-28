@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import * as Haptics from 'expo-haptics';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
@@ -64,7 +65,7 @@ export default function Advisor() {
   const list = waiting.data || [];
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={waiting.isRefetching} onRefresh={refresh} tintColor={colors.brand} colors={[colors.brand]} />}>
-      <Stack.Screen options={{ title: 'وضع المستشار', headerRight: undefined }} />
+      <Stack.Screen options={{ title: ui('وضع المستشار'), headerRight: undefined }} />
       {done ? (
         <Card style={{ gap: 6 }}>
           <T w="bold" size={17}>{round.at >= round.chats.length && round.chats.length ? 'خلّصت الجولة 👏' : 'نتيجة الجولة'}</T>

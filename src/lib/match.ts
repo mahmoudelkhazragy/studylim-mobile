@@ -47,7 +47,7 @@ export function useBestPrograms(want: Want, on: boolean) {
     queryKey: ['agent-best', major.trim(), want.degree, want.language, want.budget, want.percent],
     enabled: on, staleTime: 5 * 60_000,
     queryFn: async () => {
-      const ask = (language: string | null) => findPrograms({ search: major, country: null, degree: want.degree, language, maxPrice: null }, 0, 120);
+      const ask = (language: string | null) => findPrograms({ search: major, country: [], degree: [want.degree], language: language ? [language] : [], maxPrice: null }, 0, 120);
       let rows = await ask(want.language);
       if (!rows.length && want.language) rows = await ask(null);
       return pickBest(rows, want);

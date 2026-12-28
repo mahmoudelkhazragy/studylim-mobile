@@ -235,7 +235,7 @@ export function useProgramSearch(q: string) {
     initialPageParam: 0,
     getNextPageParam: (last: ProgramHit[], all) => (last.length === 30 ? all.length * 30 : undefined),
     queryFn: async ({ pageParam }) => {
-      const rows = await findPrograms({ search: q, country: null, degree: null, language: null, maxPrice: null }, pageParam, 30);
+      const rows = await findPrograms({ search: q, country: [], degree: [], language: [], maxPrice: null }, pageParam, 30);
       return rows.map((r) => ({
         id: r.id, name: r.name, name_en: r.name_en, degree: r.degree, language: r.language, university_id: r.university_id || r.universities?.id || '',
         university: r.universities?.name_en || r.universities?.name || '', country: r.universities?.country || null,

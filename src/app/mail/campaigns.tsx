@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import { useBottomSpace } from '@/lib/useBottomSpace';
 import { router, Stack } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -36,7 +37,7 @@ export default function Campaigns() {
   const q = useCampaigns();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Stack.Screen options={{ title: 'حملات الإيميل' }} />
+      <Stack.Screen options={{ title: ui('حملات الإيميل') }} />
       {q.isLoading ? <Loading /> : q.isError ? (
         <Empty icon="lock-closed-outline" title="مش متاحة" hint={(q.error as Error).message.includes('forbidden') ? 'الحملات محتاجة صلاحية الحملات' : 'اسحب للتحديث'} />
       ) : (

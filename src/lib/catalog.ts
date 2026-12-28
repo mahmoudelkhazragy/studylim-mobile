@@ -98,16 +98,20 @@ export interface University {
 
 export interface ProgramFilters {
   search: string;
-  country: string | null;
-  degree: string | null;
-  language: string | null;
+  /** Each of these takes several choices; an empty list means all. */
+  country: string[];
+  degree: string[];
+  language: string[];
   maxPrice: number | null;
+  /** One university fixed by the screen (the website's apply form). */
   universityId?: string | null;
-  universityLabel?: string | null;
+  universities?: { id: string; label: string }[];
   scholarshipOnly?: boolean;
-  /** Specialisation picked from the full list (a field of study or a whole faculty). */
-  topic?: { kind: 'field' | 'faculty'; id: string; label: string } | null;
+  /** Specialisations picked from the full list (a field of study or a whole faculty). */
+  topics?: Topic[];
 }
+export interface Topic { kind: 'field' | 'faculty'; id: string; label: string }
+
 
 export const DEGREES = ['بكالوريوس', 'دبلوم', 'ماجستير مع أطروحة', 'ماجستير بدون أطروحة', 'دكتوراه'];
 export const LANGUAGES = ['تركي', 'إنجليزي', '30% إنجليزي', 'عربي'];
@@ -176,12 +180,13 @@ const logMissed = (typed: string) => {
 /** The filters and the typed text ("اسنان تركي البيروني") on any query of programmes. Null = nothing can match. */
 async function programQuery(f: ProgramFilters): Promise<((select: string, count?: boolean) => any) | null> {
   const term = clean(f.search);
-  const lists = term || f.country ? await loadSearchLists() : null;
+  const lists = term || f.country.length ? await loadSearchLists() : null;
   const m = term && lists ? readSearch(f.search, lists) : null;
   let ids: string[] | null = null;
   const only = (next: string[]) => { ids = ids ? ids.filter((x) => next.includes(x)) : next; };
   if (f.universityId) only([f.universityId]);
-  if (f.country && lists) only((lists.universities as ListedUniversity[]).filter((u) => u.country === f.country).map((u) => u.id));
+  if (f.universities?.length) only(f.universities.map((u) => u.id));
+  if (f.country.length && lists) only((lists.universities as ListedUniversity[]).filter((u) => f.country.includes(u.country || '')).map((u) => u.id));
   if (m && lists) {
     if (m.universityIds.length) only(m.universityIds);
     if (m.cities.length) only(lists.universities.filter((u) => m.cities.includes(u.city || '')).map((u) => u.id));
@@ -198,10 +203,13 @@ async function programQuery(f: ProgramFilters): Promise<((select: string, count?
       const like = majorPattern(m.major);
       if (like.length > 3) q = q.or(['name', 'name_en', 'name_tr', 'department', ...(lang !== 'ar' && lang !== 'en' && lang !== 'tr' ? [`name_${lang}`] : [])].map((c) => `${c}.ilike.${like}`).join(','));
     }
-    if (f.degree) q = q.eq('degree', f.degree); else if (m?.degrees.length) q = q.in('degree', m.degrees);
-    if (f.language) q = q.eq('language', f.language); else if (m?.languages.length) q = q.in('language', m.languages);
+    if (f.degree.length) q = q.in('degree', f.degree); else if (m?.degrees.length) q = q.in('degree', m.degrees);
+    if (f.language.length) q = q.in('language', f.language); else if (m?.languages.length) q = q.in('language', m.languages);
     if (f.maxPrice) q = q.lte('price', f.maxPrice);
-    if (f.topic) q = q.eq(f.topic.kind === 'field' ? 'field_id' : 'faculty_id', f.topic.id);
+    if (f.topics?.length) {
+      const of = (kind: 'field' | 'faculty') => f.topics!.filter((x) => x.kind === kind).map((x) => x.id);
+      q = q.or([['field_id', of('field')] as const, ['faculty_id', of('faculty')] as const].filter(([, l]) => l.length).map(([c, l]) => `${c}.in.(${l.join(',')})`).join(','));
+    }
     if (ids) q = q.in('university_id', ids);
     return q;
   };
@@ -240,7 +248,7 @@ const rankedIds = (f: ProgramFilters): Promise<string[] | null> => {
 /** The best programmes for a typed text and filters, `limit` at a time. */
 export async function findPrograms(f: ProgramFilters, from = 0, limit = PAGE): Promise<Program[]> {
   clearTimeout(missedTimer);
-  const filtered = !!(f.search.trim() || f.country || f.universityId || f.topic || f.scholarshipOnly || f.maxPrice || (f.degree && f.language));
+  const filtered = !!(f.search.trim() || f.country.length || f.universityId || f.universities?.length || f.topics?.length || f.scholarshipOnly || f.maxPrice || (f.degree.length && f.language.length));
   const ids = filtered ? await rankedIds(f) : null;
   if (ids) {
     const wanted = ids.slice(from, from + limit);

@@ -1,3 +1,5 @@
+import { isRTL } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -121,7 +123,7 @@ export default function AgencyStudent() {
 
       <Sheet visible={!!refusing} onClose={() => setRefusing(null)} title="سبب الرفض">
         <View style={{ gap: 12 }}>
-          <TextInput value={why} onChangeText={setWhy} placeholder="مثلًا: الصورة مش واضحة" placeholderTextColor={colors.faint} multiline style={s.input} />
+          <TextInput value={why} onChangeText={setWhy} placeholder={ui('مثلًا: الصورة مش واضحة')} placeholderTextColor={colors.faint} multiline style={s.input} />
           <T size={12} color={colors.muted}>الوكيل هيشوف السبب جنب المستند.</T>
           <Button title="رفض المستند" variant="danger" loading={review.isPending} disabled={!why.trim()} onPress={() => { if (refusing) act(refusing, false, why); }} />
         </View>
@@ -134,5 +136,5 @@ const s = StyleSheet.create({
   info: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 7 },
   app: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14 },
   doc: { padding: 12, gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  input: { minHeight: 80, backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right', textAlignVertical: 'top' },
+  input: { minHeight: 80, backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left', textAlignVertical: 'top' },
 });

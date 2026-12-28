@@ -2,9 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Modal, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
-import { Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
+import { Button, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useCannedResponses } from '@/lib/queries';
+import { VoiceRecorder } from '@/components/ChatTools';
+import { Voice } from '@/components/MessageBubble';
+import { uploadCannedVoice } from '@/lib/cannedVoice';
+import { ui } from '@/lib/uiText';
+import { isRTL } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
 import { colors, fonts, radius } from '@/lib/theme';
 
@@ -18,7 +23,7 @@ export const CANNED_GROUPS = [
   { key: 'travel', label: 'السفر والسكن', icon: 'airplane-outline', re: /سفر|سكن|معيشة|فيزا|تأشيرة|إقامة|اقامة|اعتراف|إعتراف|معادلة|عنوان|لوكيشن|لوكيشين|موقع|مكتب|عمل أثناء/i },
 ] as const;
 type GroupKey = (typeof CANNED_GROUPS)[number]['key'] | 'other';
-type Reply = { id: string; title: string | null; content: string; category: string | null };
+type Reply = { id: string; title: string | null; content: string; category: string | null; audio?: string | null; by?: string | null };
 
 const GENERIC = /^(عام|general|ai-generated|)$/i;
 function groupOf(r: Reply): GroupKey {
@@ -35,10 +40,12 @@ function groupOf(r: Reply): GroupKey {
   return 'other';
 }
 
-export function CannedSheet({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (t: string) => void }) {
+export function CannedSheet({ visible, onClose, onPick, onPickVoice }: { visible: boolean; onClose: () => void; onPick: (t: string) => void; onPickVoice?: (url: string) => void }) {
   const { data = [], isLoading } = useCannedResponses();
   const [q, setQ] = useState('');
-  const [group, setGroup] = useState<GroupKey | 'all'>('all');
+  const [group, setGroup] = useState<GroupKey | 'all' | 'voice'>('all');
+  const { userId, inboxScope } = useAuth();
+  const qc = useQueryClient();
   const [adding, setAdding] = useState(false);
   const grouped = useMemo(() => data.map((r) => ({ ...r, g: groupOf(r) })), [data]);
   const counts = useMemo(() => {
@@ -48,13 +55,23 @@ export function CannedSheet({ visible, onClose, onPick }: { visible: boolean; on
   }, [grouped]);
   const list = useMemo(() => {
     const t = q.trim();
-    return grouped.filter((r) => (group === 'all' || r.g === group) && (!t || (r.content + (r.title || '') + (r.category || '')).includes(t)));
+    return grouped.filter((r) => (group === 'all' || (group === 'voice' ? !!r.audio : r.g === group)) && (!t || (r.content + (r.title || '') + (r.category || '')).includes(t)));
   }, [grouped, q, group]);
-  const chips: { key: GroupKey | 'all'; label: string; icon: string }[] = [
+  const chips: { key: GroupKey | 'all' | 'voice'; label: string; icon: string }[] = [
     { key: 'all', label: 'الكل', icon: 'apps-outline' },
+    { key: 'voice', label: 'صوتية', icon: 'mic-outline' },
     ...CANNED_GROUPS.map((g) => ({ key: g.key, label: g.label, icon: g.icon })),
     ...(counts.other ? [{ key: 'other' as const, label: 'أخرى', icon: 'ellipsis-horizontal' }] : []),
   ];
+
+  const remove = (r: Reply) => {
+    if (r.by !== userId && inboxScope !== 'all') return;
+    Alert.alert('حذف الرد السريع؟', r.title || r.content.slice(0, 60), [{ text: 'إلغاء', style: 'cancel' }, { text: 'حذف', style: 'destructive', onPress: async () => {
+      const { data: gone, error } = await supabase.from('inbox_canned_responses').update({ is_active: false }).eq('id', r.id).select('id');
+      if (error || !gone?.length) Alert.alert('تعذر الحذف', error?.message || 'الرد ده ضافه زميل تاني');
+      qc.invalidateQueries({ queryKey: ['canned'] });
+    } }]);
+  };
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -72,7 +89,7 @@ export function CannedSheet({ visible, onClose, onPick }: { visible: boolean; on
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
           {chips.map((c) => {
             const on = group === c.key;
-            const n = c.key === 'all' ? data.length : counts[c.key] || 0;
+            const n = c.key === 'all' ? data.length : c.key === 'voice' ? data.filter((r) => r.audio).length : counts[c.key] || 0;
             return (
               <Tap key={c.key} onPress={() => setGroup(c.key)} style={[s.chip, on && s.chipOn]}>
                 <Icon name={c.icon as never} size={16} color={on ? '#fff' : colors.brand} />
@@ -90,15 +107,22 @@ export function CannedSheet({ visible, onClose, onPick }: { visible: boolean; on
             contentContainerStyle={{ padding: 16, gap: 10 }}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => (
-              <Tap onPress={() => onPick(item.content)} style={s.canned}>
-                {item.title ? <T size={12.5} w="bold" color={colors.brand} numberOfLines={1}>{item.title}</T> : null}
-                <T size={14} numberOfLines={4}>{item.content}</T>
+              <Tap onPress={() => { if (!item.audio) onPick(item.content); }} haptic={!item.audio} onLongPress={() => remove(item)} style={s.canned}>
+                {item.title ? <T raw size={12.5} w="bold" color={colors.brand} numberOfLines={1}>{item.audio ? '🎤 ' : ''}{item.title}</T> : null}
+                {item.audio ? <Voice url={item.audio} outgoing={false} /> : null}
+                {item.content && item.content !== item.title ? <T raw size={14} numberOfLines={4}>{item.content}</T> : null}
+                {item.audio ? (
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+                    {onPickVoice ? <Button title="ابعت الفويس" icon="send" onPress={() => onPickVoice(item.audio!)} style={{ flex: 1 }} /> : null}
+                    {item.content && item.content !== item.title ? <Button title="استخدم النص" variant="soft" onPress={() => onPick(item.content)} style={{ flex: 1 }} /> : null}
+                  </View>
+                ) : null}
               </Tap>
             )}
             ListEmptyComponent={<Empty icon="flash-outline" title="لا توجد ردود هنا" hint="اضغط «رد جديد» لإضافة رد في هذا التصنيف" />}
           />
         )}
-        <AddCanned visible={adding} initialGroup={group === 'all' || group === 'other' ? 'welcome' : group} onClose={() => setAdding(false)} />
+        <AddCanned visible={adding} initialGroup={group === 'all' || group === 'other' || group === 'voice' ? 'welcome' : group} onClose={() => setAdding(false)} />
       </SafeAreaView>
     </Modal>
   );
@@ -111,21 +135,27 @@ function AddCanned({ visible, initialGroup, onClose }: { visible: boolean; initi
   const [content, setContent] = useState('');
   const [group, setGroup] = useState<GroupKey>(initialGroup);
   const [busy, setBusy] = useState(false);
-  React.useEffect(() => { if (visible) { setGroup(initialGroup); } }, [visible, initialGroup]);
+  const [recording, setRecording] = useState(false);
+  const [voice, setVoice] = useState<string | null>(null);
+  React.useEffect(() => { if (visible) { setGroup(initialGroup); setRecording(false); } }, [visible, initialGroup]);
 
   const save = async () => {
     const body = content.trim();
-    if (!body) { Alert.alert('اكتب نص الرد'); return; }
-    if (busy) return;
+    if (!body && !voice) { Alert.alert('اكتب نص الرد أو سجّل فويس'); return; }
+    if (voice && !title.trim()) { Alert.alert('اكتب عنوان للفويس', 'عشان الفريق يعرف محتواه من غير ما يسمعه.'); return; }
+    if (busy || recording) return;
     setBusy(true);
+    let audio: string | null = null;
+    try { if (voice) audio = await uploadCannedVoice(voice); }
+    catch (e) { setBusy(false); Alert.alert('تعذر الحفظ', e instanceof Error ? e.message : ''); return; }
     const label = CANNED_GROUPS.find((g) => g.key === group)?.label || 'عام';
     const { error } = await supabase.from('inbox_canned_responses').insert({
-      short_code: title.trim() || body.split('\n')[0].slice(0, 60), content_ar: body, category: label, created_by: userId, is_active: true,
+      short_code: title.trim() || body.split('\n')[0].slice(0, 60), content_ar: body || title.trim(), audio_url: audio, category: label, created_by: userId, is_active: true,
     });
     setBusy(false);
     if (error) { Alert.alert('تعذر الحفظ', error.message); return; }
     await qc.invalidateQueries({ queryKey: ['canned'] });
-    setTitle(''); setContent('');
+    setTitle(''); setContent(''); setVoice(null);
     onClose();
   };
 
@@ -150,10 +180,17 @@ function AddCanned({ visible, initialGroup, onClose }: { visible: boolean; initi
               );
             })}
           </View>
-          <T size={13} w="semibold" color={colors.muted}>العنوان (اختياري)</T>
-          <TextInput value={title} onChangeText={setTitle} placeholder="مثال: الأوراق المطلوبة" placeholderTextColor={colors.muted} style={s.input} textAlign="right" />
-          <T size={13} w="semibold" color={colors.muted}>نص الرد</T>
-          <TextInput value={content} onChangeText={setContent} placeholder="اكتب الرد كما سيصل للطالب" placeholderTextColor={colors.muted} style={[s.input, { minHeight: 180, textAlignVertical: 'top' }]} multiline textAlign="right" />
+          <T size={13} w="semibold" color={colors.muted}>{voice ? 'العنوان' : 'العنوان (اختياري)'}</T>
+          <TextInput value={title} onChangeText={setTitle} placeholder={ui('مثال: الأوراق المطلوبة')} placeholderTextColor={colors.muted} style={s.input} textAlign={isRTL ? 'right' : 'left'} />
+          <T size={13} w="semibold" color={colors.muted}>{voice ? 'نص مع الفويس (اختياري)' : 'نص الرد'}</T>
+          <TextInput value={content} onChangeText={setContent} placeholder={ui('اكتب الرد كما سيصل للطالب')} placeholderTextColor={colors.muted} style={[s.input, { minHeight: 140, textAlignVertical: 'top' }]} multiline textAlign={isRTL ? 'right' : 'left'} />
+          <T size={13} w="semibold" color={colors.muted}>رسالة صوتية (اختياري)</T>
+          {recording ? <VoiceRecorder onCancel={() => setRecording(false)} onDone={(uri) => { setVoice(uri); setRecording(false); }} /> : voice ? (
+            <View style={[s.canned, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+              <View style={{ flex: 1 }}><Voice url={voice} outgoing={false} /></View>
+              <Tap onPress={() => setVoice(null)} hitSlop={8} accessibilityLabel="حذف التسجيل"><Icon name="trash-outline" size={22} color={colors.danger} /></Tap>
+            </View>
+          ) : <Button title="سجّل فويس" icon="mic" variant="soft" onPress={() => setRecording(true)} />}
         </ScrollView>
       </SafeAreaView>
     </Modal>

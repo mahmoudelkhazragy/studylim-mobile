@@ -21,7 +21,7 @@ function StatusTick({ status }: { status: string | null }) {
   return <Icon name="checkmark" size={14} color="rgba(255,255,255,0.8)" />;
 }
 
-function Voice({ url, outgoing, seconds }: { url: string; outgoing: boolean; seconds?: number }) {
+export function Voice({ url, outgoing, seconds }: { url: string; outgoing: boolean; seconds?: number }) {
   const player = useAudioPlayer(url);
   const st = useAudioPlayerStatus(player);
   const dur = st.duration || seconds || 0;
@@ -90,14 +90,14 @@ function MessageBubbleBase({ m, onRetry, onLongPress, translation }: { m: Messag
         {m.metadata?.transcript ? (
           <View style={[s.transcript, { borderColor: out ? 'rgba(255,255,255,0.3)' : colors.border }]}>
             <T size={11} w="semibold" color={meta} style={{ lineHeight: 15 }}>📝 نص الرسالة الصوتية</T>
-            <T size={14} color={fg} selectable>{m.metadata.transcript}</T>
+            <T raw size={14} color={fg} selectable>{m.metadata.transcript}</T>
           </View>
         ) : null}
-        {showText ? <T size={15.5} color={fg} selectable style={{ lineHeight: 24 }}>{text}</T> : null}
+        {showText ? <T raw size={15.5} color={fg} selectable style={{ lineHeight: 24 }}>{text}</T> : null}
         {translation ? (
           <View style={[s.transcript, { borderColor: out ? 'rgba(255,255,255,0.3)' : colors.border }]}>
             <T size={11} w="semibold" color={meta} style={{ lineHeight: 15 }}>🌐 الترجمة</T>
-            <T size={14.5} color={fg} selectable style={{ lineHeight: 22 }}>{translation}</T>
+            <T raw size={14.5} color={fg} selectable style={{ lineHeight: 22 }}>{translation}</T>
           </View>
         ) : null}
 

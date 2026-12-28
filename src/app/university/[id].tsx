@@ -44,7 +44,7 @@ export default function UniversityDetail() {
   const [search, setSearch] = useState('');
   const [degree, setDegree] = useState<string | null>(null);
   const deferred = useDeferredValue(search);
-  const q = usePrograms({ search: deferred, degree, universityId: id || '00000000-0000-0000-0000-000000000000', country: null, language: null, maxPrice: null });
+  const q = usePrograms({ search: deferred, degree: degree ? [degree] : [], universityId: id || '00000000-0000-0000-0000-000000000000', country: [], language: [], maxPrice: null });
   const sch = useUniversityScholarships(id || null);
   const gal = useGallery(id || null);
   const ucq = useUniversityContent(id || null);

@@ -1,3 +1,5 @@
+import { isRTL } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import * as Haptics from 'expo-haptics';
 import { useDeferredValue, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -81,7 +83,7 @@ export default function AgentCampaign() {
       refreshControl={<RefreshControl refreshing={campaigns.isRefetching} onRefresh={() => { campaigns.refetch(); targets.refetch(); }} tintColor={colors.brand} colors={[colors.brand]} />}>
       <SectionTitle>مين هيستلم</SectionTitle>
       <Card style={{ gap: 10 }}>
-        <TextInput value={search} onChangeText={setSearch} placeholder="فلتر بالاسم (اختياري)" placeholderTextColor={colors.faint} style={s.input} />
+        <TextInput value={search} onChangeText={setSearch} placeholder={ui('فلتر بالاسم (اختياري)')} placeholderTextColor={colors.faint} style={s.input} />
         <View style={s.wrap}>{STATUS.map(([k, l]) => <Chip key={l} label={l} active={status === k} onPress={() => setStatus(k)} />)}</View>
         {meta.data?.scope === 'all' ? (
           <View style={s.wrap}>
@@ -103,8 +105,8 @@ export default function AgentCampaign() {
 
       <SectionTitle>الرسالة</SectionTitle>
       <Card style={{ gap: 10 }}>
-        <TextInput value={name} onChangeText={setName} placeholder="اسم الحملة (للمتابعة بس)" placeholderTextColor={colors.faint} style={s.input} />
-        <TextInput value={message} onChangeText={setMessage} placeholder="اكتب الرسالة اللي هتوصل للوكلاء" placeholderTextColor={colors.faint} multiline style={[s.input, { minHeight: 140, textAlignVertical: 'top' }]} />
+        <TextInput value={name} onChangeText={setName} placeholder={ui('اسم الحملة (للمتابعة بس)')} placeholderTextColor={colors.faint} style={s.input} />
+        <TextInput value={message} onChangeText={setMessage} placeholder={ui('اكتب الرسالة اللي هتوصل للوكلاء')} placeholderTextColor={colors.faint} multiline style={[s.input, { minHeight: 140, textAlignVertical: 'top' }]} />
         <T size={12} color={colors.muted}>الإرسال بيكون رسالة واحدة كل دقيقة كحد أقصى، مهما كان عدد الوكلاء.</T>
         <Button title={`إرسال لـ ${count} وكيل`} icon="send" onPress={confirm} loading={send.isPending} disabled={!canSend} />
       </Card>
@@ -118,7 +120,7 @@ export default function AgentCampaign() {
 }
 
 const s = StyleSheet.create({
-  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
+  input: { minHeight: 46, backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   camp: { gap: 6, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.bg, overflow: 'hidden' },

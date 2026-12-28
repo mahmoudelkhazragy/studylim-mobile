@@ -1,3 +1,5 @@
+import { isRTL } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -78,7 +80,7 @@ export default function DealDetail() {
             <Badge label={ds.label} fg={ds.fg} bg={ds.bg} />
           </View>
           <T size={13.5} color={colors.muted}>{[d.universities?.name, d.majors?.degree].filter(Boolean).join(' · ') || 'لم يتم اختيار الجامعة'}</T>
-          {d.tracking_number ? <T size={13} color={colors.brand} selectable style={{ writingDirection: 'ltr', textAlign: 'right' }}>#{d.tracking_number}</T> : null}
+          {d.tracking_number ? <T size={13} color={colors.brand} selectable style={{ writingDirection: 'ltr', textAlign: isRTL ? 'right' : 'left' }}>#{d.tracking_number}</T> : null}
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
             <Button title="ملف العميل" icon="person-outline" variant="soft" onPress={() => router.push(`/lead/${d.lead_id}`)} style={{ flex: 1, height: 42 }} />
             <Button title={d.majors?.name ? 'تغيير البرنامج' : 'اختيار البرنامج'} icon="school-outline" variant="soft" onPress={() => setProgOpen(true)} style={{ flex: 1, height: 42 }} />
@@ -139,9 +141,9 @@ export default function DealDetail() {
 
         <View style={{ gap: 8 }}>
           <SectionTitle>الخطوة التالية</SectionTitle>
-          <TextInput value={next} onChangeText={setNext} placeholder="مثال: انتظار القبول المشروط من الجامعة" placeholderTextColor={colors.faint} style={s.input} />
+          <TextInput value={next} onChangeText={setNext} placeholder={ui('مثال: انتظار القبول المشروط من الجامعة')} placeholderTextColor={colors.faint} style={s.input} />
           <SectionTitle>ملاحظات</SectionTitle>
-          <TextInput value={notes} onChangeText={setNotes} placeholder="ملاحظات داخلية عن الطلب" placeholderTextColor={colors.faint} style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline />
+          <TextInput value={notes} onChangeText={setNotes} placeholder={ui('ملاحظات داخلية عن الطلب')} placeholderTextColor={colors.faint} style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline />
           {dirty ? <Button title="حفظ" icon="checkmark" loading={update.isPending} onPress={() => save({ next_step: next.trim() || null, notes: notes.trim() || null })} /> : null}
         </View>
 
@@ -171,5 +173,5 @@ const s = StyleSheet.create({
   stage: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   pay: { paddingHorizontal: 14, height: 34, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  input: { minHeight: 46, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
+  input: { minHeight: 46, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
 });

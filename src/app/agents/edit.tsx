@@ -1,3 +1,5 @@
+import { isRTL } from '@/lib/i18n';
+import { ui } from '@/lib/uiText';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -80,14 +82,14 @@ function Form({ initial, isNew }: { initial: AgentFormValues; isNew: boolean }) 
 export default function EditAgent() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const q = useAgent(id || '');
-  if (!id) return <><Stack.Screen options={{ title: 'وكيل جديد' }} /><Form initial={EMPTY} isNew /></>;
+  if (!id) return <><Stack.Screen options={{ title: ui('وكيل جديد') }} /><Form initial={EMPTY} isNew /></>;
   if (q.isLoading) return <Loading />;
   if (!q.data) return <Empty icon="alert-circle-outline" title="تعذر تحميل الوكيل" />;
   if (!q.data.can_edit) return <Empty icon="lock-closed-outline" title="معندكش صلاحية تعدّل الوكيل" />;
   const a = q.data.agent;
   return (
     <>
-      <Stack.Screen options={{ title: 'تعديل الوكيل' }} />
+      <Stack.Screen options={{ title: ui('تعديل الوكيل') }} />
       <Form isNew={false} initial={{
         id: a.id, name: a.name || '', company: a.company || '', contact_person: a.contact_person || '', whatsapp: a.whatsapp ? `+${a.whatsapp}` : '',
         email: a.email || '', country: a.country || '', city: a.city || '', tier_id: a.tier_id || '', owner_id: a.owner_id || '', language: a.language || 'ar',
@@ -97,6 +99,6 @@ export default function EditAgent() {
 }
 
 const s = StyleSheet.create({
-  input: { minHeight: 46, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: 'right' },
+  input: { minHeight: 46, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 15, color: colors.text, textAlign: isRTL ? 'right' : 'left' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

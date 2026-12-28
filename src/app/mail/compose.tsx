@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -193,12 +194,12 @@ export default function Compose() {
         {showCc ? (
           <View style={s.fieldRow}>
             <T size={13} color={colors.muted} style={s.label}>Cc</T>
-            <TextInput value={cc} onChangeText={setCc} placeholder="افصل بين الإيميلات بفاصلة" placeholderTextColor={colors.faint} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} style={s.input} />
+            <TextInput value={cc} onChangeText={setCc} placeholder={ui('افصل بين الإيميلات بفاصلة')} placeholderTextColor={colors.faint} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} style={s.input} />
           </View>
         ) : null}
         <View style={s.fieldRow}>
           <T size={13} color={colors.muted} style={s.label}>الموضوع</T>
-          <TextInput value={subject} onChangeText={setSubject} placeholder="موضوع الإيميل" placeholderTextColor={colors.faint} style={[s.input, { writingDirection: 'auto' }]} />
+          <TextInput value={subject} onChangeText={setSubject} placeholder={ui('موضوع الإيميل')} placeholderTextColor={colors.faint} style={[s.input, { writingDirection: 'auto' }]} />
         </View>
         <View style={s.tools}>
           <Tap style={s.tool} onPress={() => setSheet('ai')}><Icon name="sparkles-outline" size={17} color={colors.brand} /><T size={13} color={colors.brand} w="semibold">اكتب بالـ AI</T></Tap>
@@ -217,7 +218,7 @@ export default function Compose() {
           </View>
         ) : null}
         <TextInput
-          value={text} onChangeText={setText} multiline placeholder="اكتب الإيميل هنا…" placeholderTextColor={colors.faint}
+          value={text} onChangeText={setText} multiline placeholder={ui('اكتب الإيميل هنا…')} placeholderTextColor={colors.faint}
           style={s.body} textAlignVertical="top" autoFocus={mode === 'new' && !p.draftId && !p.to}
         />
         {mode === 'forward' && thread.data?.find((m) => m.id === p.replyTo)?.attachments?.length ? (
@@ -261,7 +262,7 @@ export default function Compose() {
 
       <Sheet visible={sheet === 'ai'} onClose={() => setSheet(null)} title="اكتب بالذكاء الاصطناعي">
         <View style={{ gap: 10 }}>
-          <TextInput value={brief} onChangeText={setBrief} multiline placeholder="مثال: ابعت للوكيل عرض منحة فاينال الجديدة واطلب منه يرشح طلاب قبل آخر الشهر" placeholderTextColor={colors.faint} style={[s.input, s.brief]} />
+          <TextInput value={brief} onChangeText={setBrief} multiline placeholder={ui('مثال: ابعت للوكيل عرض منحة فاينال الجديدة واطلب منه يرشح طلاب قبل آخر الشهر')} placeholderTextColor={colors.faint} style={[s.input, s.brief]} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Chip label="عربي" active={lang === 'ar'} onPress={() => setLang('ar')} />
             <Chip label="English" active={lang === 'en'} onPress={() => setLang('en')} />

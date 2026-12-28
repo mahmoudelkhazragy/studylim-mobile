@@ -3,6 +3,7 @@ import { type MutateOptions, useInfiniteQuery, useMutation, useQuery, useQueryCl
 import { orderWaiting, toWaiting, type WaitingChat } from './replyNow';
 import { useEffect, useRef } from 'react';
 import { useAuth } from './auth';
+import { filterIds, isFiltered, type InboxFilter } from './inboxFilter';
 import { signUrls, supabase } from './supabase';
 import { resolveRecipient } from './media';
 
@@ -125,14 +126,22 @@ export function useMyRepliesToday() {
   });
 }
 
-export function useConversations(tab: InboxTab, audience: InboxAudience, search: string, channel: InboxChannel = 'all') {
+export function useConversations(tab: InboxTab, audience: InboxAudience, search: string, channel: InboxChannel = 'all', filter: InboxFilter = {}) {
   const { userId, inboxScope } = useAuth();
   const restricted = inboxScope !== 'all';
   return useInfiniteQuery({
-    queryKey: ['conversations', tab, audience, search, userId, restricted, channel],
+    queryKey: ['conversations', tab, audience, search, userId, restricted, channel, filter],
     enabled: !!userId,
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
+      if (isFiltered(filter)) {
+        // the server picks and orders the chats; the rows are read here in pages, with the person's own access
+        const ids = (await filterIds(filter, { tab, audience, channel, q: clean(search) })).ids.slice(pageParam, pageParam + PAGE);
+        if (!ids.length) return [];
+        const { data, error } = await supabase.from('inbox_conversations').select(CONV_SELECT).in('id', ids);
+        if (error) throw error;
+        return ((data || []) as unknown as Conversation[]).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+      }
       let q = supabase
         .from('inbox_conversations')
         .select(channel === 'email' ? CONV_SELECT.replace('inbox_channels(channel_type)', 'inbox_channels!inner(channel_type)') : CONV_SELECT)
@@ -447,10 +456,10 @@ export function useCannedResponses() {
     queryKey: ['canned'],
     staleTime: 10 * 60_000,
     queryFn: async () => {
-      const { data } = await supabase.from('inbox_canned_responses').select('id, short_code, content_ar, content_en, category').eq('is_active', true).order('category').limit(400);
-      return ((data || []) as { id: string; short_code: string | null; content_ar: string | null; content_en: string | null; category: string | null }[])
-        .map((r) => ({ id: r.id, title: r.short_code, content: r.content_ar || r.content_en || '', category: r.category }))
-        .filter((r) => r.content);
+      const { data } = await supabase.from('inbox_canned_responses').select('id, short_code, content_ar, content_en, category, audio_url, created_by').eq('is_active', true).order('category').limit(400);
+      return ((data || []) as { id: string; short_code: string | null; content_ar: string | null; content_en: string | null; category: string | null; audio_url: string | null; created_by: string | null }[])
+        .map((r) => ({ id: r.id, title: r.short_code, content: r.content_ar || r.content_en || '', category: r.category, audio: r.audio_url || null, by: r.created_by }))
+        .filter((r) => r.content || r.audio);
     },
   });
 }
@@ -469,7 +478,8 @@ export function useLeads(status: string | null, search: string, owner: LeadOwner
         .is('merged_into', null).is('deleted_at', null)
         .order('created_at', { ascending: false })
         .range(pageParam, pageParam + PAGE - 1);
-      if (status) q = q.eq('status', status);
+      // Lost customers are listed only when asked for: under their own stage, or in a search.
+      if (status) q = q.eq('status', status); else if (!clean(search)) q = q.neq('status', 'lost');
       if (owner === 'mine' && userId) q = q.eq('assigned_to', userId);
       if (owner === 'unassigned') q = q.is('assigned_to', null);
       const term = clean(search);

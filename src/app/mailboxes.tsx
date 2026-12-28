@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import * as Clipboard from 'expo-clipboard';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { Stack } from 'expo-router';
@@ -39,7 +40,7 @@ export default function Mailboxes() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }}>
-      <Stack.Screen options={{ title: 'إيميلات الشركة' }} />
+      <Stack.Screen options={{ title: ui('إيميلات الشركة') }} />
       <Card style={{ gap: 6 }}>
         <T w="bold" size={15}>الإيميلات شغالة جوه الـ CRM والتطبيق تلقائيًا</T>
         <T size={13.5} color={colors.muted}>

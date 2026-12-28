@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import { FlashList } from '@shopify/flash-list';
 import { router, Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -47,7 +48,7 @@ export default function Notifications() {
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{
-        title: 'الإشعارات',
+        title: ui('الإشعارات'),
         headerRight: () => unread ? <Tap onPress={() => markRead.mutate(undefined)} hitSlop={8}><T w="semibold" size={14} color={colors.brand}>قراءة الكل</T></Tap> : null,
       }} />
       <View style={s.filters}>

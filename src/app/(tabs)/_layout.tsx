@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import { router, Tabs } from 'expo-router';
 import { View } from 'react-native';
 import { Icon, T, Tap } from '@/components/ui';
@@ -47,8 +48,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'المحادثات',
-          tabBarLabel: 'الوارد',
+          title: ui('المحادثات'),
+          tabBarLabel: ui('الوارد'),
           tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
           tabBarBadgeStyle: { backgroundColor: colors.whatsapp, fontFamily: fonts.bold, fontSize: 11 },
           tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'chatbubbles' : 'chatbubbles-outline'} color={color as string} size={24} />,
@@ -56,19 +57,19 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="leads"
-        options={{ title: 'العملاء والصفقات', tabBarLabel: 'العملاء', tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'people' : 'people-outline'} color={color as string} size={24} /> }}
+        options={{ title: ui('العملاء والصفقات'), tabBarLabel: ui('العملاء'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'people' : 'people-outline'} color={color as string} size={24} /> }}
       />
       <Tabs.Screen
         name="programs"
-        options={{ title: 'البرامج والجامعات', tabBarLabel: 'البرامج', tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'school' : 'school-outline'} color={color as string} size={24} /> }}
+        options={{ title: ui('البرامج والجامعات'), tabBarLabel: ui('البرامج'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'school' : 'school-outline'} color={color as string} size={24} /> }}
       />
       <Tabs.Screen
         name="tasks"
-        options={{ title: 'المهام', tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'checkbox' : 'checkbox-outline'} color={color as string} size={24} /> }}
+        options={{ title: ui('المهام'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'checkbox' : 'checkbox-outline'} color={color as string} size={24} /> }}
       />
       <Tabs.Screen
         name="account"
-        options={{ title: 'المزيد', tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'grid' : 'grid-outline'} color={color as string} size={23} /> }}
+        options={{ title: ui('المزيد'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'grid' : 'grid-outline'} color={color as string} size={23} /> }}
       />
     </Tabs>
   );

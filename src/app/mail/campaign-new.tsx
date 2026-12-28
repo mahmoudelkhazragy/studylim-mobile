@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import { router, Stack } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -83,7 +84,7 @@ export default function NewCampaign() {
   const o = opts.data;
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Stack.Screen options={{ title: 'حملة إيميل جديدة' }} />
+      <Stack.Screen options={{ title: ui('حملة إيميل جديدة') }} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 14, gap: 14, paddingBottom: 40 }}>
         <View>
           <SectionTitle>١. الجمهور</SectionTitle>
@@ -121,7 +122,7 @@ export default function NewCampaign() {
                   <Chip label="آخر ٣٠ يوم" active={filters.since_days === 30} onPress={() => setF('since_days', 30)} />
                   <Chip label="عملائي بس" active={filters.mine === true} onPress={() => setF('mine', true)} />
                 </View>
-                <TextInput placeholder="تخصص (مثلاً: طب)" placeholderTextColor={colors.faint} style={s.input} onEndEditing={(e) => setF('major', e.nativeEvent.text.trim() || null)} />
+                <TextInput placeholder={ui('تخصص (مثلاً: طب)')} placeholderTextColor={colors.faint} style={s.input} onEndEditing={(e) => setF('major', e.nativeEvent.text.trim() || null)} />
               </>
             )}
             <View style={[s.row, { justifyContent: 'space-between', paddingTop: 4 }]}>
@@ -140,8 +141,8 @@ export default function NewCampaign() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
               {sendable.map((b) => <Chip key={b.id} label={b.email} active={account === b.id} onPress={() => setAccount(b.id)} />)}
             </ScrollView>
-            <TextInput value={name} onChangeText={setName} placeholder="اسم الحملة (داخلي)" placeholderTextColor={colors.faint} style={s.input} />
-            <TextInput value={subject} onChangeText={setSubject} placeholder="موضوع الإيميل" placeholderTextColor={colors.faint} style={s.input} />
+            <TextInput value={name} onChangeText={setName} placeholder={ui('اسم الحملة (داخلي)')} placeholderTextColor={colors.faint} style={s.input} />
+            <TextInput value={subject} onChangeText={setSubject} placeholder={ui('موضوع الإيميل')} placeholderTextColor={colors.faint} style={s.input} />
             <View style={s.row}>
               <Tap style={s.tool} onPress={() => setSheet('ai')}><Icon name="sparkles-outline" size={16} color={colors.brand} /><T size={13} color={colors.brand} w="semibold">اكتب بالـ AI</T></Tap>
               <Tap style={s.tool} onPress={() => setSheet('templates')}><Icon name="albums-outline" size={16} color={colors.brand} /><T size={13} color={colors.brand} w="semibold">قالب</T></Tap>
@@ -174,7 +175,7 @@ export default function NewCampaign() {
 
       <Sheet visible={sheet === 'ai'} onClose={() => setSheet(null)} title="اكتب الحملة بالذكاء الاصطناعي">
         <View style={{ gap: 10 }}>
-          <TextInput value={brief} onChangeText={setBrief} multiline placeholder="مثال: عرض منحة جامعة فاينال لربيع ٢٠٢٧، خصم ٥٠٪ على البكالوريوس، والتقديم مفتوح لحد ١٥ يناير" placeholderTextColor={colors.faint} style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} />
+          <TextInput value={brief} onChangeText={setBrief} multiline placeholder={ui('مثال: عرض منحة جامعة فاينال لربيع ٢٠٢٧، خصم ٥٠٪ على البكالوريوس، والتقديم مفتوح لحد ١٥ يناير')} placeholderTextColor={colors.faint} style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} />
           <View style={s.row}>
             <Chip label="English" active={lang === 'en'} onPress={() => setLang('en')} />
             <Chip label="عربي" active={lang === 'ar'} onPress={() => setLang('ar')} />

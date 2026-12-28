@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +40,7 @@ export default function StaffSearch() {
   const d = r.data;
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: 'بحث شامل' }} />
+      <Stack.Screen options={{ title: ui('بحث شامل') }} />
       <View style={{ padding: 12 }}><SearchBar value={q} onChange={setQ} placeholder="فاينل أسنان، اسم عميل، رقم، وكالة…" /></View>
       {dq.length < 2 ? <Empty icon="search-outline" title="دوّر في البرامج والأسعار والعملاء والوكلاء" hint="مثلا: بيروني طب، أو رقم تليفون" /> : r.isLoading ? <Loading /> : (
         <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">

@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import { isPostgraduate, programScholarship, type Program, type Scholarship } from './catalog';
 import { lang, loc, tv } from './i18n';
 import { WHATSAPP } from './public';
-import { offerLink } from './shared/offerLink';
+import { MAX_IN_LINK, offerLink } from './shared/offerLink';
 import { offerDocument, offerFileName, OFFER_PAGE, type OfferItem, type OfferLang } from './shared/offerSheet';
 
 export interface OfferAgent { name: string; logo?: string | null; phone?: string | null; email?: string | null }
@@ -38,10 +38,12 @@ export async function makeOfferPdf(programs: Program[], scholarships: Scholarshi
   const items = [...programs.map(fromProgram), ...scholarships.map(fromScholarship)];
   const names = new Set(programs.map((p) => loc(p, 'name')));
   const digits = (agent?.phone || '').replace(/\D/g, '');
-  const opens = agent ? (digits.length > 7 ? `https://wa.me/${digits}` : '') : programs.length ? offerLink(programs.map((p) => p.id), lang) : `https://studylim.com/${lang}/scholarships`;
+  // The code that opens the offer online holds a limited number of programmes; a longer offer opens our WhatsApp instead.
+  const online = !agent && programs.length > 0 && programs.length <= MAX_IN_LINK;
+  const opens = agent ? (digits.length > 7 ? `https://wa.me/${digits}` : '') : programs.length > MAX_IN_LINK ? `https://wa.me/${WHATSAPP}` : programs.length ? offerLink(programs.map((p) => p.id), lang) : `https://studylim.com/${lang}/scholarships`;
   const head = { lang: lang as OfferLang, student, subject: names.size === 1 ? [...names][0] : '', kind: programs.length ? 'programs' as const : 'scholarships' as const };
   const html = offerDocument({
-    ...head, items, qr: opens ? qrData(opens) : null, qrOpens: agent ? 'whatsapp' : 'offer',
+    ...head, items, qr: opens ? qrData(opens) : null, qrOpens: agent || (programs.length > 0 && !online) ? 'whatsapp' : 'offer',
     reference: `${agent ? 'AG' : 'SL'}-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`,
     brand: agent ? { name: agent.name, logo: agent.logo?.startsWith('http') ? agent.logo : null, phone: agent.phone, email: agent.email }
       : { name: 'StudyLim', logo: 'https://studylim.com/logo-horizontal.png?v=2', phone: `+${WHATSAPP}`, email: 'info@studylim.com', site: 'studylim.com' },

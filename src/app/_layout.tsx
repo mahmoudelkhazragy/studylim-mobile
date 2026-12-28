@@ -1,3 +1,4 @@
+import { ui } from '@/lib/uiText';
 import '@/lib/i18n';
 import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold, useFonts } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -27,7 +28,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { colors, fonts } from '@/lib/theme';
-import { hasChosenLanguage, lang, setLanguage, t } from '@/lib/i18n';
+import { hasChosenLanguage, lang, phoneLanguageKnown, t } from '@/lib/i18n';
 import { ShareIntentProvider } from 'expo-share-intent';
 import { AppState } from 'react-native';
 import { refreshWidgets } from '@/lib/widgets';
@@ -133,9 +134,8 @@ function Navigator() {
 
   useEffect(() => {
     if (!ready || !fontsLoaded) return;
-    // The team works in Arabic; visitors pick their language once on first launch.
-    if (session && role === 'staff' && lang !== 'ar') { setLanguage('ar'); return; }
-    if (!session && !hasChosenLanguage()) setTimeout(() => router.push({ pathname: '/language', params: { welcome: '1' } }), 50);
+    // The app starts in the phone's language, for the team too. Only somebody whose language we do not have is asked.
+    if (!session && !phoneLanguageKnown() && !hasChosenLanguage()) setTimeout(() => router.push({ pathname: '/language', params: { welcome: '1' } }), 50);
   }, [ready, fontsLoaded, session, role]);
 
   if (!ready || !fontsLoaded) return null;
@@ -158,44 +158,44 @@ function Navigator() {
       <Stack.Protected guard={isStaff}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[id]" options={{ title: '' }} />
-        <Stack.Screen name="lead/[id]" options={{ title: t('العميل') }} />
-        <Stack.Screen name="lead/new" options={{ title: t('عميل جديد'), presentation: 'modal' }} />
-        <Stack.Screen name="conversation/[id]" options={{ title: t('تفاصيل المحادثة') }} />
-        <Stack.Screen name="offer/[conversationId]" options={{ title: t('عرض برامج') }} />
-        <Stack.Screen name="deal/[id]" options={{ title: t('الصفقة') }} />
-        <Stack.Screen name="notifications" options={{ title: t('الإشعارات') }} />
-        <Stack.Screen name="convert/[leadId]" options={{ title: t('تحويل لطلب') }} />
-        <Stack.Screen name="advisor" options={{ title: 'وضع المستشار' }} />
-        <Stack.Screen name="stats" options={{ title: t('أدائي') }} />
-        <Stack.Screen name="team" options={{ title: t('متابعة الفريق') }} />
-        <Stack.Screen name="staff-search" options={{ title: 'بحث شامل' }} />
-        <Stack.Screen name="bot-learning" options={{ title: 'تعليم البوت' }} />
-        <Stack.Screen name="agents/index" options={{ title: 'الوكلاء' }} />
-        <Stack.Screen name="agents/[id]" options={{ title: 'الوكيل' }} />
-        <Stack.Screen name="agents/students" options={{ title: 'طلاب الوكلاء' }} />
-        <Stack.Screen name="agents/student/[id]" options={{ title: 'الطالب' }} />
-        <Stack.Screen name="agents/application/[id]" options={{ title: 'الطلب' }} />
-        <Stack.Screen name="agents/edit" options={{ title: 'وكيل جديد', presentation: 'modal' }} />
-        <Stack.Screen name="agents/campaign" options={{ title: 'رسالة جماعية للوكلاء' }} />
-        <Stack.Screen name="agents/inbox" options={{ title: 'محادثات الوكلاء' }} />
-        <Stack.Screen name="mail/index" options={{ title: 'الإيميل' }} />
-        <Stack.Screen name="mail/compose" options={{ title: 'إيميل جديد', presentation: 'modal' }} />
-        <Stack.Screen name="mail/thread/[id]" options={{ title: 'الإيميل' }} />
-        <Stack.Screen name="mail/campaigns" options={{ title: 'حملات الإيميل' }} />
-        <Stack.Screen name="mail/campaign-new" options={{ title: 'حملة إيميل جديدة' }} />
-        <Stack.Screen name="mail/campaign/[id]" options={{ title: 'الحملة' }} />
-        <Stack.Screen name="mailboxes" options={{ title: 'إيميلات الشركة' }} />
-        <Stack.Screen name="agents/offer" options={{ title: 'إرسال عرض للوكيل' }} />
+        <Stack.Screen name="lead/[id]" options={{ title: ui(t('العميل')) }} />
+        <Stack.Screen name="lead/new" options={{ title: ui(t('عميل جديد')), presentation: 'modal' }} />
+        <Stack.Screen name="conversation/[id]" options={{ title: ui(t('تفاصيل المحادثة')) }} />
+        <Stack.Screen name="offer/[conversationId]" options={{ title: ui(t('عرض برامج')) }} />
+        <Stack.Screen name="deal/[id]" options={{ title: ui(t('الصفقة')) }} />
+        <Stack.Screen name="notifications" options={{ title: ui(t('الإشعارات')) }} />
+        <Stack.Screen name="convert/[leadId]" options={{ title: ui(t('تحويل لطلب')) }} />
+        <Stack.Screen name="advisor" options={{ title: ui('وضع المستشار') }} />
+        <Stack.Screen name="stats" options={{ title: ui(t('أدائي')) }} />
+        <Stack.Screen name="team" options={{ title: ui(t('متابعة الفريق')) }} />
+        <Stack.Screen name="staff-search" options={{ title: ui('بحث شامل') }} />
+        <Stack.Screen name="bot-learning" options={{ title: ui('تعليم البوت') }} />
+        <Stack.Screen name="agents/index" options={{ title: ui('الوكلاء') }} />
+        <Stack.Screen name="agents/[id]" options={{ title: ui('الوكيل') }} />
+        <Stack.Screen name="agents/students" options={{ title: ui('طلاب الوكلاء') }} />
+        <Stack.Screen name="agents/student/[id]" options={{ title: ui('الطالب') }} />
+        <Stack.Screen name="agents/application/[id]" options={{ title: ui('الطلب') }} />
+        <Stack.Screen name="agents/edit" options={{ title: ui('وكيل جديد'), presentation: 'modal' }} />
+        <Stack.Screen name="agents/campaign" options={{ title: ui('رسالة جماعية للوكلاء') }} />
+        <Stack.Screen name="agents/inbox" options={{ title: ui('محادثات الوكلاء') }} />
+        <Stack.Screen name="mail/index" options={{ title: ui('الإيميل') }} />
+        <Stack.Screen name="mail/compose" options={{ title: ui('إيميل جديد'), presentation: 'modal' }} />
+        <Stack.Screen name="mail/thread/[id]" options={{ title: ui('الإيميل') }} />
+        <Stack.Screen name="mail/campaigns" options={{ title: ui('حملات الإيميل') }} />
+        <Stack.Screen name="mail/campaign-new" options={{ title: ui('حملة إيميل جديدة') }} />
+        <Stack.Screen name="mail/campaign/[id]" options={{ title: ui('الحملة') }} />
+        <Stack.Screen name="mailboxes" options={{ title: ui('إيميلات الشركة') }} />
+        <Stack.Screen name="agents/offer" options={{ title: ui('إرسال عرض للوكيل') }} />
       </Stack.Protected>
       <Stack.Protected guard={isAgent}>
         <Stack.Screen name="(agent)" options={{ headerShown: false }} />
         <Stack.Screen name="agent" options={{ headerShown: false }} />
-        <Stack.Screen name="agent-student/new" options={{ title: t('تسجيل طالب'), presentation: 'modal' }} />
-        <Stack.Screen name="agent-student/[id]" options={{ title: t('الطالب') }} />
-        <Stack.Screen name="agent-app/[id]" options={{ title: t('الطلب') }} />
-        <Stack.Screen name="agent-team" options={{ title: t('فريقي') }} />
-        <Stack.Screen name="agent-contract" options={{ title: t('العقود') }} />
-        <Stack.Screen name="agent-poster" options={{ title: t('بوستر للسوشيال') }} />
+        <Stack.Screen name="agent-student/new" options={{ title: ui(t('تسجيل طالب')), presentation: 'modal' }} />
+        <Stack.Screen name="agent-student/[id]" options={{ title: ui(t('الطالب')) }} />
+        <Stack.Screen name="agent-app/[id]" options={{ title: ui(t('الطلب')) }} />
+        <Stack.Screen name="agent-team" options={{ title: ui(t('فريقي')) }} />
+        <Stack.Screen name="agent-contract" options={{ title: ui(t('العقود')) }} />
+        <Stack.Screen name="agent-poster" options={{ title: ui(t('بوستر للسوشيال')) }} />
       </Stack.Protected>
       <Stack.Protected guard={!isStaff && !isAgent}>
         <Stack.Screen name="(public)" options={{ headerShown: false }} />
@@ -204,20 +204,20 @@ function Navigator() {
         <Stack.Screen name="login" options={{ headerShown: false, presentation: 'modal' }} />
       </Stack.Protected>
       {/* Shared by everyone */}
-      <Stack.Screen name="program/[id]" options={{ title: t('البرنامج') }} />
-      <Stack.Screen name="university/[id]" options={{ title: t('الجامعة') }} />
+      <Stack.Screen name="program/[id]" options={{ title: ui(t('البرنامج')) }} />
+      <Stack.Screen name="university/[id]" options={{ title: ui(t('الجامعة')) }} />
       <Stack.Screen name="article/[slug]" options={{ title: '' }} />
       <Stack.Screen name="webview" options={{ title: 'StudyLim' }} />
-      <Stack.Screen name="scholarship/[id]" options={{ title: t('المنحة') }} />
-      <Stack.Screen name="apply" options={{ title: t('التقديم') }} />
-      <Stack.Screen name="contact" options={{ title: t('تواصل معنا') }} />
-      <Stack.Screen name="about" options={{ title: t('من نحن') }} />
-      <Stack.Screen name="language" options={{ title: t('اللغة'), gestureEnabled: true }} />
-      <Stack.Screen name="saved" options={{ title: t('محفوظاتي') }} />
-      <Stack.Screen name="compare" options={{ title: t('مقارنة البرامج') }} />
-      <Stack.Screen name="search" options={{ title: t('بحث') }} />
-      <Stack.Screen name="become-agent" options={{ title: t('اشتغل معانا كوكيل') }} />
-      <Stack.Screen name="share-target" options={{ title: t('حفظ الملف في StudyLim') }} />
+      <Stack.Screen name="scholarship/[id]" options={{ title: ui(t('المنحة')) }} />
+      <Stack.Screen name="apply" options={{ title: ui(t('التقديم')) }} />
+      <Stack.Screen name="contact" options={{ title: ui(t('تواصل معنا')) }} />
+      <Stack.Screen name="about" options={{ title: ui(t('من نحن')) }} />
+      <Stack.Screen name="language" options={{ title: ui(t('اللغة')), gestureEnabled: true }} />
+      <Stack.Screen name="saved" options={{ title: ui(t('محفوظاتي')) }} />
+      <Stack.Screen name="compare" options={{ title: ui(t('مقارنة البرامج')) }} />
+      <Stack.Screen name="search" options={{ title: ui(t('بحث')) }} />
+      <Stack.Screen name="become-agent" options={{ title: ui(t('اشتغل معانا كوكيل')) }} />
+      <Stack.Screen name="share-target" options={{ title: ui(t('حفظ الملف في StudyLim')) }} />
     </Stack>
   );
 }

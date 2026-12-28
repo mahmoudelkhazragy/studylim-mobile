@@ -5,11 +5,12 @@ import type { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { colors, fonts, radius } from '@/lib/theme';
 import { initials } from '@/lib/format';
+import { ui, uiNode } from '@/lib/uiText';
 
 type Weight = 'regular' | 'medium' | 'semibold' | 'bold';
 
-export function T({ w = 'regular', size = 15, color = colors.text, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
-  return <Text {...rest} style={[{ fontFamily: fonts[w], fontSize: size, color, lineHeight: Math.round(size * 1.5), textAlign: 'auto' }, style]} />;
+export function T({ w = 'regular', size = 15, color = colors.text, style, raw, children, ...rest }: TextProps & { w?: Weight; size?: number; color?: string; raw?: boolean }) {
+  return <Text {...rest} style={[{ fontFamily: fonts[w], fontSize: size, color, lineHeight: Math.round(size * 1.5), textAlign: 'auto' }, style]}>{raw ? children : uiNode(children)}</Text>;
 }
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -73,7 +74,7 @@ export function SearchBar({ value, onChange, placeholder, onFocus, onBlur, onSub
       <TextInput
         value={value}
         onChangeText={onChange}
-        placeholder={placeholder}
+        placeholder={ui(placeholder)}
         placeholderTextColor={colors.faint}
         style={[s.searchInput, { fontFamily: fonts.regular }]}
         returnKeyType="search"

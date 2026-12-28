@@ -11,6 +11,9 @@ import { listTime } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { useConversations, useInboxSignals, useQuickConversationAction, type Conversation, type InboxAudience, type InboxChannel, type InboxSignal, type InboxTab } from '@/lib/queries';
 import { colors } from '@/lib/theme';
+import { ui } from '@/lib/uiText';
+import { InboxFilterSheet } from '@/components/InboxFilters';
+import { filterCount, isFiltered, type InboxFilter } from '@/lib/inboxFilter';
 import { Alert } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Icon } from '@/components/ui';
@@ -36,8 +39,8 @@ function Waiting({ since }: { since: string }) {
 function preview(c: Conversation) {
   const p = (c.last_message_preview || '').trim();
   if (!p) return '…';
-  if (/^\[(voice|audio|رسالة صوتية)/i.test(p) || p === '[رسالة صوتية]') return '🎤 رسالة صوتية';
-  if (/^\[(image|صورة)/i.test(p)) return '📷 صورة';
+  if (/^\[(voice|audio|رسالة صوتية)/i.test(p) || p === '[رسالة صوتية]') return ui('🎤 رسالة صوتية');
+  if (/^\[(image|صورة)/i.test(p)) return ui('📷 صورة');
   return p.replace(/\s+/g, ' ');
 }
 
@@ -51,11 +54,11 @@ const Row = memo(function Row({ c, me, onOpen, onMore, selected, sig }: { c: Con
       <Avatar name={name} size={52} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={s.line}>
-          <T w={unread ? 'bold' : 'semibold'} size={16} numberOfLines={1} style={{ flex: 1 }}>{name}</T>
+          <T raw w={unread ? 'bold' : 'semibold'} size={16} numberOfLines={1} style={{ flex: 1 }}>{ui(name)}</T>
           <T size={12} color={unread ? colors.whatsapp : colors.faint} w={unread ? 'semibold' : 'regular'}>{listTime(c.last_message_at)}</T>
         </View>
         <View style={s.line}>
-          <T size={14} color={unread ? colors.text : colors.muted} numberOfLines={1} style={{ flex: 1 }}>{preview(c)}</T>
+          <T size={14} color={unread ? colors.text : colors.muted} raw numberOfLines={1} style={{ flex: 1 }}>{preview(c)}</T>
           {unread ? <UnreadDot count={c.unread_count} /> : null}
         </View>
         <View style={[s.line, { gap: 6, marginTop: 2 }]}>
@@ -81,7 +84,10 @@ export default function Inbox() {
   const [search, setSearch] = useState('');
   const deferred = useDeferredValue(search);
   const [channel, setChannel] = useState<InboxChannel>('all');
-  const q = useConversations(tab, audience, deferred, channel);
+  const [filter, setFilter] = useState<InboxFilter>({});
+  const [filterOpen, setFilterOpen] = useState(false);
+  const nFilters = filterCount(filter);
+  const q = useConversations(tab, audience, deferred, channel, filter);
   // The spinner shows only for a pull by hand; live updates refresh the list quietly in the background.
   const [pulling, setPulling] = useState(false);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
@@ -102,7 +108,13 @@ export default function Inbox() {
   const list = (
     <View style={{ flex: 1 }}>
       <View style={s.head}>
-        <SearchBar value={search} onChange={setSearch} placeholder="ابحث بالاسم أو الرقم أو نص الرسالة" />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ flex: 1 }}><SearchBar value={search} onChange={setSearch} placeholder="ابحث بالاسم أو الرقم أو نص الرسالة" /></View>
+          <Tap onPress={() => setFilterOpen(true)} style={[s.filter, isFiltered(filter) && { backgroundColor: colors.brand, borderColor: colors.brand }]} accessibilityLabel="فلترة">
+            <Icon name="options-outline" size={21} color={isFiltered(filter) ? '#fff' : colors.brand} />
+            {nFilters ? <View style={s.filterN}><T w="bold" size={11} style={{ lineHeight: 15 }} color="#0F2A33">{nFilters}</T></View> : null}
+          </Tap>
+        </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
           {tabs.map((t) => <Chip key={t.key} label={t.label} active={tab === t.key} onPress={() => setTab(t.key)} />)}
           <View style={{ width: 1, backgroundColor: colors.border, marginHorizontal: 4 }} />
@@ -135,10 +147,11 @@ export default function Inbox() {
           ListFooterComponent={q.isFetchingNextPage ? <Loading /> : <View style={{ height: 24 }} />}
           ListEmptyComponent={q.isError
             ? <Empty icon="cloud-offline-outline" title="تعذر تحميل المحادثات" hint="اسحب للأسفل للمحاولة مرة أخرى" />
-            : <Empty icon="chatbubbles-outline" title={search ? 'لا توجد نتائج' : 'لا توجد محادثات هنا'} hint={tab === 'unread' ? 'كل الرسائل مقروءة 👌' : tab === 'waiting' ? 'مفيش حد مستني رد من آخر ١٤ يوم' : tab === 'hot' ? 'مفيش عملاء جديين مستنيين دلوقتي' : undefined} />}
+            : <Empty icon="chatbubbles-outline" title={search || nFilters ? 'لا توجد نتائج' : 'لا توجد محادثات هنا'} hint={tab === 'unread' ? 'كل الرسائل مقروءة 👌' : tab === 'waiting' ? 'مفيش حد مستني رد من آخر ١٤ يوم' : tab === 'hot' ? 'مفيش عملاء جديين مستنيين دلوقتي' : undefined} />}
           keyboardDismissMode="on-drag"
         />
       )}
+      <InboxFilterSheet visible={filterOpen} value={filter} scope={{ tab, audience, channel, q: deferred }} onClose={() => setFilterOpen(false)} onApply={setFilter} />
       <ActionSheet
         visible={!!more}
         onClose={() => setMore(null)}
@@ -163,6 +176,8 @@ export default function Inbox() {
 }
 
 const s = StyleSheet.create({
+  filter: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  filterN: { position: 'absolute', top: -5, end: -5, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDCA15' },
   advisor: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginVertical: 10, paddingHorizontal: 16, minHeight: 48, borderRadius: 12, backgroundColor: colors.brand },
   head: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, gap: 10, backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   row: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.card, alignItems: 'center' },

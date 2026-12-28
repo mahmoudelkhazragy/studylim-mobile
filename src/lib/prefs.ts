@@ -1,11 +1,12 @@
 import { File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
+import type { InboxFilter } from './inboxFilter';
 
 /**
  * Device settings read synchronously at launch (before any screen or style is built),
  * so the language, layout direction and colours are right from the first frame.
  */
-export interface Prefs { lang?: string; theme?: 'light' | 'dark' | 'system'; chosenLang?: boolean }
+export interface Prefs { lang?: string; theme?: 'light' | 'dark' | 'system'; chosenLang?: boolean; inboxFilters?: { name: string; filter: InboxFilter }[] }
 
 const KEY = 'studylim.prefs';
 let cache: Prefs | null = null;
