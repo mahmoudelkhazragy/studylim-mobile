@@ -1,11 +1,12 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Linking, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { QrCode } from '@/components/QrCode';
 import { Button, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { money, referralLink, statementHtml, useAgentHome, useReferrals, useRequestPayout, useWallet } from '@/lib/agentPortal';
+import { money, referralLink, statementHtml, useAgencyLogo, useAgentHome, useReferrals, useRequestPayout, useUploadAgencyLogo, useWallet } from '@/lib/agentPortal';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { useAuth } from '@/lib/auth';
@@ -41,6 +42,16 @@ export default function AgentAccount() {
   const w = wallet.data;
   const cur = home.data?.money.currency || 'USD';
 
+  const logo = useAgencyLogo(a?.logo);
+  const upload = useUploadAgencyLogo(a?.id);
+  const pickLogo = async () => {
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, base64: true });
+    const f = r.canceled ? null : r.assets[0];
+    if (!f?.base64) return;
+    if (f.base64.length > 2_800_000) { Alert.alert(t('شعار الوكالة'), t('الصورة كبيرة. اختار صورة أصغر من 2 ميجا.')); return; }
+    upload.mutate({ base64: f.base64, mime: f.mimeType === 'image/png' ? 'image/png' : 'image/jpeg' }, { onError: (e) => Alert.alert(t('شعار الوكالة'), e instanceof Error ? e.message : '') });
+  };
+
   const share = async () => {
     if (!link) return;
     track('agent_referral_share', { lang }, 'agent-account');
@@ -52,9 +63,15 @@ export default function AgentAccount() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={() => { home.refetch(); wallet.refetch(); refs.refetch(); }} />}>
-      <Card style={{ gap: 4 }}>
-        <T w="bold" size={18}>{a?.company || a?.name || '…'}</T>
-        <T size={13} color={colors.muted}>{[a?.code, a?.tier ? t('مستوى {0}', a.tier.name) : null, email].filter(Boolean).join(' · ')}</T>
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Tap onPress={pickLogo} disabled={upload.isPending || home.data?.is_owner === false} accessibilityLabel={t('شعار الوكالة')} style={s.logo}>
+          {upload.isPending ? <ActivityIndicator color={colors.brand} /> : logo.data ? <Image source={{ uri: logo.data }} style={{ width: 64, height: 64 }} resizeMode="contain" /> : <Icon name="image-outline" size={26} color={colors.brand} />}
+        </Tap>
+        <View style={{ flex: 1, gap: 4 }}>
+          <T w="bold" size={18}>{a?.company || a?.name || '…'}</T>
+          <T size={13} color={colors.muted}>{[a?.code, a?.tier ? t('مستوى {0}', a.tier.name) : null, email].filter(Boolean).join(' · ')}</T>
+          {home.data?.is_owner !== false ? <T size={12.5} color={colors.brand} onPress={pickLogo}>{a?.logo ? t('غيّر الشعار') : t('ضيف شعار وكالتك')}</T> : null}
+        </View>
       </Card>
 
       {home.data?.is_owner !== false ? <>
@@ -139,6 +156,7 @@ export default function AgentAccount() {
 }
 
 const s = StyleSheet.create({
+  logo: { width: 72, height: 72, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#fff' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, height: 52, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });

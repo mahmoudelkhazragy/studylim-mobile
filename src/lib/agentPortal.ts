@@ -52,6 +52,46 @@ export function useAgentHome() {
   });
 }
 
+/** The agency's own logo lives in its private folder; documents and posters need an address that opens. */
+export async function agencyLogoUrl(logo: string | null | undefined): Promise<string | null> {
+  if (!logo) return null;
+  if (/^https?:/.test(logo)) return logo;
+  const { data } = await supabase.storage.from('agent-documents').createSignedUrl(logo, 3600);
+  return data?.signedUrl || null;
+}
+export function useAgencyLogo(logo: string | null | undefined) {
+  return useQuery({ queryKey: ['agency-logo', logo], enabled: !!logo, staleTime: 30 * 60_000, queryFn: () => agencyLogoUrl(logo) });
+}
+export function useUploadAgencyLogo(agentId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (img: { base64: string; mime: string }) => {
+      if (!agentId) throw new Error('agent');
+      const bytes = Uint8Array.from(atob(img.base64), (c) => c.charCodeAt(0));
+      // A new name every time, so no phone keeps showing the old picture.
+      const path = `${agentId}/logo-${Date.now()}.${img.mime.includes('png') ? 'png' : 'jpg'}`;
+      const { error } = await supabase.storage.from('agent-documents').upload(path, bytes, { contentType: img.mime, upsert: false });
+      if (error) throw error;
+      const { data, error: e2 } = await supabase.from('agents').update({ logo_url: path }).eq('id', agentId).select('id');
+      if (e2) throw e2;
+      if (!data?.length) throw new Error(t('صاحب الوكالة بس هو اللي يقدر يغيّر الشعار'));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-home'] }),
+  });
+}
+
+/** What a new agency still has to do, in order. Null when everything is done. */
+export function firstSteps(d: { logo: string | null; students: number; applications: number; signed: boolean; canSign: boolean }) {
+  const steps = [
+    { key: 'logo' as const, done: !!d.logo },
+    ...(d.canSign || d.signed ? [{ key: 'contract' as const, done: d.signed }] : []),
+    { key: 'student' as const, done: d.students > 0 },
+    { key: 'application' as const, done: d.applications > 0 },
+  ];
+  const next = steps.find((x) => !x.done)?.key;
+  return next ? { steps, next, count: steps.filter((x) => x.done).length } : null;
+}
+
 export interface StudentRow { id: string; name: string; nationality: string | null; phone: string | null; created_at: string; apps: number; stage: string | null; at: string }
 export function useMyStudents(search: string) {
   return useQuery({

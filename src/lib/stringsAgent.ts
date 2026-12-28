@@ -1,5 +1,15 @@
 // Agency app translations: [en, tr, ru, fa]. Turkmen and Uzbek fall back to English.
 export const AGENT_RAW: Record<string, [string, string, string, string]> = {
+  "ابدأ من هنا": ["Start here", "Buradan başlayın", "Начните здесь", "از اینجا شروع کنید"],
+  "{0} من {1}": ["{0} of {1}", "{0} / {1}", "{0} из {1}", "{0} از {1}"],
+  "ضيف شعار وكالتك": ["Add your agency logo", "Acente logonuzu ekleyin", "Добавьте логотип агентства", "لوگوی آژانس را اضافه کنید"],
+  "بيظهر على عروض الأسعار والبوسترات اللي بتبعتها لطلابك.": ["It appears on the offers and posters you send your students.", "Öğrencilerinize gönderdiğiniz tekliflerde ve posterlerde görünür.", "Он появится на предложениях и постерах для ваших студентов.", "روی پیشنهادها و پوسترهایی که برای دانشجویان می‌فرستید دیده می‌شود."],
+  "قدّم لطالبك على برنامج": ["Apply to a programme for your student", "Öğrenciniz için bir programa başvurun", "Подайте заявку за студента", "برای دانشجوی خود درخواست دهید"],
+  "افتح الطالب واختار البرامج اللي تناسبه.": ["Open the student and pick the programmes that suit them.", "Öğrenciyi açın ve ona uygun programları seçin.", "Откройте студента и выберите подходящие программы.", "دانشجو را باز کنید و رشته‌های مناسب را انتخاب کنید."],
+  "شعار الوكالة": ["Agency logo", "Acente logosu", "Логотип агентства", "لوگوی آژانس"],
+  "غيّر الشعار": ["Change logo", "Logoyu değiştir", "Сменить логотип", "تغییر لوگو"],
+  "الصورة كبيرة. اختار صورة أصغر من 2 ميجا.": ["The picture is too big. Choose one under 2 MB.", "Resim çok büyük. 2 MB'tan küçük bir resim seçin.", "Изображение слишком большое. Выберите меньше 2 МБ.", "تصویر بزرگ است. تصویری کمتر از ۲ مگابایت انتخاب کنید."],
+  "صاحب الوكالة بس هو اللي يقدر يغيّر الشعار": ["Only the agency owner can change the logo", "Logoyu yalnızca acente sahibi değiştirebilir", "Логотип может менять только владелец агентства", "فقط مالک آژانس می‌تواند لوگو را تغییر دهد"],
   "طلابي": ["My students", "Öğrencilerim", "Мои студенты", "دانشجویان من"],
   "تعذر تحميل البيانات": ["Couldn't load data", "Veriler yüklenemedi", "Не удалось загрузить данные", "بارگیری داده‌ها ناموفق بود"],
   "اسحب لتحت وحاول تاني": ["Pull down to try again", "Tekrar denemek için aşağı çekin", "Потяните вниз, чтобы повторить", "برای تلاش دوباره به پایین بکشید"],

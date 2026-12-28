@@ -12,6 +12,7 @@ import { Sheet } from './Sheet';
 import { Avatar, Badge, Button, Chip, Empty, Icon, Loading, SearchBar, T, Tap } from './ui';
 import { money, usePrograms, type ProgramFilters, useScholarships, useUniversities, useCountries, type Program, type Scholarship, type University } from '@/lib/catalog';
 import type { AgentHome } from '@/lib/agentPortal';
+import { agencyLogoUrl } from '@/lib/agentPortal';
 import { useAuth } from '@/lib/auth';
 import { contactName } from '@/lib/crm';
 import { makeOfferPdf } from '@/lib/offerPdf';
@@ -71,9 +72,9 @@ function BasketBar({ staff, basket, count, allOn, canAll, onSelectAll, onDone }:
   const [pickConv, setPickConv] = useState(false);
   const { role } = useAuth();
   const qc = useQueryClient();
-  const pdf = (student?: string) => {
+  const pdf = async (student?: string) => {
     const me = role === 'agent' ? qc.getQueryData<AgentHome>(['agent-home'])?.agent : null;
-    return makeOfferPdf(basket.programs, basket.scholarships, student, role === 'agent' ? { name: me?.company || me?.name || '', logo: me?.logo, phone: me?.phone, email: me?.email } : null);
+    return makeOfferPdf(basket.programs, basket.scholarships, student, role === 'agent' ? { name: me?.company || me?.name || '', logo: await agencyLogoUrl(me?.logo), phone: me?.phone, email: me?.email } : null);
   };
   const share = async () => {
     setBusy('share');
