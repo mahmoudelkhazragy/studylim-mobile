@@ -1,5 +1,12 @@
 // Agency app translations: [en, tr, ru, fa, tk, uz].
 export const AGENT_RAW: Record<string, [string, string, string, string, string, string]> = {
+  "مسودة": ["Draft", "Taslak", "Черновик", "پیش‌نویس", "Garalama", "Qoralama"],
+  "مستنيين المستندات": ["Waiting for documents", "Belgeler bekleniyor", "Ждём документы", "در انتظار مدارک", "Resminamalara garaşylýar", "Hujjatlar kutilmoqda"],
+  "بنراجع الورق": ["Checking the papers", "Belgeler inceleniyor", "Проверяем документы", "مدارک در حال بررسی", "Resminamalar barlanýar", "Hujjatlar tekshirilmoqda"],
+  "جاهز للإرسال للجامعة": ["Ready to send to the university", "Üniversiteye gönderilmeye hazır", "Готово к отправке в университет", "آماده ارسال به دانشگاه", "Uniwersitete ibermäge taýýar", "Universitetga yuborishga tayyor"],
+  "اتطلب الصرف": ["Payout requested", "Ödeme talep edildi", "Выплата запрошена", "درخواست پرداخت شد", "Töleg soraldy", "To‘lov so‘raldi"],
+  "محتاج نسخة تانية": ["Needs a new copy", "Yeni kopya gerekli", "Нужна новая копия", "نسخه جدید لازم است", "Täze nusga gerek", "Yangi nusxa kerak"],
+  "الطلبات ما اتعملتش": ["The applications were not created", "Başvurular oluşturulamadı", "Заявки не созданы", "درخواست‌ها ثبت نشد", "Arzalar döredilmedi", "Arizalar yaratilmadi"],
   "النسب دي عامة. برجاء مراجعة العقد والنسب المكتوبة فيه لزيادة التأكيد.": ["These are general rates. Please check your contract and the rates in it to be sure.", "Bunlar genel oranlardır. Emin olmak için lütfen sözleşmenizi ve içindeki oranları kontrol edin.", "Это общие ставки. Пожалуйста, проверьте договор и ставки в нём.", "این‌ها نرخ‌های عمومی است. لطفاً برای اطمینان قرارداد و نرخ‌های آن را بررسی کنید.", "Bular umumy göterimler. Anyk bilmek üçin şertnamaňyzy we ondaky göterimleri barlaň.", "Bular umumiy foizlar. Aniq bilish uchun shartnomangiz va undagi foizlarni tekshiring."],
   "كام هكسب؟": ["How much will I earn?", "Ne kadar kazanırım?", "Сколько я заработаю?", "چقدر درآمد دارم؟", "Näçe gazanaryn?", "Qancha ishlab topaman?"],
   "حوالي {0} عن كل سنة مدفوعة": ["About {0} for each paid year", "Ödenen her yıl için yaklaşık {0}", "Около {0} за каждый оплаченный год", "حدود {0} برای هر سال پرداخت‌شده", "Her tölenen ýyl üçin takmynan {0}", "Har bir to‘langan yil uchun taxminan {0}"],
