@@ -7,7 +7,7 @@ import { Icon, T, Tap } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/lib/theme';
-import { t } from '@/lib/i18n';
+import { siteLang, t } from '@/lib/i18n';
 
 const STORAGE_KEY = 'sb-api-auth-token';
 
@@ -16,10 +16,12 @@ export default function AgentPortal() {
   const { signOut, fullName } = useAuth();
   const [inject, setInject] = useState<string | null>(null);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      const s = data.session ? JSON.stringify(data.session) : '';
-      setInject(`try{localStorage.setItem('language','ar');localStorage.setItem('${STORAGE_KEY}', ${JSON.stringify(s)});}catch(e){};true;`);
-    });
+    // A fresh session: with an old one the website renewed it on its own, and the app was signed out later.
+    (async () => {
+      const session = (await supabase.auth.refreshSession()).data.session ?? (await supabase.auth.getSession()).data.session;
+      const s = session ? JSON.stringify(session) : '';
+      setInject(`try{localStorage.setItem('language','${siteLang}');localStorage.setItem('${STORAGE_KEY}', ${JSON.stringify(s)});}catch(e){};true;`);
+    })();
   }, []);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }} edges={['top', 'bottom']}>
@@ -32,7 +34,7 @@ export default function AgentPortal() {
       </View>
       {inject === null ? <ActivityIndicator style={{ marginTop: 40 }} color={colors.brand} /> : (
         <WebView
-          source={{ uri: 'https://studylim.com/agency' }}
+          source={{ uri: `https://studylim.com/${siteLang}/agency` }}
           injectedJavaScriptBeforeContentLoaded={inject}
           sharedCookiesEnabled
           onShouldStartLoadWithRequest={(req: { url: string }) => {

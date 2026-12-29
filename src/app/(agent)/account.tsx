@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Image, Linking, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { QrCode } from '@/components/QrCode';
 import { Button, Card, Chip, Icon, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { money, officeUrl, referralLink, statementHtml, useAgencyLogo, useAgentHome, useReferrals, useRequestPayout, useUploadAgencyLogo, useWallet } from '@/lib/agentPortal';
+import { MONEY_STATUS, money, officeUrl, referralLink, statementHtml, useAgencyLogo, useAgentHome, useReferrals, useRequestPayout, useUploadAgencyLogo, useWallet } from '@/lib/agentPortal';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { useAuth } from '@/lib/auth';
@@ -16,8 +16,6 @@ import { pushSelfTest } from '@/lib/push';
 import { track } from '@/lib/analytics';
 import { colors, radius } from '@/lib/theme';
 import { chevron, isAr, isRTL, t } from '@/lib/i18n';
-
-const C_STATUS: Record<string, string> = { pending: t('قيد المراجعة'), approved: t('معتمدة'), due: t('مستحقة'), eligible: t('مستحقة'), paid: t('اتصرفت'), cancelled: t('ملغية'), rejected: t('مرفوضة'), completed: t('اتصرفت') };
 
 function Item({ icon, label, onPress, color }: { icon: IconName; label: string; onPress: () => void; color?: string }) {
   return (
@@ -87,19 +85,19 @@ export default function AgentAccount() {
           <View key={c.id} style={s.row}>
             <View style={{ flex: 1 }}>
               <T size={14}>{c.student || t('عمولة')}</T>
-              <T size={11.5} color={colors.faint}>{C_STATUS[c.status] || c.status}{c.due ? ` · ${dayLabel(c.due)}` : ''}</T>
+              <T size={11.5} color={colors.faint}>{MONEY_STATUS[c.status] || c.status}{c.due ? ` · ${dayLabel(c.due)}` : ''}</T>
             </View>
             <T w="semibold">{money(c.amount, c.currency)}</T>
           </View>
         ))}
         {(w?.payouts || []).slice(0, 10).map((p) => (
           <View key={p.id} style={s.row}>
-            <Icon name="arrow-down-circle-outline" size={20} color={colors.success} />
+            <Icon name={['paid', 'completed'].includes(p.status) ? 'arrow-down-circle-outline' : 'time-outline'} size={20} color={['paid', 'completed'].includes(p.status) ? colors.success : colors.warning} />
             <View style={{ flex: 1 }}>
               <T size={14}>{t('تحويل')}{p.ref ? ` ${p.ref}` : ''}</T>
-              <T size={11.5} color={colors.faint}>{C_STATUS[p.status] || p.status}{p.date ? ` · ${dayLabel(p.date)}` : ''}</T>
+              <T size={11.5} color={colors.faint}>{MONEY_STATUS[p.status] || p.status}{p.date ? ` · ${dayLabel(p.date)}` : ''}</T>
             </View>
-            <T w="semibold" color={colors.success}>{money(p.amount, p.currency)}</T>
+            <T w="semibold" color={['paid', 'completed'].includes(p.status) ? colors.success : colors.text}>{money(p.amount, p.currency)}</T>
           </View>
         ))}
         {!w?.commissions.length && !w?.payouts.length ? <T size={13} color={colors.muted} style={{ padding: 14 }}>{t('العمولة بتظهر هنا أول ما الطالب يدفع ويتأكد التسجيل.')}</T> : null}

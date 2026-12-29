@@ -9,6 +9,10 @@ import { siteLang, t } from './i18n';
 
 export const STAGES: Record<string, { label: string; tone: 'info' | 'warn' | 'good' | 'bad' | 'muted'; step: number }> = {
   submitted: { label: t('استلمنا الطلب'), tone: 'info', step: 1 },
+  draft: { label: t('مسودة'), tone: 'muted', step: 1 },
+  docs_pending: { label: t('مستنيين المستندات'), tone: 'warn', step: 1 },
+  ready_for_review: { label: t('بنراجع الورق'), tone: 'info', step: 1 },
+  ready_for_submission: { label: t('جاهز للإرسال للجامعة'), tone: 'info', step: 1 },
   submitted_to_university: { label: t('اتبعت للجامعة'), tone: 'info', step: 2 },
   under_university_review: { label: t('الجامعة بتراجعه'), tone: 'info', step: 3 },
   missing_documents: { label: t('مستندات ناقصة'), tone: 'warn', step: 2 },
@@ -24,7 +28,7 @@ export const STAGES: Record<string, { label: string; tone: 'info' | 'warn' | 'go
 };
 export const stageOf = (s?: string | null) => (s && STAGES[s]) || { label: s ? s.replace(/_/g, ' ') : t('بدون طلب'), tone: 'muted' as const, step: 0 };
 export const JOURNEY = ['submitted', 'submitted_to_university', 'under_university_review', 'conditional_acceptance', 'payment_confirmed', 'final_acceptance', 'registration'];
-const JOURNEY_ALIAS: Record<string, string> = { waiting_confirmation: 'conditional_acceptance', payment_pending: 'conditional_acceptance', accepted: 'final_acceptance', enrolled: 'registration' };
+const JOURNEY_ALIAS: Record<string, string> = { draft: 'submitted', docs_pending: 'submitted', ready_for_review: 'submitted', ready_for_submission: 'submitted', waiting_confirmation: 'conditional_acceptance', payment_pending: 'conditional_acceptance', accepted: 'final_acceptance', enrolled: 'registration' };
 /** Where a stage stands on the line the agency sees; stages without a dot of their own count as the last dot passed. */
 export const journeyIndex = (stage: string) => JOURNEY.indexOf(JOURNEY_ALIAS[stage] || stage);
 
@@ -167,6 +171,14 @@ export function useMyApplication(id: string) {
       return { ...(data as AppDetail), letters: rows.filter((r) => r.is_current !== false).map((r) => ({ id: r.id, type: r.doc_type, name: r.file_name, path: r.file_url, at: r.created_at })) };
     },
   });
+}
+
+/** One of the student's papers, to look at again after sending it. */
+export async function studentPaperUrl(id: string): Promise<string> {
+  const { data } = await supabase.from('student_documents').select('file_url').eq('id', id).maybeSingle();
+  const address = (data as { file_url?: string } | null)?.file_url;
+  if (!address) throw new Error(t('تعذر فتح الملف'));
+  return agencyFileUrl(address);
 }
 
 /** Opens a file the agency may see: its own folder directly, letters uploaded by our team through the server's check. */
@@ -352,6 +364,9 @@ export function useUploadDoc(agentId: string | undefined, studentId: string) {
   });
 }
 
+/** States of commissions and payouts, on the wallet and on the statement. */
+export const MONEY_STATUS: Record<string, string> = { requested: t('اتطلب الصرف'), pending: t('قيد المراجعة'), approved: t('معتمدة'), due: t('مستحقة'), eligible: t('مستحقة'), paid: t('اتصرفت'), completed: t('اتصرفت'), cancelled: t('ملغية'), rejected: t('مرفوضة') };
+
 export const money = (n: number | null | undefined, cur?: string | null) =>
   `${Math.round(Number(n || 0)).toLocaleString('en-US')} ${cur || 'USD'}`;
 
@@ -459,9 +474,9 @@ export function statementHtml(agency: { name: string; code: string | null }, w: 
     <div class="muted">${esc(agency.name)}${agency.code ? ` · ${esc(agency.code)}` : ''} · ${new Date().toISOString().slice(0, 10)}</div>
     <h2>${esc(t('عمولة'))}</h2>
     <table><tr><th>${esc(t('الطالب'))}</th><th>${esc(t('الحالة'))}</th><th>${esc(t('التاريخ'))}</th><th>${esc(t('المبلغ'))}</th></tr>
-    ${w.commissions.map((c) => row([c.student || '', c.status, d(c.paid || c.due || c.at), money(c.amount, c.currency)])).join('') || row([t('مفيش'), '', '', ''])}</table>
+    ${w.commissions.map((c) => row([c.student || '', MONEY_STATUS[c.status] || c.status, d(c.paid || c.due || c.at), money(c.amount, c.currency)])).join('') || row([t('مفيش'), '', '', ''])}</table>
     <h2>${esc(t('تحويل'))}</h2>
     <table><tr><th>${esc(t('المرجع'))}</th><th>${esc(t('الحالة'))}</th><th>${esc(t('التاريخ'))}</th><th>${esc(t('المبلغ'))}</th></tr>
-    ${w.payouts.map((p) => row([p.ref || '', p.status, d(p.date || p.at), money(p.amount, p.currency)])).join('') || row([t('مفيش'), '', '', ''])}</table>
+    ${w.payouts.map((p) => row([p.ref || '', MONEY_STATUS[p.status] || p.status, d(p.date || p.at), money(p.amount, p.currency)])).join('') || row([t('مفيش'), '', '', ''])}</table>
     <div class="muted">İNGAZ DANIŞMANLIK İÇ VE DIŞ TİCARET LTD. ŞTİ. · studylim.com</div></body></html>`;
 }

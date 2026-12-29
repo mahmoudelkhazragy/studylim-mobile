@@ -1,12 +1,13 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { BestPrograms } from '@/components/BestPrograms';
 import { ProgramPicker, StageBadge } from '@/components/AgentBits';
 import { ActionSheet } from '@/components/Sheet';
 import { Avatar, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
-import { DOC_TYPES, money, useAddApplications, useAgentHome, useFollowLink, useMyStudent, useUploadDoc, type ProgramHit } from '@/lib/agentPortal';
+import { DOC_TYPES, money, studentPaperUrl, useAddApplications, useAgentHome, useFollowLink, useMyStudent, useUploadDoc, type ProgramHit } from '@/lib/agentPortal';
 import { track } from '@/lib/analytics';
 import { dayLabel, digitsOnly } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
@@ -14,7 +15,7 @@ import { t } from '@/lib/i18n';
 
 const DOC_LABEL: Record<string, string> = Object.fromEntries(DOC_TYPES.map((d) => [d.value, d.label]).concat([['conditional_acceptance', t('القبول المشروط')], ['final_acceptance', t('قبول نهائي')], ['photo', t('صورة شخصية')], ['certificate', t('شهادة الثانوية / التخرج')]]));
 const DOC_STATUS: Record<string, { label: string; color: string }> = {
-  approved: { label: t('مقبول'), color: colors.success }, rejected: { label: t('مرفوض'), color: colors.danger }, pending: { label: t('قيد المراجعة'), color: colors.warning },
+  needs_replacement: { label: t('محتاج نسخة تانية'), color: colors.danger }, approved: { label: t('مقبول'), color: colors.success }, rejected: { label: t('مرفوض'), color: colors.danger }, pending: { label: t('قيد المراجعة'), color: colors.warning },
 };
 
 export default function AgentStudentScreen() {
@@ -94,14 +95,14 @@ export default function AgentStudentScreen() {
         {d.documents.length ? d.documents.map((doc) => {
           const stt = DOC_STATUS[doc.status || 'pending'] || DOC_STATUS.pending;
           return (
-            <View key={doc.id} style={s.doc}>
+            <Tap key={doc.id} style={s.doc} onPress={() => { studentPaperUrl(doc.id).then((u) => WebBrowser.openBrowserAsync(u)).catch((e) => Alert.alert(t('تعذر فتح الملف'), e instanceof Error ? e.message : '')); }}>
               <Icon name="document-text-outline" size={20} color={colors.brand} />
               <View style={{ flex: 1 }}>
                 <T size={14}>{DOC_LABEL[doc.type] || doc.type}</T>
                 {doc.note ? <T size={12} color={colors.danger}>{doc.note}</T> : <T size={11.5} color={colors.faint} numberOfLines={1}>{doc.name}</T>}
               </View>
               <T size={12} w="medium" color={stt.color}>{stt.label}</T>
-            </View>
+            </Tap>
           );
         }) : <T color={colors.muted} style={{ padding: 14 }}>{t('مفيش مستندات مرفوعة.')}</T>}
       </Card>
