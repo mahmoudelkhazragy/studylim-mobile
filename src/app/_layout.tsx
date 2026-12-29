@@ -12,6 +12,7 @@ import { Platform, View } from 'react-native';
 import { AppLockProvider } from '@/components/AppLock';
 import { Icon, T, Tap } from '@/components/ui';
 import { reportError } from '@/lib/errors';
+import { agencyPlace } from '@/lib/agencyPlace';
 import { registerPush, routeFromData } from '@/lib/push';
 import { saveActivity } from '@/lib/crmQueries';
 import { saveLeadStatus, saveTaskDone, sendText, type SendTextVars } from '@/lib/queries';
@@ -130,7 +131,7 @@ function Navigator() {
   useEffect(() => {
     const data = lastResponse?.notification.request.content.data as Record<string, unknown> | undefined;
     if (lastResponse && role === 'staff') routeFromData(data);
-    if (lastResponse && role === 'agent' && typeof data?.application_id === 'string') router.push(`/agent-app/${data.application_id}`);
+    if (lastResponse && role === 'agent') router.push(agencyPlace(data));
   }, [lastResponse, role]);
 
   useEffect(() => {
@@ -204,6 +205,7 @@ function Navigator() {
         <Stack.Screen name="agent-app/[id]" options={{ title: ui(t('الطلب')) }} />
         <Stack.Screen name="agent-team" options={{ title: ui(t('فريقي')) }} />
         <Stack.Screen name="agent-contract" options={{ title: ui(t('العقود')) }} />
+        <Stack.Screen name="agent-news" options={{ title: ui(t('الإشعارات')) }} />
         <Stack.Screen name="agent-poster" options={{ title: ui(t('بوستر للسوشيال')) }} />
       </Stack.Protected>
       <Stack.Protected guard={!isStaff && !isAgent}>

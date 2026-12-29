@@ -69,7 +69,7 @@ export default function AgentAccount() {
         </Tap>
         <View style={{ flex: 1, gap: 4 }}>
           <T w="bold" size={18}>{a?.company || a?.name || '…'}</T>
-          <T size={13} color={colors.muted}>{[a?.code, a?.tier ? t('مستوى {0}', a.tier.name) : null, email].filter(Boolean).join(' · ')}</T>
+          <T size={13} color={colors.muted}>{[a?.code, a?.tier ? t('مستوى {0}', isAr ? a.tier.name : a.tier.name_en || a.tier.name) : null, email].filter(Boolean).join(' · ')}</T>
           {home.data?.is_owner !== false ? <Button title={a?.logo ? t('غيّر الصورة أو الشعار') : t('ضيف صورة أو شعار')} icon="camera-outline" variant="soft" loading={upload.isPending} onPress={pickLogo} style={{ alignSelf: 'flex-start', marginTop: 4 }} /> : null}
         </View>
       </Card>

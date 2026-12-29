@@ -1,5 +1,7 @@
 // Agency app translations: [en, tr, ru, fa, tk, uz].
 export const AGENT_RAW: Record<string, [string, string, string, string, string, string]> = {
+  "قراءة الكل": ["Mark all as read", "Tümünü okundu say", "Прочитать все", "خواندن همه", "Hemmesini okalan et", "Barchasini o‘qilgan qilish"],
+  "لا توجد إشعارات": ["No notifications", "Bildirim yok", "Уведомлений нет", "اعلانی نیست", "Bildiriş ýok", "Bildirishnoma yo‘q"],
   "مسودة": ["Draft", "Taslak", "Черновик", "پیش‌نویس", "Garalama", "Qoralama"],
   "مستنيين المستندات": ["Waiting for documents", "Belgeler bekleniyor", "Ждём документы", "در انتظار مدارک", "Resminamalara garaşylýar", "Hujjatlar kutilmoqda"],
   "بنراجع الورق": ["Checking the papers", "Belgeler inceleniyor", "Проверяем документы", "مدارک در حال بررسی", "Resminamalar barlanýar", "Hujjatlar tekshirilmoqda"],
