@@ -263,6 +263,28 @@ export function useStaffAppMessage(id: string) {
   });
 }
 
+export interface Commission { id: string; status: string; agent_payable_amount: number | null; currency: string | null; notes: string | null }
+/** The agency's commission on one application; empty for whoever may not see money. */
+export function useAppCommission(id: string) {
+  return useQuery({
+    queryKey: ['agency-app', id, 'commission'], enabled: !!id,
+    queryFn: async () => {
+      const { data } = await supabase.from('agent_commissions').select('id,status,agent_payable_amount,currency,notes').eq('application_id', id).order('created_at', { ascending: false }).limit(1);
+      return ((data || [])[0] ?? null) as Commission | null;
+    },
+  });
+}
+export function useDecideCommission() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (v: { id: string; approve: boolean; amount: number | null }) => {
+      const { error } = await supabase.rpc('app_commission_decide', { p_id: v.id, p_approve: v.approve, p_amount: v.amount });
+      if (error) throw new Error(/forbidden/.test(error.message) ? 'حسابك معندوش صلاحية للتعديل ده.' : error.message);
+    },
+    onSuccess: refresh,
+  });
+}
+
 const LETTER_FROM: Record<string, string[]> = {
   conditional_acceptance: ['submitted', 'submitted_to_university', 'under_university_review', 'missing_documents'],
   final_acceptance: ['submitted', 'submitted_to_university', 'under_university_review', 'missing_documents', 'conditional_acceptance', 'waiting_confirmation', 'payment_pending', 'payment_confirmed'],
