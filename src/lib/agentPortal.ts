@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { File } from 'expo-file-system';
 import { supabase } from './supabase';
 import { track } from './analytics';
@@ -41,15 +41,18 @@ export interface AgentHome {
 }
 export interface AppBrief { id: string; student: string; stage: string; at: string; note?: string | null; program: string | null; university: string | null }
 
+const loadAgentHome = async () => {
+  const { data, error } = await supabase.rpc('app_agent_home');
+  if (error) throw error;
+  return data as AgentHome;
+};
 export function useAgentHome() {
-  return useQuery({
-    queryKey: ['agent-home'],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('app_agent_home');
-      if (error) throw error;
-      return data as AgentHome;
-    },
-  });
+  return useQuery({ queryKey: ['agent-home'], queryFn: loadAgentHome });
+}
+/** Whose name, logo and phone an agency's own offer carries. Never ours: without the agency's details there is no file. */
+export async function agencyBrand(qc: QueryClient) {
+  const { agent } = await qc.fetchQuery({ queryKey: ['agent-home'], queryFn: loadAgentHome, staleTime: 5 * 60_000 });
+  return { name: agent.company || agent.name, logo: await agencyLogoUrl(agent.logo), phone: agent.phone, email: agent.email };
 }
 
 /** The agency's own logo lives in its private folder; documents and posters need an address that opens. */

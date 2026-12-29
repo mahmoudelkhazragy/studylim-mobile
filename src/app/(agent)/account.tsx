@@ -47,10 +47,10 @@ export default function AgentAccount() {
   const logo = useAgencyLogo(a?.logo);
   const upload = useUploadAgencyLogo(a?.id);
   const pickLogo = async () => {
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, base64: true });
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.5, allowsEditing: true, aspect: [1, 1], base64: true });
     const f = r.canceled ? null : r.assets[0];
     if (!f?.base64) return;
-    if (f.base64.length > 2_800_000) { Alert.alert(t('شعار الوكالة'), t('الصورة كبيرة. اختار صورة أصغر من 2 ميجا.')); return; }
+    if (f.base64.length > 7_000_000) { Alert.alert(t('شعار الوكالة'), t('الصورة كبيرة. اختار صورة أصغر من 5 ميجا.')); return; }
     upload.mutate({ base64: f.base64, mime: f.mimeType === 'image/png' ? 'image/png' : 'image/jpeg' }, { onError: (e) => Alert.alert(t('شعار الوكالة'), e instanceof Error ? e.message : '') });
   };
 
@@ -72,7 +72,7 @@ export default function AgentAccount() {
         <View style={{ flex: 1, gap: 4 }}>
           <T w="bold" size={18}>{a?.company || a?.name || '…'}</T>
           <T size={13} color={colors.muted}>{[a?.code, a?.tier ? t('مستوى {0}', a.tier.name) : null, email].filter(Boolean).join(' · ')}</T>
-          {home.data?.is_owner !== false ? <T size={12.5} color={colors.brand} onPress={pickLogo}>{a?.logo ? t('غيّر الشعار') : t('ضيف شعار وكالتك')}</T> : null}
+          {home.data?.is_owner !== false ? <Button title={a?.logo ? t('غيّر الصورة أو الشعار') : t('ضيف صورة أو شعار')} icon="camera-outline" variant="soft" loading={upload.isPending} onPress={pickLogo} style={{ alignSelf: 'flex-start', marginTop: 4 }} /> : null}
         </View>
       </Card>
 

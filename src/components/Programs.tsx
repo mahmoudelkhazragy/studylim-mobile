@@ -2,7 +2,7 @@ import type React from 'react';
 import { Picture } from './Picture';
 import { memo, useMemo, useRef, useState } from 'react';
 import { Linking, StyleSheet, TextInput, View } from 'react-native';
-import { DEGREES, LANGUAGES, money, PRICE_CAPS, programScholarship, scholarshipTerms, useCountries, useSearchLists, useTaxonomy, useUniversities, type Program, type ProgramFilters, type Topic, type TopicOption, type University } from '@/lib/catalog';
+import { DEGREES, feeLabel, LANGUAGES, money, PRICE_CAPS, programScholarship, scholarshipTerms, useCountries, useSearchLists, useTaxonomy, useUniversities, type Program, type ProgramFilters, type Topic, type TopicOption, type University } from '@/lib/catalog';
 import { useAuth } from '@/lib/auth';
 import { waLink } from '@/lib/public';
 import { Sheet } from './Sheet';
@@ -24,6 +24,7 @@ export const ProgramCard = memo(function ProgramCard({ p, selected, onPress, onL
   const price = p.discounted_price || p.price;
   const sch = programScholarship(p);
   const discounted = !!(p.discounted_price && p.price && p.discounted_price < p.price);
+  const fees: [string, number | null][] = [[t('السعر عند الدفع كاش'), p.cash_price], [t('رسوم التأمين (العربون)'), p.deposit_fee], [t('السنة التحضيرية'), p.prep_school_fee]];
   return (
     <Tap onPress={onPress} onLongPress={onLongPress} style={[s.card, selected && { borderColor: colors.brand, backgroundColor: colors.selected }]}>
       <UniLogo url={p.universities?.logo_url} />
@@ -36,12 +37,16 @@ export const ProgramCard = memo(function ProgramCard({ p, selected, onPress, onL
           {p.duration ? <Badge label={t('{0} سنوات', p.duration)} fg={colors.muted} bg={colors.bg} /> : null}
         </View>
         {sch ? <T size={12.5} w="semibold" color={colors.success}>{t('سعر المنحة')}: {scholarshipTerms(sch)}</T> : null}
+        <View style={s.fees}>
+          {fees.map(([label, value]) => (value ? <T key={label} size={12} color={colors.muted}>{label}: <T size={12} w="semibold">{money(value, p.price_currency)}</T></T> : null))}
+        </View>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 2, minWidth: 64 }}>
         {selected !== undefined ? (
           <Icon name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={selected ? colors.brand : colors.faint} />
         ) : null}
         <T w="bold" size={15} color={colors.brand}>{money(price, p.price_currency)}</T>
+        {price ? <T size={11} color={colors.muted}>{feeLabel(p)}</T> : null}
         {discounted ? <T size={11.5} color={colors.faint} style={{ textDecorationLine: 'line-through' }}>{money(p.price, p.price_currency)}</T> : null}
       </View>
     </Tap>
@@ -193,6 +198,7 @@ const withTopic = (list: Topic[] | undefined, x: Topic): Topic[] => { const now 
 const s = StyleSheet.create({
   card: { flexDirection: 'row', gap: 12, padding: 12, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, alignItems: 'flex-start' },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
+  fees: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 2 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fbtn: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 34, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },

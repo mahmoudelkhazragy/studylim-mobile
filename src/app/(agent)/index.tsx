@@ -1,9 +1,9 @@
 import { router, type Href } from 'expo-router';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { RATE_NOTE } from '@/components/MyCommission';
 import { StageBadge } from '@/components/AgentBits';
 import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { firstSteps, money, useAgentHome, useTierProgress, type AppBrief } from '@/lib/agentPortal';
+import { firstSteps, money, useAgencyLogo, useAgentHome, useTierProgress, type AppBrief } from '@/lib/agentPortal';
 import { isAr } from '@/lib/i18n';
 import { useAgentContracts } from '@/lib/contracts';
 import { dayLabel } from '@/lib/format';
@@ -48,6 +48,7 @@ export default function AgentHomeScreen() {
   const tp = useTierProgress();
   const ct = useAgentContracts();
   const d = q.data;
+  const logo = useAgencyLogo(d?.agent.logo);
   if (q.isLoading) return <Loading />;
   if (!d) return <Empty icon="cloud-offline-outline" title={t('تعذر تحميل البيانات')} hint={q.error instanceof Error ? q.error.message : t('اسحب لتحت وحاول تاني')} />;
   const tier = d.agent.tier;
@@ -56,6 +57,9 @@ export default function AgentHomeScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} />}>
       <View style={s.hero}>
+        <Tap onPress={() => router.push('/(agent)/account')} accessibilityLabel={t('شعار الوكالة')} style={s.logo}>
+          {logo.data ? <Image source={{ uri: logo.data }} style={{ width: 46, height: 46 }} resizeMode="contain" /> : <Icon name="camera-outline" size={22} color={colors.brand} />}
+        </Tap>
         <View style={{ flex: 1, gap: 2 }}>
           <T size={13} color="rgba(255,255,255,0.8)">{t('أهلًا بيك')}</T>
           <T w="bold" size={20} color="#fff" numberOfLines={1}>{d.agent.company || d.agent.name}</T>
@@ -175,6 +179,7 @@ export default function AgentHomeScreen() {
 }
 
 const s = StyleSheet.create({
+  logo: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   hero: { backgroundColor: colors.brand, borderRadius: radius.lg, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   kpi: { flexBasis: '47%', flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
