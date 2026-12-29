@@ -177,7 +177,7 @@ function card(x: OfferItem, o: OfferSheet): string {
   const logo = x.logo ? `<i style="background-color:#fff;background-image:url('${x.logo}')"></i>` : `<i>${esc((x.university.replace(/^(?:جامعة\s+)?(?:ال)?/, "") || "S").slice(0, 1))}</i>`;
   const price = (s: string) => s.replace(/[$€₺£]\s?[\d,]+|RM [\d,]+/g, (v) => ltr(v));
   return `<div class="of-card${c.cells.length ? "" : " of-flat"}"><div class="of-top"><div class="of-uni">${logo}</div><div class="of-what"><div class="of-name${x.name.length > 44 ? " of-long" : ""}">${esc(x.name)}</div>`
-    + `<div class="of-where">${esc([x.university, x.city].filter(Boolean).join(" · "))}</div><div class="of-where">${esc([x.degree, x.language, years].filter(Boolean).join(" · "))}</div></div>`
+    + `<div class="of-where">${esc([x.university, x.city].filter(Boolean).join(" · "))}</div><div class="of-where">${[esc(x.degree || ""), x.language ? `<b>${esc(x.language)}</b>` : "", esc(years)].filter(Boolean).join(" · ")}</div></div>`
     + `<div class="of-main${c.main.grant ? " of-grant" : ""}"><small>${esc(c.main.label)}</small><strong>${ltr(c.main.value)}</strong>${c.main.instead ? `<em>${price(esc(c.main.instead))}</em>` : ""}${c.main.note ? `<em>${esc(c.main.note)}</em>` : ""}</div></div>`
     + (!c.cells.length ? "</div>" : `<div class="of-cells">${c.cells.map((k) => `<div><small>${esc(k.label)}</small><b>${ltr(k.value)}</b></div>`).join("")}</div></div>`);
 }

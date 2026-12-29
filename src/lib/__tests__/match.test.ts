@@ -11,7 +11,7 @@ import { pickBest, yearCommission } from '../match';
 const p = (id: string, uni: string, price: number, more: object = {}) => ({ id, universities: { id: uni }, language: 'إنجليزي', duration: 4, price, discounted_price: null, cash_price: null, price_currency: 'USD', ...more }) as unknown as Program;
 const want = { major: '', degree: 'بكالوريوس', language: null, budget: null, percent: 80 };
 describe('the best programmes for a student', () => {
-  it('gives five, one for each university, in the order they came', () => expect(pickBest([p('1', 'a', 1), p('2', 'a', 1), ...['b', 'c', 'd', 'e', 'f'].map((u) => p(u, u, 1))], want).best.map((f) => f.program.id)).toEqual(['1', 'b', 'c', 'd', 'e']));
+  it('gives eight, one for each university and teaching language, in the order they came', () => expect(pickBest([p('1', 'a', 1), p('2', 'a', 1), p('3', 'a', 1, { language: 'تركي' }), ...['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((u) => p(u, u, 1))], want).best.map((f) => f.program.id)).toEqual(['1', '3', 'b', 'c', 'd', 'e', 'f', 'g']));
   it('stops a bachelor under 60% in Cyprus, not in Turkey, and not a diploma', () => {
     const cy = p('1', 'a', 1, { universities: { id: 'a', country: 'قبرص الشمالية' } });
     expect(pickBest([cy], { ...want, percent: 55 })).toMatchObject({ best: [], blocked: 'grade' });

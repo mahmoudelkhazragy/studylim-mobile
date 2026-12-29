@@ -79,9 +79,8 @@ export function useUploadAgencyLogo(agentId: string | undefined) {
       const path = `${agentId}/logo-${Date.now()}.${img.mime.includes('png') ? 'png' : 'jpg'}`;
       const { error } = await supabase.storage.from('agent-documents').upload(path, bytes, { contentType: img.mime, upsert: false });
       if (error) throw error;
-      const { data, error: e2 } = await supabase.from('agents').update({ logo_url: path }).eq('id', agentId).select('id');
+      const { error: e2 } = await supabase.rpc('agency_update_me', { p: { logo_url: path } });
       if (e2) throw e2;
-      if (!data?.length) throw new Error(t('صاحب الوكالة بس هو اللي يقدر يغيّر الشعار'));
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-home'] }),
   });
