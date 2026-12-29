@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { isRTL, lang, loc, locCols, t, tv } from './i18n';
-import { filterRows, majorPattern, rankPrograms, readSearch, universityFits, universityNames, type MajorSynonym, type RankRow, type SearchLists, type SearchUniversity } from './majorSearch';
+import { findScholarships, majorPattern, rankPrograms, readSearch, universityFits, universityNames, type MajorSynonym, type RankRow, type SearchLists, type SearchUniversity } from './majorSearch';
 import { supabase } from './supabase';
 
 export interface Program {
@@ -54,6 +54,8 @@ export function programScholarship(p: Program): ProgramScholarship | null {
     if (!x || x.is_active === false || !x.discounted_price) continue;
     // An offer written for the programme's own language comes before a general one or one for another language.
     const fit = languageFit(x.language, p.language);
+    // Another teaching language: that price is not this programme's.
+    if (fit === 0) continue;
     if (best && (fit < bestFit || (fit === bestFit && best.price <= x.discounted_price))) continue;
     bestFit = fit;
     const fee = (x.tags || []).map((k) => /^annual_fee:(\d+)$/.exec(k)?.[1]).find(Boolean);
@@ -178,6 +180,15 @@ const logMissed = (typed: string) => {
   }, 2500);
 };
 
+const NAME_COLS = ['name', 'name_en', 'name_tr', 'name_ru', 'name_fa', 'name_tk', 'name_uz'];
+/** A major outside our lists, in any of the seven languages: the departments of the programmes that carry the name. */
+async function departmentsNamed(term: string): Promise<string[]> {
+  const like = majorPattern(term);
+  if (like.length < 5) return [];
+  const { data } = await supabase.from('majors').select('department').eq('status', 'open').or(NAME_COLS.map((c) => `${c}.ilike.${like}`).join(',')).limit(500);
+  return [...new Set((data || []).map((x) => (x as { department: string | null }).department).filter(Boolean) as string[])];
+}
+
 /** The filters and the typed text ("اسنان تركي البيروني") on any query of programmes. Null = nothing can match. */
 async function programQuery(f: ProgramFilters): Promise<((select: string, count?: boolean) => any) | null> {
   const term = clean(f.search);
@@ -195,14 +206,15 @@ async function programQuery(f: ProgramFilters): Promise<((select: string, count?
   }
   if (ids && !(ids as string[]).length) return null;
   const grants = !!f.scholarshipOnly || !!m?.scholarship;
+  const departments = m?.departments.length ? m.departments : m?.major ? await departmentsNamed(m.major) : [];
   return (select, count) => {
     let q = supabase.from('majors').select(grants ? select.replace(/scholarship_programs\(scholarships\(/, 'scholarship_programs!inner(scholarships!inner(') : select, count ? { count: 'exact' } : undefined).eq('status', 'open') as any;
     if (grants) q = q.eq('scholarship_programs.scholarships.is_active', true);
-    if (m?.departments.length && m.departments.length <= MAX_NAMED) q = q.in('department', m.departments);
+    if (departments.length && departments.length <= MAX_NAMED) q = q.in('department', departments);
     else if (m?.major) {
       // A wide word ("هندسة" is in 80 departments) or a major we do not list: look for the words themselves.
       const like = majorPattern(m.major);
-      if (like.length > 3) q = q.or(['name', 'name_en', 'name_tr', 'department', ...(lang !== 'ar' && lang !== 'en' && lang !== 'tr' ? [`name_${lang}`] : [])].map((c) => `${c}.ilike.${like}`).join(','));
+      if (like.length > 3) q = q.or([...NAME_COLS, 'department'].map((c) => `${c}.ilike.${like}`).join(','));
     }
     if (f.degree.length) q = q.in('degree', f.degree); else if (m?.degrees.length) q = q.in('degree', m.degrees);
     if (f.language.length) q = q.in('language', f.language); else if (m?.languages.length) q = q.in('language', m.languages);
@@ -372,19 +384,24 @@ export interface Scholarship {
   original_price: number | null; discounted_price: number | null; currency: string | null; tags?: string[] | null; short_description: string | null; badge_text: string | null; card_image_url?: string | null;
   universities: { id?: string; name: string; name_en?: string | null; cover_image_url?: string | null; logo_url?: string | null } | null;
   university_id?: string | null;
+  /** Departments of the programmes it covers; kept by the database. */
+  departments?: string[] | null;
 }
 
-export const SCH_COLS = `id, title, title_en${locCols('title')}, country, discount_percentage, deadline, degree, language, original_price, discounted_price, currency, tags, short_description, badge_text, card_image_url, university_id, universities(id, slug, name, name_en, name_tr${lang === 'tr' ? '' : locCols('name')}, cover_image_url, logo_url, internal_priority)`;
+export const SCH_COLS = `id, title, title_en${locCols('title')}, country, discount_percentage, deadline, degree, language, original_price, discounted_price, currency, tags, departments, short_description, badge_text, card_image_url, university_id, universities(id, slug, name, name_en, name_tr${lang === 'tr' ? '' : locCols('name')}, cover_image_url, logo_url, internal_priority)`;
 
-/** A scholarship "for all programmes" also answers a major that no scholarship names. */
-export const filterScholarships = (rows: Scholarship[], typed: string): Scholarship[] => filterRows(rows, typed,
-  (x) => [x.title, (x as { title_en?: string | null }).title_en, x.language, x.degree, x.country, ...universityNames(x.universities)], (x) => /جميع|كل /.test(x.title || ''));
+/** By the programmes each scholarship covers, never by its written title: the same answer in every language. */
+export const filterScholarships = (rows: Scholarship[], typed: string, lists: SearchLists): Scholarship[] => findScholarships(rows, typed, lists, (x) => ({
+  universityId: x.university_id || x.universities?.id, language: x.language, degree: x.degree, country: x.country, departments: x.departments,
+  texts: [x.title, (x as { title_en?: string | null }).title_en, x.language, x.degree, x.country, ...universityNames(x.universities)],
+}));
 
 export function useScholarships(search: string) {
+  const lists = useSearchLists(!!search.trim()).data;
   return useQuery({
     queryKey: ['scholarships'],
     staleTime: 10 * 60_000,
-    select: useCallback((rows: Scholarship[]) => (search.trim() ? filterScholarships(rows, search) : rows), [search]),
+    select: useCallback((rows: Scholarship[]) => (search.trim() && lists ? filterScholarships(rows, search, lists) : rows), [search, lists]),
     queryFn: async () => {
       const { data, error } = await supabase.from('scholarships').select(SCH_COLS)
         .eq('is_active', true).order('priority', { ascending: false }).limit(200);

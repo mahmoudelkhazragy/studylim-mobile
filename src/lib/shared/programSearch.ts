@@ -18,7 +18,7 @@ export const normalizeMajor = (text: string): string =>
   (text || '')
     .toLowerCase()
     // Arabic letters first: NFKD would split "أ" into two characters.
-    .replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[أإآٱ]/g, 'ا').replace(/[یې]/g, 'ي').replace(/ک/g, 'ك').replace(/\u200c/g, ' ').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
     .replace(/[\u064B-\u0655\u0670\u0640]/g, '')
     .replace(/[ıİşğçöüâî]/g, (c) => TURKISH[c] ?? c)
     .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -80,7 +80,50 @@ const WANTED: [string, string, string][] = [
   ['اللغة الإنجليزية وآدابها', 'English Language and Literature', 'İngiliz Dili ve Edebiyatı'], ['هندسة الميكاترونكس', 'Mechatronics Engineering', 'Mekatronik Mühendisliği'], ['الهندسة الطبية الحيوية', 'Biomedical Engineering', 'Biyomedikal Mühendisliği'],
   ['فن الطهي وفنون الطهي', 'Culinary Arts', 'Gastronomi'], ['الطب البيطري', 'Veterinary Medicine', 'Veterinerlik'], ['علم الاجتماع', 'Sociology', 'Sosyoloji'],
 ];
-const NAMED: MajorSynonym[] = WANTED.map(([ar, en, tr]) => ({ base_major: ar, synonyms: [en, tr] }));
+/** The same majors in Russian, Persian, Turkmen and Uzbek: whatever language is typed, the same departments answer. */
+const WANTED_OTHER: Record<string, string[]> = {
+  'الطب': ['Медицина', 'پزشکی', 'Lukmançylyk', 'Tibbiyot'],
+  'طب الأسنان': ['Стоматология', 'دندانپزشکی', 'Stomatologiýa', 'Stomatologiya'],
+  'الصيدلة': ['Фармация', 'داروسازی', 'Farmasiýa', 'Farmatsiya'],
+  'التمريض': ['Сестринское дело', 'پرستاری', 'Şepagat uýasy', 'Hamshiralik ishi', 'Медсестринское дело'],
+  'العلاج الطبيعي وإعادة التأهيل': ['Физиотерапия и реабилитация', 'فیزیوتراپی و توانبخشی', 'Fizioterapiýa', 'Fizioterapiya'],
+  'هندسة الحاسوب': ['Компьютерная инженерия', 'مهندسی کامپیوتر', 'Kompýuter inženerligi', 'Kompyuter muhandisligi'],
+  'هندسة البرمجيات': ['Программная инженерия', 'مهندسی نرم افزار', 'Programma üpjünçiligi inženerligi', 'Dasturiy injiniring'],
+  'هندسة الذكاء الاصطناعي': ['Искусственный интеллект', 'هوش مصنوعی', 'Emeli aň', 'Sunʼiy intellekt'],
+  'الهندسة المدنية': ['Гражданское строительство', 'مهندسی عمران', 'Raýat gurluşygy', 'Qurilish muhandisligi'],
+  'الهندسة المعمارية': ['Архитектура', 'معماری', 'Arhitektura', 'Arxitektura'],
+  'الهندسة الكهربائية والإلكترونية': ['Электротехника и электроника', 'مهندسی برق و الکترونیک', 'Elektrik we elektronika inženerligi', 'Elektr va elektronika muhandisligi'],
+  'الهندسة الميكانيكية': ['Машиностроение', 'مهندسی مکانیک', 'Mehanika inženerligi', 'Mexanika muhandisligi'],
+  'الهندسة الصناعية': ['Промышленная инженерия', 'مهندسی صنایع', 'Senagat inženerligi', 'Sanoat muhandisligi'],
+  'إدارة الأعمال': ['Бизнес-администрирование', 'مدیریت بازرگانی', 'Biznes dolandyryşy', 'Biznes boshqaruvi', 'Деловое администрирование', 'مدیریت کسب و کار'],
+  'علم النفس': ['Психология', 'روانشناسی', 'Psihologiýa', 'Psixologiya'],
+  'القانون': ['Юриспруденция', 'حقوق', 'Hukuk', 'Huquqshunoslik'],
+  'العلوم السياسية والعلاقات الدولية': ['Политология и международные отношения', 'علوم سیاسی و روابط بین الملل', 'Syýasy ylymlar we halkara gatnaşyklary', 'Siyosatshunoslik va xalqaro munosabatlar'],
+  'العلاقات الدولية': ['Международные отношения', 'روابط بین الملل', 'Halkara gatnaşyklary', 'Xalqaro munosabatlar'],
+  'التغذية وعلم التغذية': ['Питание и диетология', 'تغذیه و رژیم درمانی', 'Iýmitleniş we dietologiýa', 'Ovqatlanish va dietologiya'],
+  'الاقتصاد': ['Экономика', 'اقتصاد', 'Ykdysadyýet', 'Iqtisodiyot'],
+  'العمارة الداخلية والتصميم البيئي': ['Дизайн интерьера', 'معماری داخلی', 'Içerki arhitektura', 'Interyer dizayni'],
+  'التصميم الجرافيكي': ['Графический дизайн', 'طراحی گرافیک', 'Grafiki dizaýn', 'Grafik dizayn'],
+  'الأمن السيبراني': ['Кибербезопасность', 'امنیت سایبری', 'Kiberhowpsuzlyk', 'Kiberxavfsizlik'],
+  'القبالة': ['Акушерство', 'مامایی', 'Göbekenelik', 'Akusherlik'],
+  'صحة الفم والأسنان': ['Гигиена полости рта', 'بهداشت دهان و دندان', 'Agyz we diş saglygy', 'Ogʻiz va tish salomatligi'],
+  'التخدير': ['Анестезия', 'بیهوشی', 'Anesteziýa', 'Anesteziya'],
+  'تقنيات التصوير الطبي': ['Медицинская визуализация', 'تصویربرداری پزشکی', 'Lukmançylyk şekillendirişi', 'Tibbiy tasvirlash'],
+  'المختبرات الطبية': ['Медицинская лаборатория', 'آزمایشگاه پزشکی', 'Lukmançylyk barlaghanasy', 'Tibbiy laboratoriya'],
+  'الطيران': ['Авиация', 'هوانوردی', 'Awiasiýa', 'Aviatsiya'],
+  'إدارة الطيران': ['Управление авиацией', 'مدیریت هوانوردی', 'Awiasiýa dolandyryşy', 'Aviatsiya boshqaruvi'],
+  'التجارة الدولية والمالية': ['Международная торговля и финансы', 'تجارت بین الملل و مالی', 'Halkara söwda we maliýe', 'Xalqaro savdo va moliya'],
+  'الإعلام الجديد والاتصال': ['Новые медиа и коммуникации', 'رسانه های نوین و ارتباطات', 'Täze media we aragatnaşyk', 'Yangi media va kommunikatsiya'],
+  'العلاقات العامة والإعلان': ['Связи с общественностью и реклама', 'روابط عمومی و تبلیغات', 'Jemgyýetçilik gatnaşyklary we mahabat', 'Jamoatchilik bilan aloqalar va reklama'],
+  'الصحافة': ['Журналистика', 'روزنامه نگاری', 'Žurnalistika', 'Jurnalistika'],
+  'اللغة الإنجليزية وآدابها': ['Английский язык и литература', 'زبان و ادبیات انگلیسی', 'Iňlis dili we edebiýaty', 'Ingliz tili va adabiyoti'],
+  'هندسة الميكاترونكس': ['Мехатроника', 'مهندسی مکاترونیک', 'Mehatronika', 'Mexatronika'],
+  'الهندسة الطبية الحيوية': ['Биомедицинская инженерия', 'مهندسی پزشکی', 'Biomedisina inženerligi', 'Biotibbiyot muhandisligi'],
+  'فن الطهي وفنون الطهي': ['Кулинарное искусство', 'آشپزی', 'Aşpezlik sungaty', 'Oshpazlik sanʼati'],
+  'الطب البيطري': ['Ветеринария', 'دامپزشکی', 'Weterinariýa', 'Veterinariya'],
+  'علم الاجتماع': ['Социология', 'جامعه شناسی', 'Sosiologiýa', 'Sotsiologiya'],
+};
+const NAMED: MajorSynonym[] = WANTED.map(([ar, en, tr]) => ({ base_major: ar, synonyms: [en, tr, ...(WANTED_OTHER[ar] ?? [])] }));
 
 /** A whole field in one phrase. */
 const FIELDS: [string[], string[]][] = [
@@ -130,7 +173,17 @@ const groupsOf = (synonyms: MajorSynonym[]) => {
   return g;
 };
 
-export function findDepartments(term: string, synonyms: MajorSynonym[] | null | undefined, departments: string[]): string[] {
+/** The departments of a wanted major, worked out once per list. */
+const families = new WeakMap<string[], { synonyms: unknown; of: Map<string, string[]> }>();
+const JOINING = new Set(['و', 'we', 'va', 'и', 've', 'and']);
+const bareKeys = new Map<string, string>();
+const bareKey = (text: string): string => {
+  let k = bareKeys.get(text);
+  if (k === undefined) { k = words(text).filter((w) => !FILLER.has(w) && !JOINING.has(w)).join(' '); if (bareKeys.size < 5000) bareKeys.set(text, k); }
+  return k;
+};
+
+export function findDepartments(term: string, synonyms: MajorSynonym[] | null | undefined, departments: string[], alone = false): string[] {
   const typed = words(term).filter((w) => !FILLER.has(w));
   if (typed.length === 0) return [];
   const key = typed.join(' ');
@@ -143,6 +196,18 @@ export function findDepartments(term: string, synonyms: MajorSynonym[] | null | 
   const found = new Set<string>();
   const only = SPOKEN.find((s, i) => s.only && groupsOf(SPOKEN)[i].some((g) => g.join(' ') === key));
   if (only && words(only.base_major).join(' ') !== key) return findDepartments(only.base_major, null, departments);
+  // A name of a major in any language is that major: "Business Administration", "İşletme" and "إدارة الأعمال" give the same
+  // departments, so the same programmes and the same prices.
+  if (!alone) {
+    const wanted = bareKey(term), group = NAMED.find((s) => [s.base_major, ...(s.synonyms ?? [])].some((n) => bareKey(n) === wanted));
+    if (group) {
+      let kept = families.get(departments);
+      if (!kept || kept.synonyms !== synonyms) families.set(departments, (kept = { synonyms, of: new Map() }));
+      let all = kept.of.get(group.base_major);
+      if (!all) kept.of.set(group.base_major, (all = [...new Set([group.base_major, ...(group.synonyms ?? [])].flatMap((n) => findDepartments(n, synonyms, departments, true)))]));
+      return [...all];
+    }
+  }
   // One short word ("طب") means the department itself; its longer namesakes come through the synonym list.
   if (typed.length > 1 || typed[0].length >= 4) allWords(typed, wordHit).forEach((d) => found.add(d));
   else list.filter(({ w }) => w.join(' ') === key).forEach(({ d }) => found.add(d));
@@ -456,6 +521,12 @@ export function readSearch(text: string, lists: SearchLists): SearchMeaning {
 }
 
 const pairs = (s: string) => { const x = ` ${s} `, set = new Set<string>(); for (let i = 0; i < x.length - 1; i++) set.add(x.slice(i, i + 2)); return set; };
+/** All the names of a wanted major in the seven languages, for the name typed in one of them; else the word itself. */
+export const namesOfMajor = (typed: string): string[] => {
+  const k = bareKey(typed), g = NAMED.find((s) => [s.base_major, ...(s.synonyms ?? [])].some((n) => bareKey(n) === k));
+  return g ? [g.base_major, ...(g.synonyms ?? [])] : [typed];
+};
+
 /** The departments whose names look most like the typed words; for "did you mean". `departments` come in order of size. */
 export function closestDepartments(typed: string, departments: string[], n = 4): string[] {
   const q = pairs(majorKey(typed));
@@ -542,6 +613,32 @@ export function filterRows<T>(rows: T[], typed: string, texts: (row: T) => (stri
   const lists = rows.map((r) => textWords(texts(r)));
   const unknown = new Set(q.filter((t) => !lists.some((l) => hits(t, l))));
   return rows.filter((r, i) => q.every((t) => hits(t, lists[i]) || (unknown.has(t) && forAll(r))));
+}
+
+/** What a scholarship is, for the search: facts, never its written title. */
+export interface ScholarshipFacts { universityId?: string | null; language?: string | null; degree?: string | null; country?: string | null; city?: string | null;
+  /** Departments of the programmes it covers (scholarships.departments, kept by the database). */ departments?: string[] | null; texts: (string | null | undefined)[] }
+const TEACHES: [string, RegExp][] = [['إنجليزي', /[إا]نجليزي|english/i], ['تركي', /ترك|turk|türk/i], ['عربي', /عرب|arab/i]];
+/**
+ * The scholarships a typed text asks for. A major is looked up in the programmes each scholarship covers. The titles used to be
+ * searched: they differ from language to language, so "إدارة الأعمال" gave one Aydın scholarship and "Business" another.
+ */
+export function findScholarships<T>(rows: T[], typed: string, lists: SearchLists, facts: (row: T) => ScholarshipFacts): T[] {
+  if (!typed.trim()) return rows;
+  const m = readSearch(typed, lists), majors = new Set(m.departments);
+  const understood = majors.size || m.universityIds.length || m.cities.length || m.country || m.languages.length || m.degrees.length || m.scholarship;
+  // Nothing we know: the words themselves, as the reader sees them.
+  if (!understood || (m.major && !majors.size)) return rows.filter((r) => textFits(facts(r).texts, typed));
+  const places = new Map(lists.universities.map((u) => [u.id, u]));
+  return rows.filter((r) => {
+    const f = facts(r), u = places.get(f.universityId || '');
+    if (m.universityIds.length && !m.universityIds.includes(f.universityId || '')) return false;
+    if (m.cities.length && !m.cities.includes(u?.city || f.city || '')) return false;
+    if (m.country && u?.country_slug !== m.country) return false;
+    if (m.degrees.length && f.degree && !m.degrees.includes(f.degree)) return false;
+    if (m.languages.length && f.language && !m.languages.some((l) => (TEACHES.find(([k]) => k === l)?.[1] ?? new RegExp(l)).test(f.language!))) return false;
+    return !majors.size || !!f.departments?.some((d) => majors.has(d));
+  });
 }
 
 // The team's list of names (ai_major_synonyms) also holds universities, degrees and words such as "أرخص". None of them is a

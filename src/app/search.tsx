@@ -26,7 +26,7 @@ export default function Search() {
     queryFn: async () => {
       const like = `%${term}%`;
       // Majors, universities and scholarships are found in any spelling, and in one text: "اسنان تركي البيروني".
-      const named = readSearch(term, await loadSearchLists()).universityIds;
+      const lists = await loadSearchLists(), named = readSearch(term, lists).universityIds;
       const [p, u, sc, a] = await Promise.all([
         findPrograms({ ...EMPTY_FILTERS, search: term }, 0, 12),
         named.length ? supabase.from('universities').select(UNI_COLS).in('id', named) : supabase.from('universities').select(UNI_COLS).or(`name.ilike.${like},name_en.ilike.${like},city.ilike.${like}`).limit(8),
@@ -36,7 +36,7 @@ export default function Search() {
       return {
         programs: p,
         universities: (u.data || []) as unknown as University[],
-        scholarships: filterScholarships((sc.data || []) as unknown as Scholarship[], term).slice(0, 6),
+        scholarships: filterScholarships((sc.data || []) as unknown as Scholarship[], term, lists).slice(0, 6),
         articles: (a.data || []) as unknown as Article[],
       };
     },
