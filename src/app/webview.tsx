@@ -10,7 +10,7 @@ import { lang } from '@/lib/i18n';
 import { APP_CHROME } from '@/lib/webchrome';
 
 const ALLOWED = /^https:\/\/(www\.)?studylim\.com(\/|$)/;
-const STORAGE_KEY = 'sb-ozipyhqaehqwobeorqjd-auth-token';
+const STORAGE_KEY = 'sb-api-auth-token';
 
 
 
