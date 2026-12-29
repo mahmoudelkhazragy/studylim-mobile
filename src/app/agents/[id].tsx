@@ -3,7 +3,7 @@ import { ui } from '@/lib/uiText';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Sheet } from '@/components/Sheet';
 import { Timeline } from '@/components/Timeline';
@@ -102,6 +102,8 @@ function LoginSection({ d }: { d: AgentDetail }) {
   const create = useCreateAgentLogin(d.agent.id);
   const toggle = useToggleAgentLogin(d.agent.id);
   const [email, setEmail] = useState(d.agent.email || '');
+  // The e-mail typed on the edit screen shows here too, without typing it again.
+  useEffect(() => { if (d.agent.email) setEmail(d.agent.email); }, [d.agent.email]);
   const logins = d.login || [];
   const invite = useAgentInvite(d.agent.id);
   const openWa = useOpenAgentWhatsApp(d.agent.id);
@@ -121,6 +123,7 @@ function LoginSection({ d }: { d: AgentDetail }) {
   const doCreate = () => create.mutate({ email: email.trim(), full_name: d.agent.contact_person || d.agent.name }, {
     onSuccess: (r) => {
       ok();
+      if (r.kept_password) { Alert.alert('الدخول اتفتح ✅', 'الوكيل يدخل دلوقتي بإيميله وكلمة المرور بتاعته.'); return; }
       Alert.alert('اتعمل حساب الدخول', `الإيميل: ${r.email}\nكلمة مرور مؤقتة: ${r.temp_password}\n\nالوكيل هيغيّرها أول ما يدخل. ابعتهاله بنفسك، ومش هتظهر تاني.`, [
         { text: 'نسخ البيانات', onPress: () => Clipboard.setStringAsync(`studylim.com/agency\n${r.email}\n${r.temp_password}`).catch(() => undefined) },
         { text: 'تمام' },
@@ -153,7 +156,13 @@ function LoginSection({ d }: { d: AgentDetail }) {
             ) : null}
           </View>
         ))}
-        {!logins.length && d.can_create_login ? (
+        {!logins.length && d.can_create_login && d.has_registered && d.agent.email ? (
+          <>
+            <T size={13} color={colors.muted}>الوكيل ده مسجّل عندنا بالإيميل ده. وافق عليه ويدخل بكلمة المرور بتاعته.</T>
+            <T raw w="semibold" size={14} style={{ writingDirection: 'ltr' }}>{d.agent.email}</T>
+            <Button title="وافق وافتح له الدخول" icon="checkmark-circle-outline" loading={create.isPending} onPress={doCreate} />
+          </>
+        ) : !logins.length && d.can_create_login ? (
           <>
             <T size={13} color={colors.muted}>الوكيل ملوش حساب دخول. الدعوة بتفتح محادثته برسالة جاهزة فيها لينك، يختار منه إيميله وكلمة المرور. مش بتتبعت غير لما تضغط إرسال.</T>
             <Button title="دعوة بلينك على واتساب" icon="logo-whatsapp" loading={invite.isPending || openWa.isPending} onPress={doInvite} />
@@ -327,7 +336,7 @@ export default function AgentScreen() {
           <View style={s.actions}>
             {a.whatsapp || wa ? <Action icon="logo-whatsapp" label="واتساب" color={colors.whatsapp} onPress={openWhatsApp} /> : null}
             {a.whatsapp ? <Action icon="call-outline" label="اتصال" onPress={() => Linking.openURL(`tel:+${a.whatsapp}`).catch(() => undefined)} /> : null}
-            {a.email ? <Action icon="mail-outline" label="إيميل" onPress={() => Linking.openURL(`mailto:${a.email}`).catch(() => undefined)} /> : null}
+            {a.email ? <Action icon="mail-outline" label="إيميل" onPress={() => router.push({ pathname: '/mail/compose', params: { to: a.email! } })} /> : null}
             <Action icon="pricetags-outline" label="إرسال عرض" onPress={() => router.push({ pathname: '/agents/offer', params: { id: a.id } })} />
           </View>
         </Card>

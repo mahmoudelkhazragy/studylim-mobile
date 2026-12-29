@@ -55,7 +55,8 @@ export default function ProgramDetail() {
   if (isLoading) return <Loading />;
   if (!p) return <Empty icon="school-outline" title={t('البرنامج غير موجود')} />;
 
-  const url = programUrl(p);
+  // An agency shares the programme with its own client: without our website's address.
+  const url = role === 'agent' ? null : programUrl(p);
   const text = `${programLine(p)}${url ? `\n🔗 ${url}` : ''}`;
   const copy = async () => { await Clipboard.setStringAsync(text); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); };
   const sch = programScholarship(p);

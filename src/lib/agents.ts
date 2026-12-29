@@ -29,7 +29,7 @@ export interface AgentDetail {
     tier_id: string | null; tier_name: string | null; owner_id: string | null; owner_name: string | null; created_at: string;
     last_contact_at: string | null; commission_rate: number | null; commission_type: string | null; language: string | null;
     next_follow_up_at: string | null; social_links: Record<string, string> | null; alt_emails: string[] | null; alt_phones: string[] | null;
-    original_name: string | null;
+    original_name: string | null; logo?: string | null;
     enrichment: {
       at: string; confidence: string; applied: string[] | null; evidence: string | null; not_found?: boolean;
       sources: { title: string | null; uri: string }[] | null;
@@ -39,6 +39,8 @@ export interface AgentDetail {
   /** Set while the agency's own application waits for us, or after we refused it. */
   application: { state: 'waiting' | 'rejected'; at: string; has_account: boolean; reason: string | null; message: string | null } | null;
   can_decide?: boolean;
+  /** Someone already registered on StudyLim with the agency's e-mail. */
+  has_registered?: boolean;
   login: { user_id: string; active: boolean; waiting?: boolean; role: string; email: string | null }[] | null;
   stats: { students: number; commissions_total: number; commissions_pending: number };
   students: { id: string; name: string; status: string | null; nationality: string | null; created_at: string }[] | null;
@@ -185,7 +187,7 @@ export function useCreateAgentLogin(id: string) {
   const refresh = useRefreshAgents();
   return useMutation({
     mutationFn: (v: { email: string; full_name: string }) =>
-      callFn<{ success: boolean; email: string; temp_password: string }>('create-agent-user', { agent_id: id, email: v.email, full_name: v.full_name, role: 'owner' }),
+      callFn<{ success: boolean; email: string; temp_password?: string; kept_password?: boolean }>('create-agent-user', { agent_id: id, email: v.email, full_name: v.full_name, role: 'owner' }),
     onSuccess: () => refresh(id),
   });
 }

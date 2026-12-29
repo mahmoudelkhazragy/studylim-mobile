@@ -51,7 +51,7 @@ export default function ScholarshipDetail() {
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title, headerRight: () => (
-        <Tap onPress={() => Share.share({ message: `${scholarshipLine(x)}\n${SITE}/${lang}/scholarships` })} hitSlop={8}><Icon name="share-outline" size={22} color={colors.brand} /></Tap>
+        <Tap onPress={() => Share.share({ message: role === 'agent' ? scholarshipLine(x) : `${scholarshipLine(x)}\n${SITE}/${lang}/scholarships` })} hitSlop={8}><Icon name="share-outline" size={22} color={colors.brand} /></Tap>
       ) }} />
       <ScrollView contentContainerStyle={{ paddingBottom: staff ? 30 : 110 }}>
         <Cover uri={x.card_image_url || x.universities?.cover_image_url} seed={x.id} icon="ribbon" style={{ height: 180 }} overlay>

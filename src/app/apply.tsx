@@ -137,10 +137,11 @@ export default function Apply() {
       }
       if (!deal) { setError(t('تعذر إنشاء الطلب، حاول تاني أو كلّمنا على واتساب.')); return; }
       if (programs.length) {
-        await supabase.rpc('rpc_apply_wizard_set_programs', {
+        const chosen = await supabase.rpc('rpc_apply_wizard_set_programs', {
           p_lead_id: body.lead_id, p_deal_id: deal,
           p_programs: programs.map((p) => ({ programId: p.id, universityId: p.university_id || p.universities?.id, programName: p.name, universityName: p.universities?.name })),
         });
+        if (chosen.error) throw chosen.error;
       }
       setIds({ lead: body.lead_id, deal });
       setStep(2);
