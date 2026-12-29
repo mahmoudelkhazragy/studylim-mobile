@@ -3,9 +3,9 @@ import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
 // Same project as the website (public anon key; access is enforced by RLS + RBAC).
-export const SUPABASE_URL = 'https://ozipyhqaehqwobeorqjd.supabase.co';
+export const SUPABASE_URL = 'https://api.studylim.com';
 export const SUPABASE_ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96aXB5aHFhZWhxd29iZW9ycWpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxNjcxMzcsImV4cCI6MjA4NDc0MzEzN30.gK8aJltzm_eLwi6zPQDekt9Rg17OzotWX9U9ckHQ6ZE';
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk4NTAxNDgwLCJleHAiOjE5NTYxODE0ODB9.mEOZpmysHzkdooMAbMIaQda-wH44vJwSj0TNlM4Xq7I';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {

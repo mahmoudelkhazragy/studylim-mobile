@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { colors } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 
-const STORAGE_KEY = 'sb-ozipyhqaehqwobeorqjd-auth-token';
+const STORAGE_KEY = 'sb-api-auth-token';
 
 /** Agents get the website's agency portal, already signed in with the same account. */
 export default function AgentPortal() {
@@ -36,7 +36,7 @@ export default function AgentPortal() {
           injectedJavaScriptBeforeContentLoaded={inject}
           sharedCookiesEnabled
           onShouldStartLoadWithRequest={(req: { url: string }) => {
-            if (/^https:\/\/(www\.)?studylim\.com(\/|$)/.test(req.url) || req.url.startsWith('about:') || req.url.startsWith('blob:') || req.url.includes('challenges.cloudflare.com') || req.url.includes('supabase.co')) return true;
+            if (/^https:\/\/(www\.)?studylim\.com(\/|$)/.test(req.url) || req.url.startsWith('about:') || req.url.startsWith('blob:') || req.url.includes('challenges.cloudflare.com') || req.url.startsWith('https://api.studylim.com/')) return true;
             Linking.openURL(req.url).catch(() => undefined);
             return false;
           }}
