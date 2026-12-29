@@ -220,6 +220,33 @@ export function useDecideAgent(id: string) {
   });
 }
 
+/** Who waits for our yes: an agency that applied, or a person who opened an account and asked to be an agent. */
+export interface AgencyRequest { kind: 'agency' | 'account'; id: string; agent_id: string | null; name: string; person: string | null; email: string | null; phone: string | null; country: string | null; at: string }
+export function useAgencyRequests(enabled = true) {
+  return useQuery({
+    queryKey: ['agency-requests'], enabled, staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('app_agency_requests');
+      if (error) throw error;
+      return (data || []) as AgencyRequest[];
+    },
+  });
+}
+export function useAnswerRequest() {
+  const refresh = useRefreshAgents();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { r: AgencyRequest; approve: boolean }) => {
+      const { data, error } = v.r.kind === 'agency'
+        ? await supabase.rpc('app_agent_decide', { p_agent: v.r.id, p_approve: v.approve, p_reason: null })
+        : await supabase.rpc('app_agency_account_decide', { p_user: v.r.id, p_approve: v.approve, p_reason: null });
+      if (error) throw error;
+      return data as { ok: boolean; logins?: number; agent_id?: string };
+    },
+    onSuccess: (_d, v) => { qc.invalidateQueries({ queryKey: ['agency-requests'] }); refresh(v.r.agent_id || ''); },
+  });
+}
+
 export function useToggleAgentLogin(id: string) {
   const refresh = useRefreshAgents();
   return useMutation({

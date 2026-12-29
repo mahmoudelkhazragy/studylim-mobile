@@ -9,7 +9,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { StageBadge } from '@/components/AgentBits';
 import { ActionSheet, Sheet } from '@/components/Sheet';
 import { Button, Card, Chip, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
-import { MISSING_DOCS, openableUrl, STAFF_STAGES, useAgencyApp, useMoveStage, useReceived, useRequestDocs, useStaffAppMessage, useStudentRights, useUploadLetter, type AgencyApp } from '@/lib/agencyStudents';
+import { MISSING_DOCS, openableUrl, STAFF_STAGES, useAgencyApp, useAppCommission, useDecideCommission, useMoveStage, useReceived, useRequestDocs, useStaffAppMessage, useStudentRights, useUploadLetter, type AgencyApp } from '@/lib/agencyStudents';
 import { money, stageOf } from '@/lib/agentPortal';
 import { useStaff } from '@/lib/crmQueries';
 import { dateShort, dayLabel, timeOnly } from '@/lib/format';
@@ -17,6 +17,38 @@ import { colors, fonts, radius } from '@/lib/theme';
 
 const say = (e: unknown) => (e instanceof Error ? e.message : (e as { message?: string } | null)?.message || 'جرّب تاني');
 const ENDS = ['rejected', 'closed'];
+
+const PAY: Record<string, string> = { pending: 'مستنية موافقتك', eligible: 'مستنية موافقتك', approved: 'معتمدة', due: 'معتمدة', paid: 'مدفوعة', cancelled: 'ملغاة' };
+/** What the agency earns on this student: worked out by the system, decided by the manager. */
+function CommissionCard({ id }: { id: string }) {
+  const c = useAppCommission(id).data;
+  const decide = useDecideCommission();
+  const [amount, setAmount] = useState<string | null>(null);
+  if (!c) return null;
+  const open = c.status === 'pending' || c.status === 'eligible';
+  const value = amount === null ? c.agent_payable_amount : Number(amount.replace(/[^\d.]/g, ''));
+  const run = (approve: boolean) => decide.mutate({ id: c.id, approve, amount: approve && amount !== null ? value : null }, { onSuccess: () => { setAmount(null); }, onError: (e) => Alert.alert('تعذر التنفيذ', say(e)) });
+  return (
+    <Card style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Icon name="wallet-outline" size={20} color={colors.gold} />
+        <T w="bold" size={15} style={{ flex: 1 }}>عمولة الوكيل</T>
+        <T w="semibold" size={13} color={open ? colors.warning : c.status === 'cancelled' ? colors.danger : colors.success}>{PAY[c.status] || c.status}</T>
+      </View>
+      <T w="bold" size={22} color={colors.gold}>{money(c.agent_payable_amount, c.currency)}</T>
+      {c.notes ? <T size={12.5} color={colors.muted}>{c.notes}</T> : null}
+      {open ? (
+        <>
+          <TextInput value={amount ?? String(c.agent_payable_amount ?? '')} onChangeText={setAmount} keyboardType="decimal-pad" style={s.input} accessibilityLabel={ui('المبلغ')} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button title="اعتماد" icon="checkmark-circle-outline" style={{ flex: 1 }} loading={decide.isPending} disabled={!value} onPress={() => run(true)} />
+            <Button title="إلغاء العمولة" variant="danger" style={{ flex: 1 }} disabled={decide.isPending} onPress={() => Alert.alert('إلغاء العمولة؟', undefined, [{ text: 'رجوع', style: 'cancel' }, { text: 'إلغاء العمولة', style: 'destructive', onPress: () => run(false) }])} />
+          </View>
+        </>
+      ) : null}
+    </Card>
+  );
+}
 
 export default function AgencyApplication() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -57,6 +89,8 @@ export default function AgencyApplication() {
         {a.required_payment_amount ? <T size={13} color={colors.info}>{`مطلوب دفع ${money(a.required_payment_amount, a.required_payment_currency)}${a.required_payment_deadline ? ` قبل ${dateShort(a.required_payment_deadline)}` : ''}`}</T> : null}
         <Tap onPress={() => router.push(`/agents/student/${a.student_id}`)}><T size={13} color={colors.brand}>ملف الطالب ←</T></Tap>
       </Card>
+
+      <CommissionCard id={id} />
 
       {rights?.work ? (
         <View style={{ gap: 8 }}>

@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack } from 'expo-router';
 import { memo, useDeferredValue, useMemo, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { AgencyRequests } from '@/components/AgencyRequests';
 import { Sheet } from '@/components/Sheet';
 import { Avatar, Badge, Chip, Empty, Icon, Loading, SearchBar, T, Tap, UnreadDot } from '@/components/ui';
 import { AGENT_STATUS, agentErrorText, toneColors, useAgentMeta, useAgents, useAgentsDashboard, useAssignAgents, type AgentRow } from '@/lib/agents';
@@ -105,7 +106,7 @@ export default function Agents() {
       <View style={s.head}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           <Kpi label="كل الوكلاء" value={d?.total} onPress={() => { setStatus(null); setOwner(null); }} />
-          {d?.requests ? <Kpi label="طلبات مستنية موافقتك" value={d.requests} tone={colors.danger} onPress={() => { setOwner(null); setStatus('pending'); }} /> : null}
+          {d?.requests ? <Kpi label="طلبات مستنية موافقتك" value={d.requests} tone={colors.danger} onPress={() => { setOwner(null); setStatus(null); setSearch(''); }} /> : null}
           <Kpi label="رسايل غير مقروءة" value={d?.unread_convs} tone={colors.info} onPress={() => router.push('/agents/inbox')} />
           <Kpi label="متابعة مستحقة" value={d?.follow_up_due} tone={colors.danger} onPress={() => setStatus('follow_up_due')} />
           {scope === 'all' ? <Kpi label="بدون مسؤول" value={d?.no_owner} tone={colors.warning} onPress={() => setOwner('none')} /> : null}
@@ -141,6 +142,7 @@ export default function Agents() {
           data={rows}
           keyExtractor={(a) => a.id}
           extraData={selected}
+          ListHeaderComponent={!search && !selecting ? <AgencyRequests /> : null}
           renderItem={({ item }) => <Row a={item} selecting={selecting} selected={selected.includes(item.id)} onToggle={toggle} />}
           ItemSeparatorComponent={() => <View style={s.sep} />}
           onEndReached={() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage(); }}
