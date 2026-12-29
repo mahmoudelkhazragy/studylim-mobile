@@ -63,7 +63,7 @@ export default function AgentHomeScreen() {
         <View style={{ flex: 1, gap: 2 }}>
           <T size={13} color="rgba(255,255,255,0.8)">{t('أهلًا بيك')}</T>
           <T w="bold" size={20} color="#fff" numberOfLines={1}>{d.agent.company || d.agent.name}</T>
-          <T size={12.5} color="rgba(255,255,255,0.8)">{[d.agent.code, tier ? t('مستوى {0}', tier.name) : null].filter(Boolean).join(' · ')}</T>
+          <T size={12.5} color="rgba(255,255,255,0.8)">{[d.agent.code, tier ? t('مستوى {0}', isAr ? tier.name : tier.name_en || tier.name) : null].filter(Boolean).join(' · ')}</T>
         </View>
         <Button title={t('طالب جديد')} icon="person-add" variant="soft" onPress={() => router.push('/agent-student/new')} style={{ paddingHorizontal: 14 }} />
       </View>
