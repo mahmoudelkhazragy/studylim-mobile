@@ -43,8 +43,9 @@ export function useLeadDocuments(leadId: string) {
   return useQuery({
     queryKey: ['lead-docs', leadId],
     queryFn: async () => {
-      const { data } = await supabase.from('lead_documents').select('id, doc_type, file_name, file_url, status, created_at, source')
+      const { data, error: failed46 } = await supabase.from('lead_documents').select('id, doc_type, file_name, file_url, status, created_at, source')
         .eq('lead_id', leadId).or('is_current.is.null,is_current.eq.true').order('created_at', { ascending: false }).limit(100);
+      if (failed46) throw failed46;
       const rows = (data || []) as LeadDoc[];
       const signed = await signUrls(rows.map((r) => r.file_url));
       return rows.map((r) => ({ ...r, _signed: signed.get(r.file_url) || (r.file_url.startsWith('http') && !r.file_url.includes('/authenticated/') ? r.file_url : null) }));
@@ -120,7 +121,8 @@ export function useTranscribe(conversationId: string) {
       const { data, error } = await supabase.functions.invoke('transcribe-audio', { body: { audioBase64: toBase64(buf), mimeType, language: 'ar' } });
       const text = (data as { text?: string } | null)?.text?.trim();
       if (error || !text) throw new Error('تعذر تحويل الصوت لنص');
-      const { data: row } = await supabase.from('inbox_messages').select('metadata').eq('id', m.id).maybeSingle();
+      const { data: row, error: failed123 } = await supabase.from('inbox_messages').select('metadata').eq('id', m.id).maybeSingle();
+      if (failed123) throw failed123;
       const meta = { ...(((row as { metadata?: Record<string, unknown> } | null)?.metadata) || {}), transcript: text };
       await supabase.from('inbox_messages').update({ metadata: meta }).eq('id', m.id);
       return text;
@@ -143,8 +145,9 @@ export function useDuplicateLeads(leadId: string, phone?: string | null, email?:
       const digits = (phone || '').replace(/\D/g, '').slice(-9);
       const ors = [digits.length >= 7 ? `phone.ilike.%${digits}%` : null, digits.length >= 7 ? `whatsapp.ilike.%${digits}%` : null, email ? `email.eq.${email}` : null].filter(Boolean).join(',');
       if (!ors) return [] as DupLead[];
-      const { data } = await supabase.from('leads').select('id, name, phone, status, created_at, assigned_to')
+      const { data, error: failed146 } = await supabase.from('leads').select('id, name, phone, status, created_at, assigned_to')
         .is('merged_into', null).is('deleted_at', null).neq('id', leadId).or(ors).limit(10);
+      if (failed146) throw failed146;
       return (data || []) as DupLead[];
     },
   });
@@ -181,7 +184,8 @@ export async function convertLeadToDeal(leadId: string, selections: { university
   if (!dealId) throw new Error('لم يتم إنشاء الصفقة');
   // Carry the lead's documents over to the deal (best effort, like the website).
   try {
-    const { data: docs } = await supabase.from('lead_documents').select('doc_type, file_url, file_name, file_size, uploaded_by, status').eq('lead_id', leadId);
+    const { data: docs, error: failed184 } = await supabase.from('lead_documents').select('doc_type, file_url, file_name, file_size, uploaded_by, status').eq('lead_id', leadId);
+    if (failed184) throw failed184;
     for (const d of (docs || []) as Record<string, unknown>[]) {
       await supabase.from('crm_deal_documents').insert({ deal_id: dealId, doc_type: d.doc_type, file_url: d.file_url, file_name: d.file_name, file_size: d.file_size, uploaded_by: d.uploaded_by, status: (d.status as string) || 'uploaded', source: 'lead_conversion' });
     }

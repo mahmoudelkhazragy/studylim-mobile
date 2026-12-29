@@ -47,8 +47,9 @@ export function useFeaturedUniversities() {
     queryKey: ['featured-unis'],
     staleTime: 60 * 60_000,
     queryFn: async () => {
-      const { data } = await supabase.from('universities').select(`id, name, name_en${locCols('name')}, city, country, logo_url, cover_image_url, min_price, majors_count, discount_percentage`)
+      const { data, error: failed50 } = await supabase.from('universities').select(`id, name, name_en${locCols('name')}, city, country, logo_url, cover_image_url, min_price, majors_count, discount_percentage`)
         .order('is_featured', { ascending: false }).order('majors_count', { ascending: false, nullsFirst: false }).limit(12);
+      if (failed50) throw failed50;
       return (data || []) as unknown as FeaturedUni[];
     },
   });

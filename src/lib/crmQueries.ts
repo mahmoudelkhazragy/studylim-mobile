@@ -12,10 +12,12 @@ export function useStaff() {
     queryKey: ['staff'],
     staleTime: 30 * 60_000,
     queryFn: async () => {
-      const { data: holders } = await supabase.rpc('role_holders', { _roles: ['admin', 'counselor'] });
+      const { data: holders, error: failed15 } = await supabase.rpc('role_holders', { _roles: ['admin', 'counselor'] });
+      if (failed15) throw failed15;
       const ids = [...new Set(((holders || []) as { user_id: string }[]).map((h) => h.user_id))];
       if (!ids.length) return [] as StaffMember[];
-      const { data: profiles } = await supabase.from('user_profiles').select('user_id, full_name, email, is_active').in('user_id', ids);
+      const { data: profiles, error: failed18 } = await supabase.from('user_profiles').select('user_id, full_name, email, is_active').in('user_id', ids);
+      if (failed18) throw failed18;
       return ((profiles || []) as { user_id: string; full_name: string | null; email: string | null; is_active: boolean | null }[])
         .filter((p) => p.is_active !== false)
         .map((p) => ({ id: p.user_id, name: p.full_name || p.email?.split('@')[0] || '—' }))
@@ -44,7 +46,8 @@ export function useConversationMeta(conversationId: string) {
   return useQuery({
     queryKey: ['conv-meta', conversationId],
     queryFn: async () => {
-      const { data } = await supabase.from('inbox_conversations').select('metadata, tags, priority, whatsapp_connection_id').eq('id', conversationId).maybeSingle();
+      const { data, error: failed47 } = await supabase.from('inbox_conversations').select('metadata, tags, priority, whatsapp_connection_id').eq('id', conversationId).maybeSingle();
+      if (failed47) throw failed47;
       return (data || {}) as { metadata?: Record<string, unknown>; tags?: string[] | null; priority?: string | null; whatsapp_connection_id?: string | null };
     },
   });
@@ -78,7 +81,8 @@ export function useToggleConversationBot(conversationId: string) {
   const done = useInvalidateConversation(conversationId);
   return useMutation({
     mutationFn: async (on: boolean) => {
-      const { data } = await supabase.from('inbox_conversations').select('metadata').eq('id', conversationId).maybeSingle();
+      const { data, error: failed81 } = await supabase.from('inbox_conversations').select('metadata').eq('id', conversationId).maybeSingle();
+      if (failed81) throw failed81;
       const meta = { ...(((data as { metadata?: Record<string, unknown> } | null)?.metadata) || {}), auto_reply_enabled: on };
       const { error } = await supabase.from('inbox_conversations').update({ metadata: meta }).eq('id', conversationId);
       if (error) throw error;
@@ -106,14 +110,16 @@ export function useSwitchableConnections(currentId?: string | null) {
     queryKey: ['switchable-connections', userId, currentId],
     enabled: !!userId,
     queryFn: async () => {
-      const [{ data: assigned }, { data: isAdmin }] = await Promise.all([
+      const [{ data: assigned, error: noNumbers }, { data: isAdmin }] = await Promise.all([
         supabase.from('whatsapp_connection_users').select('connection_id').eq('assignment_type', 'user').eq('assignment_id', userId!).eq('can_send', true).eq('can_switch', true),
         supabase.rpc('has_role', { _user_id: userId!, _role: 'admin' }),
       ]);
+      if (noNumbers) throw noNumbers;
       let q = supabase.from('whatsapp_connections').select('id, name, label, phone_number, status, instance_name').eq('is_active', true).order('priority', { ascending: false });
       const ids = ((assigned || []) as { connection_id: string }[]).map((a) => a.connection_id);
       if (!isAdmin) { if (!ids.length) return [] as Connection[]; q = q.in('id', ids); }
-      const { data } = await q;
+      const { data, error: failed116 } = await q;
+      if (failed116) throw failed116;
       return ((data || []) as Connection[]).filter((c) => c.id !== currentId);
     },
   });
@@ -124,7 +130,8 @@ export function useSwitchConnection(conversationId: string, leadId?: string | nu
   const { userId } = useAuth();
   return useMutation({
     mutationFn: async (to: Connection) => {
-      const { data } = await supabase.from('inbox_conversations').select('metadata').eq('id', conversationId).maybeSingle();
+      const { data, error: failed127 } = await supabase.from('inbox_conversations').select('metadata').eq('id', conversationId).maybeSingle();
+      if (failed127) throw failed127;
       const meta = { ...(((data as { metadata?: Record<string, unknown> } | null)?.metadata) || {}), instance: to.instance_name || undefined, connection_id: to.id };
       const { error } = await supabase.from('inbox_conversations').update({ whatsapp_connection_id: to.id, metadata: meta }).eq('id', conversationId);
       if (error) throw error;
@@ -143,7 +150,8 @@ export function useConversationNotes(conversationId: string) {
   return useQuery({
     queryKey: ['conv-notes', conversationId],
     queryFn: async () => {
-      const { data } = await supabase.from('inbox_conversation_notes').select('id, content, created_at, created_by').eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(100);
+      const { data, error: failed146 } = await supabase.from('inbox_conversation_notes').select('id, content, created_at, created_by').eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(100);
+      if (failed146) throw failed146;
       return (data || []) as ConvNote[];
     },
   });
@@ -256,7 +264,8 @@ export function useLeadActivities(leadId: string) {
   return useQuery({
     queryKey: ['lead-activities', leadId],
     queryFn: async () => {
-      const { data } = await supabase.from('crm_activities').select('id, type, title, description, created_at, created_by').eq('lead_id', leadId).order('created_at', { ascending: false }).limit(50);
+      const { data, error: failed259 } = await supabase.from('crm_activities').select('id, type, title, description, created_at, created_by').eq('lead_id', leadId).order('created_at', { ascending: false }).limit(50);
+      if (failed259) throw failed259;
       return (data || []) as Activity[];
     },
   });
@@ -293,7 +302,8 @@ export function useLeadTasks(leadId: string) {
   return useQuery({
     queryKey: ['lead-tasks', leadId],
     queryFn: async () => {
-      const { data } = await supabase.from('crm_tasks').select('id, title, due_date, status, priority').eq('lead_id', leadId).order('due_date', { ascending: true, nullsFirst: false }).limit(50);
+      const { data, error: failed296 } = await supabase.from('crm_tasks').select('id, title, due_date, status, priority').eq('lead_id', leadId).order('due_date', { ascending: true, nullsFirst: false }).limit(50);
+      if (failed296) throw failed296;
       return (data || []) as LeadTask[];
     },
   });
@@ -365,7 +375,8 @@ export function useLeadDeals(leadId: string) {
   return useQuery({
     queryKey: ['lead-deals', leadId],
     queryFn: async () => {
-      const { data } = await supabase.from('crm_deals').select(DEAL_SELECT).eq('lead_id', leadId).order('updated_at', { ascending: false });
+      const { data, error: failed368 } = await supabase.from('crm_deals').select(DEAL_SELECT).eq('lead_id', leadId).order('updated_at', { ascending: false });
+      if (failed368) throw failed368;
       return (data || []) as unknown as Deal[];
     },
   });
@@ -419,8 +430,9 @@ export function useNotifications() {
     queryKey: ['notifications', userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data } = await supabase.from('crm_notifications').select('id, type, title, message, link, is_read, created_at, payload, entity_type, entity_id')
+      const { data, error: failed422 } = await supabase.from('crm_notifications').select('id, type, title, message, link, is_read, created_at, payload, entity_type, entity_id')
         .eq('user_id', userId!).neq('status', 'resolved').order('created_at', { ascending: false }).limit(100);
+      if (failed422) throw failed422;
       return (data || []) as AppNotification[];
     },
   });
@@ -433,7 +445,8 @@ export function useUnreadNotifications() {
     enabled: !!userId,
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { count } = await supabase.from('crm_notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId!).eq('is_read', false);
+      const { count, error: failed436 } = await supabase.from('crm_notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId!).eq('is_read', false);
+      if (failed436) throw failed436;
       return count || 0;
     },
   });

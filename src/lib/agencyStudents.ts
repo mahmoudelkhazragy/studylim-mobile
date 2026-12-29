@@ -11,8 +11,8 @@ interface Named { name: string | null; name_en: string | null }
 
 /** all: every agency's students. work: may open files, review them and move applications (all, or only the agencies the person is responsible for). */
 export interface StudentRights { all: boolean; view: boolean; work: boolean }
-/** Holds our own direct students in the same tables; it is not an agency. */
-const OWN_STUDENTS = '42cc8575-b031-43a1-ba7d-a7b17d71d455';
+/** Holds our own direct students in the same tables; it is not an agency. The server shows them only to who may see every file. */
+export const OWN_STUDENTS = '42cc8575-b031-43a1-ba7d-a7b17d71d455';
 /** Names of the agencies this person is responsible for: the agencies table itself may be closed to them. */
 async function agencyNames() {
   const { data } = await supabase.rpc('app_agency_names');
@@ -57,7 +57,7 @@ export function toStudent(s: RawStudent, lastSender: Map<string, string>): Agenc
   const apps = [...(s.apps || [])].sort((a, b) => Number(DONE.includes(a.stage)) - Number(DONE.includes(b.stage)) || when(b).localeCompare(when(a)));
   const main = apps[0], major = one(main?.major), uni = one(main?.uni), open = apps.filter((a) => !DONE.includes(a.stage));
   return {
-    id: s.id, name: s.name, nationality: s.nationality, phone: s.phone, agentId: s.agent_id, agent: one(s.agent)?.name || '—',
+    id: s.id, name: s.name, nationality: s.nationality, phone: s.phone, agentId: s.agent_id, agent: s.agent_id === OWN_STUDENTS ? 'طلابنا' : one(s.agent)?.name || '—',
     apps: apps.length, stage: main?.stage ?? null, program: major?.name || major?.name_en || null, university: uni?.name || uni?.name_en || null,
     at: [s.created_at, ...apps.map(when), ...(s.docs || []).map((d) => d.created_at)].sort().pop()!,
     missing: open.some((a) => a.stage === 'missing_documents'), payment: open.some((a) => !!a.required_payment_amount && !paid(a.payment_status)),
@@ -77,7 +77,7 @@ export function useAgencyStudents(agentId?: string) {
     queryKey: ['agency-students', agentId || 'all'],
     queryFn: async () => {
       let q = supabase.from('agent_students').select('id,name,nationality,phone,created_at,agent_id,agent:agents(name),apps:agent_applications(id,stage,created_at,stage_updated_at,required_payment_amount,payment_status,major:majors(name,name_en),uni:universities(name,name_en)),docs:student_documents(doc_type,status,is_current,created_at)')
-        .neq('agent_id', OWN_STUDENTS).order('created_at', { ascending: false }).limit(1000);
+        .order('created_at', { ascending: false }).limit(1000);
       if (agentId) q = q.eq('agent_id', agentId);
       const [names, students, messages] = await Promise.all([agencyNames(), q, supabase.from('application_messages').select('application_id,sender_role,created_at').order('created_at', { ascending: false }).limit(1000)]);
       if (students.error) throw students.error;
@@ -198,7 +198,8 @@ export function useAgencyApp(id: string) {
         supabase.from('application_stage_files').select('id,doc_type,file_name,file_url,created_at,is_current').eq('application_id', id),
         supabase.from('student_documents').select('id,doc_type,file_name,file_url,created_at,is_current').eq('scope', 'application').eq('scope_id', id),
       ]);
-      if (app.error) throw app.error;
+      const broken = [app, missing, history, messages, stageFiles, letters].find((r) => r.error);
+      if (broken) throw broken.error;
       if (!app.data) return null;
       const a = app.data as unknown as Omit<AgencyApp, 'student' | 'agent'> & { student: { name: string } | null; agent: { name: string } | null };
       const files = [...(stageFiles.data || []).map((f) => ({ ...f, table: 'application_stage_files' })), ...(letters.data || []).filter((d) => isAcceptance(String(d.doc_type))).map((f) => ({ ...f, table: 'student_documents' }))] as (AgencyApp['files'][number] & { is_current: boolean | null })[];
@@ -269,7 +270,8 @@ export function useAppCommission(id: string) {
   return useQuery({
     queryKey: ['agency-app', id, 'commission'], enabled: !!id,
     queryFn: async () => {
-      const { data } = await supabase.from('agent_commissions').select('id,status,agent_payable_amount,currency,notes').eq('application_id', id).order('created_at', { ascending: false }).limit(1);
+      const { data, error: failed272 } = await supabase.from('agent_commissions').select('id,status,agent_payable_amount,currency,notes').eq('application_id', id).order('created_at', { ascending: false }).limit(1);
+      if (failed272) throw failed272;
       return ((data || [])[0] ?? null) as Commission | null;
     },
   });

@@ -15,7 +15,7 @@ export default function MyStats() {
       <PeriodBar value={period} onChange={setPeriod} />
       <SectionTitle>محتاج تتحرك فيه دلوقتي</SectionTitle>
       <Grid>
-        <Kpi icon="chatbubble-ellipses" label="محادثات مستنية ردك" value={d?.waiting} tone={d?.waiting ? 'warning' : 'success'} onPress={() => router.push({ pathname: '/', params: { tab: 'mine' } })} />
+        <Kpi icon="chatbubble-ellipses" label="محادثات مستنية ردك" value={d?.waiting} tone={d?.waiting ? 'warning' : 'success'} onPress={() => router.push({ pathname: '/(tabs)', params: { tab: 'mine' } })} />
         <Kpi icon="alarm" label="مهام متأخرة" value={d?.overdue} tone={d?.overdue ? 'danger' : 'success'} onPress={() => router.push('/tasks')} />
       </Grid>
       <SectionTitle>شغلك في الفترة</SectionTitle>

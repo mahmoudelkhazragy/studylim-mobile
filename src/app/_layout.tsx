@@ -57,7 +57,7 @@ onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((st) => s
 const useLastResponse: () => Notifications.NotificationResponse | null | undefined = Platform.OS === 'web' ? () => null : Notifications.useLastNotificationResponse;
 
 function OfflineBanner() {
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(() => onlineManager.isOnline());
   const bottom = useBottomSpace(76);
   useEffect(() => onlineManager.subscribe((v) => setOnline(v)), []);
   const queued = useMutationState({ filters: { predicate: (m) => m.state.isPaused && KEEP_OFFLINE.has(String(m.options.mutationKey?.[0])) }, select: (m) => m.mutationId }).length;
@@ -182,7 +182,7 @@ function Navigator() {
         <Stack.Screen name="bot-learning" options={{ title: ui('تعليم البوت') }} />
         <Stack.Screen name="agents/index" options={{ title: ui('الوكلاء') }} />
         <Stack.Screen name="agents/[id]" options={{ title: ui('الوكيل') }} />
-        <Stack.Screen name="agents/students" options={{ title: ui('طلاب الوكلاء') }} />
+        <Stack.Screen name="agents/students" options={{ title: ui('ملفات الطلاب') }} />
         <Stack.Screen name="agents/student/[id]" options={{ title: ui('الطالب') }} />
         <Stack.Screen name="agents/application/[id]" options={{ title: ui('الطلب') }} />
         <Stack.Screen name="agents/edit" options={{ title: ui('وكيل جديد'), presentation: 'modal' }} />

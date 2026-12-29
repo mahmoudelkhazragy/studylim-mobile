@@ -5,6 +5,8 @@ import type { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { colors, fonts, radius } from '@/lib/theme';
 import { initials } from '@/lib/format';
+import { useLoadTrouble } from '@/lib/loadTrouble';
+import { t } from '@/lib/i18n';
 import { ui, uiNode } from '@/lib/uiText';
 
 type Weight = 'regular' | 'medium' | 'semibold' | 'bold';
@@ -90,6 +92,18 @@ export function SearchBar({ value, onChange, placeholder, onFocus, onBlur, onSub
 }
 
 export function Empty({ icon, title, hint }: { icon: IconName; title: string; hint?: string }) {
+  // "Nothing here" is only true if the question reached the server. Without a connection the same screen says so instead.
+  const trouble = useLoadTrouble();
+  if (trouble) return (
+    <View style={{ alignItems: 'center', paddingVertical: 64, paddingHorizontal: 32, gap: 8 }}>
+      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="cloud-offline-outline" size={32} color={colors.warning} />
+      </View>
+      <T raw w="semibold" size={16} style={{ textAlign: 'center' }}>{t('مش قادرين نوصل للسيرفر دلوقتي')}</T>
+      <T raw size={13.5} color={colors.muted} style={{ textAlign: 'center' }}>{t('اتأكد من الإنترنت وجرّب تاني. بياناتك محفوظة.')}</T>
+      <Button title={t('حاول تاني')} icon="refresh" variant="soft" style={{ marginTop: 8, paddingHorizontal: 24 }} onPress={trouble} />
+    </View>
+  );
   return (
     <View style={{ alignItems: 'center', paddingVertical: 64, paddingHorizontal: 32, gap: 8 }}>
       <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>

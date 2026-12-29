@@ -149,8 +149,9 @@ async function fetchSearchLists(): Promise<SearchLists & { universities: ListedU
     supabase.from('ai_major_synonyms').select('base_major, synonyms').eq('is_active', true),
     supabase.from('universities').select(`id, slug, name, name_en, name_tr${lang === 'ar' || lang === 'en' || lang === 'tr' ? '' : `, name_${lang}`}, city, country, country_slug, internal_priority`).order('internal_priority', { ascending: true, nullsFirst: false }).order('name').limit(500),
   ]);
-  if (d.error) throw d.error;
-  if (uni.error) throw uni.error;
+  // Kept for hours, so half an answer must never be kept as the whole list.
+  const broken = [d, d2, syn, uni].find((r) => r.error);
+  if (broken) throw broken.error;
   const lists = {
     departments: ([...(d.data || []), ...(d2.data || [])] as { department: string | null }[]).map((x) => x.department).filter(Boolean) as string[],
     synonyms: (syn.data || []) as MajorSynonym[],
@@ -283,7 +284,8 @@ export function useCountries() {
     queryKey: ['catalog-countries'],
     staleTime: 60 * 60_000,
     queryFn: async () => {
-      const { data } = await supabase.from('universities').select('country').limit(1000);
+      const { data, error: failed286 } = await supabase.from('universities').select('country').limit(1000);
+      if (failed286) throw failed286;
       const counts = new Map<string, number>();
       for (const r of (data || []) as { country: string }[]) counts.set(r.country, (counts.get(r.country) || 0) + 1);
       return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
@@ -373,7 +375,8 @@ export function useUniversity(id: string) {
   return useQuery({
     queryKey: ['university', id],
     queryFn: async () => {
-      const { data } = await supabase.from('universities').select(UNI_COLS).eq(UUID.test(id) ? 'id' : 'slug', id).limit(1).maybeSingle();
+      const { data, error: failed376 } = await supabase.from('universities').select(UNI_COLS).eq(UUID.test(id) ? 'id' : 'slug', id).limit(1).maybeSingle();
+      if (failed376) throw failed376;
       return data as unknown as University | null;
     },
   });
@@ -460,7 +463,8 @@ export function useUniversityScholarships(universityId?: string | null) {
     queryKey: ['uni-scholarships', universityId],
     enabled: !!universityId,
     queryFn: async () => {
-      const { data } = await supabase.from('scholarships').select(SCH_COLS).eq('is_active', true).eq('university_id', universityId as string).order('priority', { ascending: false });
+      const { data, error: failed463 } = await supabase.from('scholarships').select(SCH_COLS).eq('is_active', true).eq('university_id', universityId as string).order('priority', { ascending: false });
+      if (failed463) throw failed463;
       return (data || []) as unknown as Scholarship[];
     },
   });
@@ -472,7 +476,8 @@ export function useGallery(universityId?: string | null) {
     enabled: !!universityId,
     staleTime: 3600_000,
     queryFn: async () => {
-      const { data } = await supabase.from('university_gallery').select('id, image_url, alt_text, alt_text_en').eq('university_id', universityId as string).order('sort_order');
+      const { data, error: failed475 } = await supabase.from('university_gallery').select('id, image_url, alt_text, alt_text_en').eq('university_id', universityId as string).order('sort_order');
+      if (failed475) throw failed475;
       return (data || []) as { id: string; image_url: string; alt_text: string | null; alt_text_en: string | null }[];
     },
   });

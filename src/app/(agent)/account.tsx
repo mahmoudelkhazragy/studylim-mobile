@@ -77,8 +77,8 @@ export default function AgentAccount() {
       {home.data?.is_owner !== false ? <>
       <SectionTitle>{t('محفظتي')}</SectionTitle>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Card style={{ flex: 1, gap: 2 }}><T size={12} color={colors.muted}>{t('مستحق لك')}</T><T w="bold" size={19} color={colors.gold}>{money(home.data?.money.due, cur)}</T></Card>
-        <Card style={{ flex: 1, gap: 2 }}><T size={12} color={colors.muted}>{t('اتصرف لك')}</T><T w="bold" size={19} color={colors.success}>{money(home.data?.money.paid, cur)}</T></Card>
+        <Card style={{ flex: 1, gap: 2 }}><T size={12} color={colors.muted}>{t('مستحق لك')}</T><T w="bold" size={19} color={colors.gold}>{home.data ? money(home.data.money.due, cur) : '—'}</T></Card>
+        <Card style={{ flex: 1, gap: 2 }}><T size={12} color={colors.muted}>{t('اتصرف لك')}</T><T w="bold" size={19} color={colors.success}>{home.data ? money(home.data.money.paid, cur) : '—'}</T></Card>
       </View>
       <Card style={{ padding: 0 }}>
         {(w?.commissions || []).slice(0, 15).map((c) => (
@@ -100,7 +100,7 @@ export default function AgentAccount() {
             <T w="semibold" color={['paid', 'completed'].includes(p.status) ? colors.success : colors.text}>{money(p.amount, p.currency)}</T>
           </View>
         ))}
-        {!w?.commissions.length && !w?.payouts.length ? <T size={13} color={colors.muted} style={{ padding: 14 }}>{t('العمولة بتظهر هنا أول ما الطالب يدفع ويتأكد التسجيل.')}</T> : null}
+        {w && !w.commissions.length && !w.payouts.length ? <T size={13} color={colors.muted} style={{ padding: 14 }}>{t('العمولة بتظهر هنا أول ما الطالب يدفع ويتأكد التسجيل.')}</T> : null}
       </Card>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button title={t('اطلب صرف')} icon="cash-outline" style={{ flex: 1 }} loading={payout.isPending} onPress={() => Alert.alert(t('اطلب صرف'), t('هنبعت طلب صرف بكل العمولة المعتمدة، وفريقنا هيتواصل معاك.'), [

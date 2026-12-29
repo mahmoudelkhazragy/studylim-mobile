@@ -2,7 +2,7 @@ import { isRTL } from '@/lib/i18n';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Badge, Button, Card, Loading, SectionTitle, T } from '@/components/ui';
+import { Badge, Button, Card, Empty, Loading, SectionTitle, T } from '@/components/ui';
 import { listTime } from '@/lib/format';
 import { CAMPAIGN_STATUS, campaignAction, htmlToText, pct, useCampaign } from '@/lib/email';
 import { colors } from '@/lib/theme';
@@ -31,7 +31,8 @@ export default function CampaignDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useCampaign(id);
   const [busy, setBusy] = useState(false);
-  if (q.isLoading || !q.data) return <Loading />;
+  if (q.isLoading) return <Loading />;
+  if (!q.data?.campaign) return <Empty icon="mail-outline" title="الحملة مش موجودة" />;
   const { campaign: c, by_status: bs, recent, warmup } = q.data;
   const st = CAMPAIGN_STATUS[c.status] ?? CAMPAIGN_STATUS.draft;
   const pending = bs.pending ?? 0;
