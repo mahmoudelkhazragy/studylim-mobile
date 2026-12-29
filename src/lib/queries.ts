@@ -179,7 +179,8 @@ export function useConversations(tab: InboxTab, audience: InboxAudience, search:
         const digits = term.replace(/\D/g, '');
         let cq = supabase.from('inbox_contacts').select('id').limit(150);
         cq = digits.length >= 4 ? cq.or(`name.ilike.%${term}%,phone.ilike.%${digits}%`) : cq.ilike('name', `%${term}%`);
-        const { data: contacts } = await cq;
+        const { data: contacts, error: failed182 } = await cq;
+        if (failed182) throw failed182;
         const ids = (contacts || []).map((c: { id: string }) => c.id);
         q = ids.length ? q.or(`contact_id.in.(${ids.join(',')}),last_message_preview.ilike.%${term}%`) : q.ilike('last_message_preview', `%${term}%`);
       }
@@ -225,7 +226,8 @@ export function useUnreadTotal() {
         .neq('status', 'closed').gt('unread_count', 0).is('metadata->>merged_into', null)
         .or('entity_type.is.null,entity_type.neq.agency');
       q = inboxScope === 'all' ? q.or(`assignee_id.eq.${userId},assignee_id.is.null`) : q.eq('assignee_id', userId!);
-      const { count } = await q;
+      const { count, error: failed228 } = await q;
+      if (failed228) throw failed228;
       return count || 0;
     },
   });
@@ -324,16 +326,19 @@ export interface SendTextVars { conversationId: string; userId: string | null; t
  */
 /** Replies to an email conversation from the mailbox it came in on (threaded on the last inbound email). */
 async function sendEmailReply(conversationId: string, text: string) {
-  const { data: conv } = await supabase.from('inbox_conversations')
+  const { data: conv, error: failed327 } = await supabase.from('inbox_conversations')
     .select('subject, channel_id, inbox_contacts(email)').eq('id', conversationId).single();
+  if (failed327) throw failed327;
   const cv = conv as unknown as { subject: string | null; channel_id: string | null; inbox_contacts: { email: string | null } | null } | null;
-  const { data: last } = await supabase.from('email_messages')
+  const { data: last, error: failed330 } = await supabase.from('email_messages')
     .select('id, email_account_id, from_email, subject').eq('inbox_conversation_id', conversationId)
     .eq('direction', 'inbound').order('received_at', { ascending: false }).limit(1).maybeSingle();
+  if (failed330) throw failed330;
   const l = last as { id: string; email_account_id: string; from_email: string | null; subject: string | null } | null;
   let accountId = l?.email_account_id ?? null;
   if (!accountId && cv?.channel_id) {
-    const { data: acc } = await supabase.from('email_accounts').select('id').eq('inbox_channel_id', cv.channel_id).maybeSingle();
+    const { data: acc, error: failed336 } = await supabase.from('email_accounts').select('id').eq('inbox_channel_id', cv.channel_id).maybeSingle();
+    if (failed336) throw failed336;
     accountId = (acc as { id: string } | null)?.id ?? null;
   }
   const to = l?.from_email || cv?.inbox_contacts?.email;
@@ -348,8 +353,9 @@ async function sendEmailReply(conversationId: string, text: string) {
 }
 
 export async function sendText({ conversationId, userId, text, isPrivate, clientId }: SendTextVars) {
-      const { data: conv } = await supabase.from('inbox_conversations')
+      const { data: conv, error: failed351 } = await supabase.from('inbox_conversations')
         .select('id, inbox_contacts(phone), inbox_channels(channel_type)').eq('id', conversationId).single();
+      if (failed351) throw failed351;
       const c = conv as unknown as { inbox_contacts: { phone: string | null } | null; inbox_channels: { channel_type: string | null } | null } | null;
       const phone = !isPrivate ? await resolveRecipient(conversationId) : null;
       // Email conversations reply through the CRM mailbox (email-send logs the message itself).
@@ -361,8 +367,9 @@ export async function sendText({ conversationId, userId, text, isPrivate, client
 
       let id: string | null = null;
       if (tmp && clientId) {
-        const { data: prior } = await supabase.from('inbox_messages').select('id, external_id, status, created_at')
+        const { data: prior, error: failed364 } = await supabase.from('inbox_messages').select('id, external_id, status, created_at')
           .eq('conversation_id', conversationId).or(`external_id.eq.${tmp},metadata->>tmp_external_id.eq.${tmp}`).limit(1).maybeSingle();
+        if (failed364) throw failed364;
         const p = prior as { id: string; external_id: string | null; status: string | null; created_at: string } | null;
         if (p) {
           // Already went out: the WhatsApp echo replaced the tmp id, or the first attempt wrote "sent".
@@ -370,7 +377,8 @@ export async function sendText({ conversationId, userId, text, isPrivate, client
           // Give a send that may have gone out a moment to echo back before trying again.
           const age = Date.now() - new Date(p.created_at).getTime();
           if (age < 90_000) await new Promise((r) => setTimeout(r, 90_000 - age));
-          const { data: again } = await supabase.from('inbox_messages').select('external_id, status').eq('id', p.id).maybeSingle();
+          const { data: again, error: failed373 } = await supabase.from('inbox_messages').select('external_id, status').eq('id', p.id).maybeSingle();
+          if (failed373) throw failed373;
           const a = again as { external_id: string | null; status: string | null } | null;
           if (a && (!a.external_id?.startsWith('tmp_') || ['sent', 'delivered', 'read'].includes(a.status || ''))) return;
           id = p.id;
@@ -456,7 +464,8 @@ export function useCannedResponses() {
     queryKey: ['canned'],
     staleTime: 10 * 60_000,
     queryFn: async () => {
-      const { data } = await supabase.from('inbox_canned_responses').select('id, short_code, content_ar, content_en, category, audio_url, created_by').eq('is_active', true).order('category').limit(400);
+      const { data, error: failed459 } = await supabase.from('inbox_canned_responses').select('id, short_code, content_ar, content_en, category, audio_url, created_by').eq('is_active', true).order('category').limit(400);
+      if (failed459) throw failed459;
       return ((data || []) as { id: string; short_code: string | null; content_ar: string | null; content_en: string | null; category: string | null; audio_url: string | null; created_by: string | null }[])
         .map((r) => ({ id: r.id, title: r.short_code, content: r.content_ar || r.content_en || '', category: r.category, audio: r.audio_url || null, by: r.created_by }))
         .filter((r) => r.content || r.audio);
@@ -506,7 +515,8 @@ export function useLeadCounts(owner: LeadOwner) {
         let q = supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', k).is('merged_into', null).is('deleted_at', null);
         if (owner === 'mine' && userId) q = q.eq('assigned_to', userId);
         if (owner === 'unassigned') q = q.is('assigned_to', null);
-        const { count } = await q;
+        const { count, error: failed509 } = await q;
+        if (failed509) throw failed509;
         out[k] = count || 0;
       }));
       return out;
@@ -529,8 +539,9 @@ export function useLeadConversation(leadId: string) {
   return useQuery({
     queryKey: ['lead-conv', leadId],
     queryFn: async () => {
-      const { data } = await supabase.from('inbox_conversations').select('id').eq('lead_id', leadId)
+      const { data, error: failed532 } = await supabase.from('inbox_conversations').select('id').eq('lead_id', leadId)
         .is('metadata->>merged_into', null).order('last_message_at', { ascending: false, nullsFirst: false }).limit(1);
+      if (failed532) throw failed532;
       return (data?.[0] as { id: string } | undefined)?.id ?? null;
     },
   });

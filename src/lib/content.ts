@@ -28,9 +28,10 @@ export function useProgramContent(programId?: string | null) {
     enabled: !!programId,
     staleTime: 6 * 3600_000,
     queryFn: async (): Promise<ProgramContent | null> => {
-      const { data } = await supabase.from('program_extended_content')
+      const { data, error: failed31 } = await supabase.from('program_extended_content')
         .select('h1, hero_summary, long_description, why_choose, what_students_study, admission_requirements, required_documents, career_outcomes, tuition_notes, important_notes, faqs, publish_status')
         .eq('program_id', programId as string).maybeSingle();
+      if (failed31) throw failed31;
       if (!data) return null;
       const d = data as Record<string, L10n | unknown[]>;
       const faqs = (Array.isArray(d.faqs) ? d.faqs : []).map((f) => {
@@ -63,7 +64,8 @@ export function useUniversityContent(universityId?: string | null) {
     staleTime: 6 * 3600_000,
     queryFn: async (): Promise<UniversityContent | null> => {
       const cols = Array.from(new Set([`content_${lang}`, 'content_en', 'content_ar'])).join(', ');
-      const { data } = await supabase.from('university_extended_info').select(cols).eq('university_id', universityId as string).maybeSingle();
+      const { data, error: failed66 } = await supabase.from('university_extended_info').select(cols).eq('university_id', universityId as string).maybeSingle();
+      if (failed66) throw failed66;
       if (!data) return null;
       const row = data as unknown as Record<string, Record<string, unknown> | null>;
       const c = row[`content_${lang}`] || row.content_en || row.content_ar;
@@ -97,8 +99,9 @@ export function useScholarshipContent(scholarshipId?: string | null) {
     enabled: !!scholarshipId,
     staleTime: 6 * 3600_000,
     queryFn: async (): Promise<ScholarshipContent | null> => {
-      const { data } = await supabase.from('scholarship_extended_content')
+      const { data, error: failed100 } = await supabase.from('scholarship_extended_content')
         .select('detailed_description, benefits, eligibility_criteria, application_process, faq').eq('scholarship_id', scholarshipId as string).maybeSingle();
+      if (failed100) throw failed100;
       if (!data) return null;
       const d = data as Record<string, L10n>;
       const fj = d.faq as Record<string, unknown> | null;

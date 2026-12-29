@@ -87,7 +87,8 @@ async function deliver(conversationId: string, number: string, kind: OutgoingKin
  * WhatsApp "LID" contacts have no real number and must be addressed by their full JID (…@lid).
  */
 export async function resolveRecipient(conversationId: string): Promise<string | null> {
-  const { data: cv } = await supabase.from('inbox_conversations').select('metadata, contact_id, lead_id, inbox_contacts(phone, external_id)').eq('id', conversationId).maybeSingle();
+  const { data: cv, error: failed90 } = await supabase.from('inbox_conversations').select('metadata, contact_id, lead_id, inbox_contacts(phone, external_id)').eq('id', conversationId).maybeSingle();
+  if (failed90) throw failed90;
   const c = cv as { metadata?: { remoteJid?: string } | null; lead_id?: string | null; inbox_contacts?: { phone?: string | null; external_id?: string | null } | null } | null;
   const jid = String(c?.metadata?.remoteJid || '');
   if (jid.endsWith('@lid')) return jid;
@@ -97,7 +98,8 @@ export async function resolveRecipient(conversationId: string): Promise<string |
   const phone = (c?.inbox_contacts?.phone || '').replace(/[^0-9]/g, '');
   if (phone.length >= 8) return phone;
   if (c?.lead_id) {
-    const { data: lead } = await supabase.from('leads').select('phone, whatsapp').eq('id', c.lead_id).maybeSingle();
+    const { data: lead, error: failed100 } = await supabase.from('leads').select('phone, whatsapp').eq('id', c.lead_id).maybeSingle();
+    if (failed100) throw failed100;
     const p = ((lead as { whatsapp?: string | null; phone?: string | null } | null)?.whatsapp || (lead as { phone?: string | null } | null)?.phone || '').replace(/[^0-9]/g, '');
     if (p.length >= 8) return p;
   }

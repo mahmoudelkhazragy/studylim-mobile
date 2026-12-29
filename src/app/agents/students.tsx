@@ -48,10 +48,10 @@ export default function AgencyStudents() {
   const rows = useMemo(() => searchStudents(all.filter((s) => matches(s, filter) && (!by || s.agentId === by)), deferred), [all, filter, by, deferred]);
 
   if (rights.isLoading || q.isLoading) return <Loading />;
-  if (rights.data && !rights.data.view) return <Empty icon="lock-closed-outline" title="معندكش صلاحية تشوف طلاب الوكلاء" />;
+  if (rights.data && !rights.data.view) return <Empty icon="lock-closed-outline" title="معندكش صلاحية تشوف ملفات الطلاب" />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Stack.Screen options={{ title: agent && all[0] ? `طلاب ${all[0].agent}` : 'طلاب الوكلاء' }} />
+      <Stack.Screen options={{ title: agent && all[0] ? `طلاب ${all[0].agent}` : 'ملفات الطلاب' }} />
       <View style={st.head}>
         <SearchBar value={search} onChange={setSearch} placeholder="اسم الطالب أو الوكيل أو الرقم" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -60,7 +60,7 @@ export default function AgencyStudents() {
         </ScrollView>
         {!agent && agents.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            <Chip label="كل الوكلاء" active={!by} onPress={() => setBy(null)} />
+            <Chip label="كل الملفات" active={!by} onPress={() => setBy(null)} />
             {agents.map(([id, a]) => <Chip key={id} label={a.name} count={a.n} active={by === id} onPress={() => setBy(by === id ? null : id)} />)}
           </ScrollView>
         ) : null}

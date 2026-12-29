@@ -20,8 +20,8 @@ export default function Team() {
       <PeriodBar value={period} onChange={setPeriod} />
       <Grid>
         <Kpi icon="person-outline" label="عملاء بدون مسؤول" value={d?.unassignedLeads} tone={d?.unassignedLeads ? 'warning' : 'success'} onPress={() => router.push({ pathname: '/leads', params: { owner: 'unassigned' } })} />
-        <Kpi icon="chatbubbles-outline" label="محادثات بدون مسؤول" value={d?.unassignedConvs} tone={d?.unassignedConvs ? 'warning' : 'success'} onPress={() => router.push({ pathname: '/', params: { tab: 'unassigned' } })} />
-        <Kpi icon="time-outline" label="محادثات مستنية رد أكتر من ٣٠ دقيقة" value={d?.waitingLong} tone={d?.waitingLong ? 'danger' : 'success'} onPress={() => router.push({ pathname: '/', params: { tab: 'unread' } })} />
+        <Kpi icon="chatbubbles-outline" label="محادثات بدون مسؤول" value={d?.unassignedConvs} tone={d?.unassignedConvs ? 'warning' : 'success'} onPress={() => router.push({ pathname: '/(tabs)', params: { tab: 'unassigned' } })} />
+        <Kpi icon="time-outline" label="محادثات مستنية رد أكتر من ٣٠ دقيقة" value={d?.waitingLong} tone={d?.waitingLong ? 'danger' : 'success'} onPress={() => router.push({ pathname: '/(tabs)', params: { tab: 'unread' } })} />
       </Grid>
       <SectionTitle>الفريق</SectionTitle>
       {q.isLoading ? <Loading /> : (

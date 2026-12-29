@@ -8,7 +8,8 @@ import { waLink } from '@/lib/public';
 import { Sheet } from './Sheet';
 import { countryLabel } from '@/lib/crm';
 import { colors, radius } from '@/lib/theme';
-import { Badge, Button, Icon, Loading, SearchBar, T, Tap } from './ui';
+import { Empty, Badge, Button, Icon, Loading, SearchBar, T, Tap } from './ui';
+import { useLoadTrouble } from '@/lib/loadTrouble';
 import { lang, loc, t, tv } from '@/lib/i18n';
 import { closestDepartments, optionScore, otherNames, popularMajors, universityFits } from '@/lib/majorSearch';
 
@@ -208,6 +209,7 @@ const s = StyleSheet.create({
 
 /** Never a dead end: the nearest majors, or the same text without the other choices. */
 export function NoPrograms({ f, set }: { f: ProgramFilters; set: (f: ProgramFilters) => void }) {
+  const trouble = useLoadTrouble();
   const { role } = useAuth();
   const typed = f.search.trim();
   const narrowed = isNarrowed(f);
@@ -217,6 +219,7 @@ export function NoPrograms({ f, set }: { f: ProgramFilters; set: (f: ProgramFilt
     const found = closestDepartments(typed, lang === 'ar' ? lists.data?.departments ?? [] : popularMajors(lang));
     return found.length ? found : popularMajors(lang).slice(0, 6);
   }, [typed, lists.data]);
+  if (trouble) return <Empty icon="cloud-offline-outline" title="" />;
   return (
     <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24, gap: 14 }}>
       <Icon name="school-outline" size={34} color={colors.brand} />

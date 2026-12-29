@@ -7,7 +7,7 @@ import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, TextInput, View
 import { StageBadge } from '@/components/AgentBits';
 import { Sheet } from '@/components/Sheet';
 import { Avatar, Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
-import { MISSING_DOCS, openableUrl, toReview, useAgencyStudent, useFileOpens, useReviewDoc, useStudentRights, type StudentDoc } from '@/lib/agencyStudents';
+import { OWN_STUDENTS, MISSING_DOCS, openableUrl, toReview, useAgencyStudent, useFileOpens, useReviewDoc, useStudentRights, type StudentDoc } from '@/lib/agencyStudents';
 import { dateShort, dayLabel, digitsOnly, timeOnly } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
 
@@ -48,7 +48,7 @@ export default function AgencyStudent() {
         <Avatar name={st.name} size={52} />
         <View style={{ flex: 1, gap: 3 }}>
           <T w="bold" size={17}>{st.name}</T>
-          {agent ? <Tap onPress={() => router.push(`/agents/${agent.id}`)}><T size={13} color={colors.brand}>{`الوكيل: ${agent.name} ←`}</T></Tap> : null}
+          {agent?.id === OWN_STUDENTS ? <T size={13} color={colors.muted}>طالب مباشر عندنا</T> : agent ? <Tap onPress={() => router.push(`/agents/${agent.id}`)}><T size={13} color={colors.brand}>{`الوكيل: ${agent.name} ←`}</T></Tap> : null}
         </View>
         {phone ? <Tap hitSlop={8} accessibilityLabel="واتساب الطالب" onPress={() => { Linking.openURL(`https://wa.me/${phone}`).catch(() => undefined); }}><Icon name="logo-whatsapp" size={26} color={colors.whatsapp} /></Tap> : null}
       </Card>
