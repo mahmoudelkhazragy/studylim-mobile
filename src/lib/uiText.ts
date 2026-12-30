@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Alert } from 'react-native';
 import { isAr, lang } from './i18n';
+import { PAPER_WORDS, SERVICE_WORDS, STAGE_WORDS } from './shared/afterSales';
 import { STRINGS } from './strings';
 import { STAFF } from './stringsStaff';
 import { makeTranslator } from './uiMatch';
@@ -11,9 +12,13 @@ import { makeTranslator } from './uiMatch';
  * there stays as it is. Names and messages that people wrote are shown with <T raw>.
  */
 const at = ['en', 'tr', 'ru', 'fa', 'tk', 'uz'].indexOf(lang);
+/** The registration station's stages, services and papers carry their own seven languages. */
+const STATION: Record<string, Record<string, string>> = Object.fromEntries([STAGE_WORDS, SERVICE_WORDS, PAPER_WORDS].flatMap((m) => Object.values(m)).map((x) => [x.ar, x]));
 const look = (ar: string): string | undefined => {
   const s = STAFF[ar];
   if (s) return s[at] || s[0];
+  const known = STATION[ar];
+  if (known) return known[lang] || known.en;
   const p = STRINGS[ar] as Record<string, string> | undefined;
   if (p?.[lang]) return p[lang];
   // Persian shares the script: a word both languages write alike (مصر، قطر) is already right.

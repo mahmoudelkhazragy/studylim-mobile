@@ -18,6 +18,7 @@ import { runningVersionLabel, updateNow } from '@/lib/autoUpdate';
 import { useEffect, useState } from 'react';
 import { Switch } from 'react-native';
 import { supabase } from '@/lib/supabase';
+import { useIsManager, useStationRight } from '@/lib/station';
 import { colors, themePref } from '@/lib/theme';
 
 function Item({ icon, label, onPress, danger, badge }: { icon: IconName; label: string; onPress: () => void; danger?: boolean; badge?: number }) {
@@ -57,6 +58,7 @@ export default function Account() {
   const open = (url: string) => WebBrowser.openBrowserAsync(url);
   const { data: notif = 0 } = useUnreadNotifications();
 
+  const station = useStationRight().data, manager = useIsManager().data;
   const confirmSignOut = () => Alert.alert('تسجيل الخروج', 'متأكد إنك عايز تخرج من التطبيق؟', [
     { text: 'إلغاء', style: 'cancel' },
     { text: 'خروج', style: 'destructive', onPress: signOut },
@@ -94,6 +96,8 @@ export default function Account() {
           <Item icon="mail-outline" label="الإيميل والحملات" onPress={() => router.push('/mail')} />
           <Item icon="stats-chart-outline" label="أدائي" onPress={() => router.push('/stats')} />
           {agentMeta.data && agentMeta.data.scope !== 'none' ? <Item icon="business-outline" label={agentMeta.data.scope !== 'all' ? 'وكلائي' : waiting ? `الوكلاء · ${waiting} مستنيين موافقتك` : 'الوكلاء'} onPress={() => router.push('/agents')} /> : null}
+          {manager ? <Item icon="speedometer-outline" label="أرقام اليوم" onPress={() => router.push('/day')} /> : null}
+          {station ? <Item icon="clipboard-outline" label="محطة التسجيل" onPress={() => router.push('/station')} /> : null}
           {studentRights.data?.view ? <Item icon="school-outline" label="ملفات الطلاب" onPress={() => router.push('/agents/students')} /> : null}
           {inboxScope === 'all' ? <Item icon="people-circle-outline" label="متابعة الفريق" onPress={() => router.push('/team')} /> : null}
           {inboxScope === 'all' ? <Item icon="mail-outline" label="إيميلات الشركة (بيانات الدخول)" onPress={() => router.push('/mailboxes')} /> : null}

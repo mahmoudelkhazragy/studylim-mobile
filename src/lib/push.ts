@@ -65,6 +65,7 @@ export function routeFromData(data: Record<string, unknown> | undefined) {
   if (s('type') === 'agency_approved') router.push('/');
   else if (s('agent_id')) router.push(`/agents/${s('agent_id')}`);
   else if (agencyStudent && s('type') === 'agency_page_student') router.push(`/agent-student/${agencyStudent}`);
+  else if (s('case_id')) router.push(`/station/${s('case_id')}`);
   else if (agencyApp) router.push(`/agents/application/${agencyApp}`);
   else if (agencyStudent) router.push(`/agents/student/${agencyStudent}`);
   else if (conv) router.push(`/chat/${conv}`);

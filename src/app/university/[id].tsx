@@ -9,8 +9,8 @@ import { Cover } from '@/components/Visual';
 import { Badge, Button, Card, Chip, Empty, Icon, Loading, SearchBar, T, Tap, type IconName } from '@/components/ui';
 import { DEGREES, money, universityUrl, usePrograms, useGallery, useUniversity, useUniversityScholarships } from '@/lib/catalog';
 import { countryLabel } from '@/lib/crm';
-import { isAr, loc, t, tv, schTitle } from '@/lib/i18n';
-import { useUniversityContent } from '@/lib/content';
+import { isAr, lang, loc, t, tv, schTitle } from '@/lib/i18n';
+import { useCampuses, useUniversityContent } from '@/lib/content';
 import { FaqList, RichText } from '@/components/RichText';
 import { waLink } from '@/lib/public';
 import { toggleSaved, useSaved } from '@/lib/saved';
@@ -48,7 +48,7 @@ export default function UniversityDetail() {
   const sch = useUniversityScholarships(id || null);
   const gal = useGallery(id || null);
   const ucq = useUniversityContent(id || null);
-  const uc = ucq.data;
+  const uc = ucq.data, campuses = useCampuses(id || null).data;
   const saved = useSaved();
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
 
@@ -97,6 +97,19 @@ export default function UniversityDetail() {
         <Fact icon="language-outline" label={t('لغة الدراسة')} value={tv(u.language)} />
         <Fact icon="trophy-outline" label={t('التصنيف')} value={u.ranking} />
       </Card>
+      {campuses?.list.length || campuses?.calendar ? (
+        <Card style={{ gap: 4 }}>
+          {campuses.list.length ? <T w="semibold">{t('فروع الجامعة')}</T> : null}
+          {campuses.list.map((c) => (
+            <Tap key={c.id} accessibilityRole="link" style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 52, paddingVertical: 6 }} onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([u.name_en || u.name, c.name, c.address].filter(Boolean).join(', '))}`)}>
+              <Icon name="location-outline" size={20} color={colors.brand} />
+              <View style={{ flex: 1 }}><T w="medium" size={14.5}>{(lang === 'ar' ? c.name_ar : lang === 'tr' ? c.name_tr : null) || c.name}</T>{c.address ? <T raw size={12.5} color={colors.muted}>{c.address}</T> : null}</View>
+              <Icon name="map-outline" size={18} color={colors.faint} />
+            </Tap>
+          ))}
+          {campuses.calendar ? <Tap accessibilityRole="link" style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 48 }} onPress={() => Linking.openURL(campuses.calendar!)}><Icon name="calendar-outline" size={20} color={colors.brand} /><T w="semibold" size={14.5} color={colors.brand}>{t('التقويم الأكاديمي الرسمي')}</T></Tap> : null}
+        </Card>
+      ) : null}
       {list(u.accreditations).length ? (
         <Card style={{ gap: 6 }}>
           <T w="semibold">{t('الاعتمادات')}</T>

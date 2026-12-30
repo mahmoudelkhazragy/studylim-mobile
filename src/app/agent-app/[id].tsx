@@ -3,6 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { AfterAcceptance } from '@/components/AfterAcceptance';
 import { StageBadge } from '@/components/AgentBits';
 import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
 import { agencyFileUrl, journeyIndex, JOURNEY, money, stageOf, useMyApplication, useSendAppMessage } from '@/lib/agentPortal';
@@ -85,6 +86,8 @@ export default function AgentApplication() {
           );
         })}
       </Card>
+
+      <AfterAcceptance applicationId={id} />
 
       {files.length ? (
         <>

@@ -177,6 +177,9 @@ function Navigator() {
         <Stack.Screen name="convert/[leadId]" options={{ title: ui(t('تحويل لطلب')) }} />
         <Stack.Screen name="advisor" options={{ title: ui('وضع المستشار') }} />
         <Stack.Screen name="stats" options={{ title: ui(t('أدائي')) }} />
+        <Stack.Screen name="day" options={{ title: ui('أرقام اليوم') }} />
+        <Stack.Screen name="station/index" options={{ title: ui('محطة التسجيل') }} />
+        <Stack.Screen name="station/[id]" options={{ title: ui('ملف التسجيل') }} />
         <Stack.Screen name="team" options={{ title: ui(t('متابعة الفريق')) }} />
         <Stack.Screen name="staff-search" options={{ title: ui('بحث شامل') }} />
         <Stack.Screen name="bot-learning" options={{ title: ui('تعليم البوت') }} />
