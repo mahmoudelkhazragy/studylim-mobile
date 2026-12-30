@@ -53,6 +53,22 @@ export function useProgramContent(programId?: string | null) {
   });
 }
 
+export interface Campus { id: string; name: string; name_ar: string | null; name_tr: string | null; address: string | null }
+/** The university's campuses, and its official calendar. */
+export function useCampuses(universityId?: string | null) {
+  return useQuery({
+    queryKey: ['campuses', universityId], enabled: !!universityId, staleTime: 6 * 3600_000,
+    queryFn: async () => {
+      const [c, e] = await Promise.all([
+        supabase.from('campuses').select('id,name,name_ar,name_tr,address').eq('university_id', universityId as string).eq('is_active', true).eq('is_public', true).order('is_default', { ascending: false }).order('name'),
+        supabase.from('university_extended_info').select('academic_calendar_url').eq('university_id', universityId as string).maybeSingle(),
+      ]);
+      if (c.error) throw c.error; if (e.error) throw e.error;
+      return { list: (c.data || []) as Campus[], calendar: (e.data as { academic_calendar_url: string | null } | null)?.academic_calendar_url || null };
+    },
+  });
+}
+
 export interface UniversityContent {
   about: string; advantages: string; admission: string; fees: string; campus: string; housing: string; experience: string; ranking: string; faqs: Faq[];
 }

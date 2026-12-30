@@ -25,7 +25,7 @@ export function RichText({ text, fold = 900 }: { text: string; fold?: number }) 
       {blocks.map((b, i) => {
         const heading = /^#{1,4}\s/.test(b) || (b.length < 90 && !/[.!؟?:،]$/.test(b) && !b.includes('\n') && i < blocks.length - 1);
         const bullet = /^[•\-*]\s/.test(b);
-        const plain = b.replace(/^#{1,4}\s*/, '').replace(/^[•\-*]\s*/, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1');
+        const plain = b.replace(/^#{1,4}\s*/, '').replace(/^(?:[•-]|\*(?!\*))\s*/, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/\*\*/g, '');
         if (heading) return <T key={i} w="bold" size={15.5} style={{ marginTop: i ? 6 : 0 }}>{plain}</T>;
         if (bullet) return (
           <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
