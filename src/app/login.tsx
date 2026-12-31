@@ -16,13 +16,22 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
 
   const submit = async () => {
     if (!email.trim() || !password) { setError(t('اكتب البريد الإلكتروني وكلمة المرور')); return; }
-    setBusy(true); setError(null);
+    setBusy(true); setError(null); setUnconfirmed(false);
     const { error: e } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     setBusy(false);
-    if (e) setError(/invalid/i.test(e.message) ? t('البريد أو كلمة المرور غير صحيحة') : /banned/i.test(e.message) ? t('هذا الحساب موقوف') : t('تعذر تسجيل الدخول، تأكد من الإنترنت وحاول مرة أخرى'));
+    if (e && (e.code === 'email_not_confirmed' || /not confirmed/i.test(e.message))) { setUnconfirmed(true); setError(t('الإيميل لسه ما اتأكدش. افتح الرسالة اللي بعتناها لك واضغط الرابط.')); return; }
+    if (e) setError(e.status === 429 ? t('محاولات كتير. استنى دقيقة وجرّب تاني.') : /invalid/i.test(e.message) ? t('البريد أو كلمة المرور غير صحيحة') : /banned/i.test(e.message) ? t('هذا الحساب موقوف') : t('تعذر تسجيل الدخول، تأكد من الإنترنت وحاول مرة أخرى'));
+  };
+
+  const resend = async () => {
+    setBusy(true);
+    const { error: e } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase() });
+    setBusy(false);
+    setError(e ? t('ما اتبعتتش. استنى دقيقة وجرّب تاني.') : t('بعتنا رسالة التأكيد تاني. بص في البريد والـSpam.'));
   };
 
   return (
@@ -64,6 +73,7 @@ export default function Login() {
 
               {error ? <View style={s.error}><Icon name="alert-circle" size={18} color={colors.danger} /><T size={13.5} color={colors.danger} style={{ flex: 1 }}>{error}</T></View> : null}
 
+              {unconfirmed ? <Button title={t('ابعت رسالة التأكيد تاني')} icon="mail-outline" variant="soft" onPress={resend} loading={busy} /> : null}
               <Button title={t('دخول')} onPress={submit} loading={busy} style={{ marginTop: 8 }} />
               <Tap onPress={() => WebBrowser.openBrowserAsync('https://studylim.com/admin/login')} style={{ alignSelf: 'center', padding: 10 }}>
                 <T size={13.5} color={colors.brand}>{t('نسيت كلمة المرور؟')}</T>
