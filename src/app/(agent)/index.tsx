@@ -1,12 +1,11 @@
 import { router, type Href } from 'expo-router';
-import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { RATE_NOTE } from '@/components/MyCommission';
-import { StageBadge } from '@/components/AgentBits';
-import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
-import { firstSteps, money, useAgencyLogo, useAgentHome, useTierProgress, type AppBrief } from '@/lib/agentPortal';
+import { AppRow } from '@/components/AgencyBlocks';
+import { Card, Empty, Icon, Loading, SectionTitle, T, Tap, type IconName } from '@/components/ui';
+import { firstSteps, money, useAgencyLogo, useAgentHome, useReferrals, useTierProgress } from '@/lib/agentPortal';
 import { isAr } from '@/lib/i18n';
 import { useAgentContracts } from '@/lib/contracts';
-import { dayLabel } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import { chevron, t } from '@/lib/i18n';
 
@@ -20,22 +19,6 @@ function Kpi({ icon, label, value, tint, onPress }: { icon: IconName; label: str
   );
 }
 
-function AppRow({ a, warn }: { a: AppBrief; warn?: boolean }) {
-  return (
-    <Tap style={s.row} onPress={() => router.push(`/agent-app/${a.id}`)}>
-      <View style={{ flex: 1, gap: 3 }}>
-        <T w="semibold" size={15} numberOfLines={1}>{a.student}</T>
-        <T size={12.5} color={colors.muted} numberOfLines={1}>{[a.program, a.university].filter(Boolean).join(' · ')}</T>
-        {warn && a.note ? <T size={12.5} color={colors.warning} numberOfLines={2}>{a.note}</T> : null}
-      </View>
-      <View style={{ alignItems: 'flex-end', gap: 4 }}>
-        <StageBadge stage={a.stage} />
-        <T size={11} color={colors.faint}>{dayLabel(a.at)}</T>
-      </View>
-    </Tap>
-  );
-}
-
 const STEP: Record<'logo' | 'contract' | 'student' | 'application', { icon: IconName; to: Href; title: string; hint: string }> = {
   logo: { icon: 'image-outline', to: '/(agent)/account', title: 'ضيف شعار وكالتك', hint: 'بيظهر على عروض الأسعار والبوسترات اللي بتبعتها لطلابك.' },
   contract: { icon: 'document-text-outline', to: '/agent-contract', title: 'وقّع عقد الشراكة', hint: 'العقد من الموبايل في دقيقتين، وبعد اعتماده العمولات بتتحسب لك.' },
@@ -43,10 +26,18 @@ const STEP: Record<'logo' | 'contract' | 'student' | 'application', { icon: Icon
   application: { icon: 'paper-plane-outline', to: '/(agent)/students', title: 'قدّم لطالبك على برنامج', hint: 'افتح الطالب واختار البرامج اللي تناسبه.' },
 };
 
+const QUICK: { icon: IconName; label: string; to: Href; main?: boolean }[] = [
+  { icon: 'person-add', label: 'طالب جديد', to: '/agent-student/new', main: true },
+  { icon: 'search', label: 'دوّر على برنامج', to: '/(agent)/programs' },
+  { icon: 'image-outline', label: 'اعمل بوستر', to: '/agent-poster' },
+  { icon: 'qr-code-outline', label: 'رابط وكالتي', to: '/(agent)/tools' },
+];
+
 export default function AgentHomeScreen() {
   const q = useAgentHome();
   const tp = useTierProgress();
   const ct = useAgentContracts();
+  const wa = useReferrals().data?.wa;
   const d = q.data;
   const logo = useAgencyLogo(d?.agent.logo);
   if (q.isLoading) return <Loading />;
@@ -65,8 +56,26 @@ export default function AgentHomeScreen() {
           <T w="bold" size={20} color="#fff" numberOfLines={1}>{d.agent.company || d.agent.name}</T>
           <T size={12.5} color="rgba(255,255,255,0.8)">{[d.agent.code, tier ? t('مستوى {0}', isAr ? tier.name : tier.name_en || tier.name) : null].filter(Boolean).join(' · ')}</T>
         </View>
-        <Button title={t('طالب جديد')} icon="person-add" variant="soft" onPress={() => router.push('/agent-student/new')} style={{ paddingHorizontal: 14 }} />
       </View>
+
+      <View style={s.quick}>
+        {QUICK.map((x) => (
+          <Tap key={x.label} onPress={() => router.push(x.to)} style={s.quickItem}>
+            <View style={[s.quickIcon, x.main && { backgroundColor: colors.brand }]}><Icon name={x.icon} size={24} color={x.main ? '#fff' : colors.brand} /></View>
+            <T size={12.5} w="medium" numberOfLines={2} style={{ textAlign: 'center' }}>{t(x.label)}</T>
+          </Tap>
+        ))}
+      </View>
+
+      {d.attention.length ? (
+        <View>
+          <SectionTitle>{t('محتاج منك تتصرف')} ({d.attention.length})</SectionTitle>
+          <Card style={{ padding: 0 }}>{d.attention.slice(0, 5).map((a, i, all) => <AppRow key={a.id} a={a} last={i === all.length - 1} />)}</Card>
+          {d.attention.length > 5 ? <Tap onPress={() => router.push({ pathname: '/(agent)/students', params: { show: 'you' } })} style={{ paddingVertical: 10 }}><T w="semibold" size={14} color={colors.brand} style={{ textAlign: 'center' }}>{t('شوف الكل')}</T></Tap> : null}
+        </View>
+      ) : d.counts.applications ? (
+        <View style={s.clear}><Icon name="checkmark-circle" size={22} color={colors.success} /><T size={14} w="medium" style={{ flex: 1 }}>{t('مفيش حاجة مستنياك دلوقتي.')}</T></View>
+      ) : null}
 
       {start ? (
         <Card style={{ gap: 4 }}>
@@ -87,22 +96,20 @@ export default function AgentHomeScreen() {
         </Card>
       ) : null}
 
-      <Tap onPress={() => router.push('/agent-poster')} style={[s.refer, { backgroundColor: colors.card }]}>
-        <Icon name="image-outline" size={26} color={colors.brand} />
-        <View style={{ flex: 1 }}>
-          <T w="semibold">{t('بوستر للسوشيال')}</T>
-          <T size={12.5} color={colors.muted}>{t('اختار منحة وانشر بوستر إنستغرام أو ستوري باسمك ورقمك.')}</T>
-        </View>
-        <Icon name={chevron} size={18} color={colors.faint} />
-      </Tap>
-
       <View style={s.kpis}>
-        <Kpi icon="people-outline" label={t('طلابي')} value={d.counts.students} tint={colors.brand} onPress={() => router.push('/(agent)/students')} />
-        <Kpi icon="hourglass-outline" label={t('طلبات شغالة')} value={d.counts.active} tint={colors.info} />
-        <Kpi icon="ribbon-outline" label={t('قبول')} value={d.counts.accepted} tint={colors.success} />
-        {d.is_owner !== false ? <Kpi icon="wallet-outline" label={t('مستحق لك')} value={money(d.money.due, d.money.currency)} tint={colors.gold} onPress={() => router.push('/(agent)/account')} />
-          : <Kpi icon="alert-circle-outline" label={t('مستندات ناقصة')} value={d.counts.missing_docs} tint={colors.warning} />}
+        <Kpi icon="people-outline" label={t('طلابي')} value={d.counts.students} tint={colors.brand} onPress={() => router.push({ pathname: '/(agent)/students', params: { show: 'all' } })} />
+        <Kpi icon="hourglass-outline" label={t('طلبات شغالة')} value={d.counts.active} tint={colors.info} onPress={() => router.push({ pathname: '/(agent)/students', params: { show: 'working' } })} />
+        <Kpi icon="ribbon-outline" label={t('قبول')} value={d.counts.accepted} tint={colors.success} onPress={() => router.push({ pathname: '/(agent)/students', params: { show: 'accepted' } })} />
+        {d.is_owner !== false ? <Kpi icon="wallet-outline" label={t('مستحق لك')} value={money(d.money.due, d.money.currency)} tint={colors.gold} onPress={() => router.push('/agent-wallet')} />
+          : <Kpi icon="alert-circle-outline" label={t('مستندات ناقصة')} value={d.counts.missing_docs} tint={colors.warning} onPress={() => router.push({ pathname: '/(agent)/students', params: { show: 'you' } })} />}
       </View>
+
+      {d.recent.length ? (
+        <View>
+          <SectionTitle>{t('آخر التحديثات')}</SectionTitle>
+          <Card style={{ padding: 0 }}>{d.recent.map((a, i, all) => <AppRow key={a.id} a={a} last={i === all.length - 1} />)}</Card>
+        </View>
+      ) : null}
 
       {tp.data?.levels?.length ? (() => {
         const p = tp.data;
@@ -133,35 +140,6 @@ export default function AgentHomeScreen() {
         );
       })() : null}
 
-      {d.attention.length ? (
-        <View>
-          <SectionTitle>{t('محتاج منك تتصرف')}</SectionTitle>
-          <Card style={{ padding: 0 }}>{d.attention.map((a) => <AppRow key={a.id} a={a} warn />)}</Card>
-        </View>
-      ) : null}
-
-      <View>
-        <SectionTitle>{t('آخر التحديثات')}</SectionTitle>
-        {d.recent.length ? <Card style={{ padding: 0 }}>{d.recent.map((a) => <AppRow key={a.id} a={a} />)}</Card>
-          : (
-            <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 24 }}>
-              <Icon name="sparkles-outline" size={30} color={colors.brand} />
-              <T w="semibold">{t('سجّل أول طالب')}</T>
-              <T size={13} color={colors.muted} style={{ textAlign: 'center' }}>{t('صوّر الجواز والتطبيق يملا البيانات لوحده، واختار البرامج، وتابع الطلب من هنا.')}</T>
-              <Button title={t('تسجيل طالب')} icon="camera-outline" onPress={() => router.push('/agent-student/new')} />
-            </Card>
-          )}
-      </View>
-
-      <Tap onPress={() => router.push('/(agent)/account')} style={s.refer}>
-        <Icon name="qr-code-outline" size={26} color={colors.brand} />
-        <View style={{ flex: 1 }}>
-          <T w="semibold">{t('رابطك الخاص للطلاب')}</T>
-          <T size={12.5} color={colors.muted}>{t('أي طالب يكلمنا من رابطك أو QR بتاعك بيتسجّل باسمك تلقائيًا.')}</T>
-        </View>
-        <Icon name={chevron} size={18} color={colors.faint} />
-      </Tap>
-
       {d.news.length ? (
         <View>
           <SectionTitle>{t('أخبار StudyLim')}</SectionTitle>
@@ -173,7 +151,14 @@ export default function AgentHomeScreen() {
           ))}
         </View>
       ) : null}
-      {d.agent.manager ? <T size={12.5} color={colors.faint} style={{ textAlign: 'center' }}>{t('المسؤول عنك في StudyLim: {0}', d.agent.manager.name)}</T> : null}
+      <Tap disabled={!wa} onPress={() => wa && Linking.openURL(`https://wa.me/${wa}`)} style={s.refer}>
+        <Icon name="logo-whatsapp" size={24} color={colors.whatsapp} />
+        <View style={{ flex: 1 }}>
+          <T w="semibold">{t('كلّم StudyLim')}</T>
+          {d.agent.manager ? <T size={12.5} color={colors.muted}>{t('المسؤول عنك في StudyLim: {0}', d.agent.manager.name)}</T> : null}
+        </View>
+        <Icon name={chevron} size={18} color={colors.faint} />
+      </Tap>
     </ScrollView>
   );
 }
@@ -183,7 +168,10 @@ const s = StyleSheet.create({
   hero: { backgroundColor: colors.brand, borderRadius: radius.lg, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   kpi: { flexBasis: '47%', flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  quick: { flexDirection: 'row', gap: 8 },
+  quickItem: { flex: 1, alignItems: 'center', gap: 6 },
+  quickIcon: { width: 56, height: 56, borderRadius: radius.lg, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
+  clear: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.lg, backgroundColor: colors.successSoft },
   level: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   step: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 10, borderRadius: radius.md },
   refer: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.brandSoft, borderRadius: radius.lg, padding: 14 },

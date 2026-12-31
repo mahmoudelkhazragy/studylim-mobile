@@ -6,6 +6,6 @@ export function agencyPlace(p: Record<string, unknown> | null | undefined): Href
   if (s('application_id')) return `/agent-app/${s('application_id')}` as Href;
   if (s('agent_student_id')) return `/agent-student/${s('agent_student_id')}` as Href;
   if (s('kind') === 'agent_contract') return '/agent-contract';
-  if (s('kind') === 'agent_payout') return '/(agent)/account';
+  if (s('kind') === 'agent_payout') return '/agent-wallet' as Href;
   return s('type') === 'agency_approved' ? '/' : ('/agent-news' as Href);
 }

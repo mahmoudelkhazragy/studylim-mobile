@@ -26,12 +26,12 @@ export function StageBadge({ stage }: { stage?: string | null }) {
 
 /* ───────── Form field + program picker shared by the agency screens ───────── */
 
-export function Field({ label, required, hint, ...p }: TextInputProps & { label: string; required?: boolean; hint?: string }) {
+export function Field({ label, required, hint, error, ...p }: TextInputProps & { label: string; required?: boolean; hint?: string; error?: string }) {
   return (
     <View style={{ gap: 4 }}>
       <T size={12.5} w="medium" color={colors.muted}>{label}{required ? ' *' : ''}</T>
-      <TextInput placeholderTextColor={colors.faint} {...p} style={[fs.input, p.style]} />
-      {hint ? <T size={11.5} color={colors.faint}>{hint}</T> : null}
+      <TextInput placeholderTextColor={colors.faint} {...p} style={[fs.input, error ? { borderColor: colors.danger } : null, p.style]} />
+      {error ? <T size={12} color={colors.danger}>{error}</T> : hint ? <T size={11.5} color={colors.faint}>{hint}</T> : null}
     </View>
   );
 }

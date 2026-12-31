@@ -15,7 +15,7 @@ function Bell() {
   );
 }
 
-/** The agency's own app: home, students, programs, account. */
+/** The agency's own app: home, students, programs, sharing tools, account. */
 export default function AgentTabs() {
   return (
     <Tabs
@@ -34,6 +34,7 @@ export default function AgentTabs() {
       <Tabs.Screen name="index" options={{ title: t('الرئيسية'), headerRight: () => <Bell />, tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'home' : 'home-outline'} color={color as string} size={24} /> }} />
       <Tabs.Screen name="students" options={{ title: t('طلابي'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'people' : 'people-outline'} color={color as string} size={24} /> }} />
       <Tabs.Screen name="programs" options={{ title: t('البرامج'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'school' : 'school-outline'} color={color as string} size={24} /> }} />
+      <Tabs.Screen name="tools" options={{ title: t('أدواتي'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'megaphone' : 'megaphone-outline'} color={color as string} size={24} /> }} />
       <Tabs.Screen name="account" options={{ title: t('حسابي'), tabBarIcon: ({ color, focused }) => <Icon name={focused ? 'person-circle' : 'person-circle-outline'} color={color as string} size={24} /> }} />
     </Tabs>
   );
