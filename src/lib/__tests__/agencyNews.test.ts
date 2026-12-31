@@ -13,7 +13,7 @@ describe('what an agency is told', () => {
     expect(agencyPlace({ application_id: 'a', agent_student_id: 's' })).toBe('/agent-app/a');
     expect(agencyPlace({ agent_student_id: 's' })).toBe('/agent-student/s');
     expect(agencyPlace({ kind: 'agent_contract' })).toBe('/agent-contract');
-    expect(agencyPlace({ kind: 'agent_payout' })).toBe('/(agent)/account');
+    expect(agencyPlace({ kind: 'agent_payout' })).toBe('/agent-wallet');
     expect(agencyPlace(undefined)).toBe('/agent-news');
   });
 });

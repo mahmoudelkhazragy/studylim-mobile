@@ -1,12 +1,14 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { AfterAcceptance } from '@/components/AfterAcceptance';
+import { StepCard } from '@/components/AgencyBlocks';
 import { StageBadge } from '@/components/AgentBits';
-import { Button, Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
+import { Card, Empty, Icon, Loading, SectionTitle, T, Tap } from '@/components/ui';
 import { agencyFileUrl, journeyIndex, JOURNEY, money, stageOf, useMyApplication, useSendAppMessage } from '@/lib/agentPortal';
+import { nextStep, owes } from '@/lib/agencyStep';
 import { dayLabel, timeOnly } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
 import { t } from '@/lib/i18n';
@@ -15,12 +17,15 @@ export default function AgentApplication() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useMyApplication(id);
   const send = useSendAppMessage(id);
+  const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const [msg, setMsg] = useState('');
   const a = q.data;
   if (q.isLoading) return <Loading />;
   if (!a) return <Empty icon="alert-circle-outline" title={t('الطلب مش موجود')} />;
   const cur = stageOf(a.stage);
+  const step = nextStep(a.stage, a.payment);
   const stopped = a.stage === 'rejected' || a.stage === 'closed';
+  const due = !stopped && owes(a.payment);
   const reached = new Set([...a.history.map((h) => h.to), a.stage]);
   const curIdx = Math.max(0, journeyIndex(a.stage), ...a.history.map((h) => journeyIndex(h.to)));
 
@@ -28,7 +33,7 @@ export default function AgentApplication() {
   const open = async (path: string) => { try { await WebBrowser.openBrowserAsync(await agencyFileUrl(path)); } catch (e) { Alert.alert(t('تعذر فتح الملف'), e instanceof Error ? e.message : ''); } };
 
   return (
-    <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" bottomOffset={20}
+    <KeyboardAwareScrollView ref={scroll} contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" bottomOffset={20}
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} />}>
       <Stack.Screen options={{ title: a.student }} />
       <Card style={{ gap: 6 }}>
@@ -41,26 +46,20 @@ export default function AgentApplication() {
         <Tap onPress={() => router.push(`/agent-student/${a.student_id}`)}><T size={13} color={colors.brand}>{t('ملف الطالب ←')}</T></Tap>
       </Card>
 
-      {a.stage === 'missing_documents' ? (
-        <Card style={[s.alert, { backgroundColor: colors.warningSoft }]}>
-          <Icon name="alert-circle" size={20} color={colors.warning} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <T w="semibold" color={colors.warning}>{t('مطلوب مستندات')}</T>
-            <T size={13.5}>{a.missing_note || t('افتح ملف الطالب وارفع المستندات الناقصة.')}</T>
-            <Button title={t('رفع المستندات')} icon="cloud-upload-outline" variant="soft" onPress={() => router.push(`/agent-student/${a.student_id}`)} />
-          </View>
-        </Card>
-      ) : null}
-      {a.payment && a.payment.status !== 'paid' ? (
-        <Card style={[s.alert, { backgroundColor: colors.infoSoft }]}>
-          <Icon name="card-outline" size={20} color={colors.info} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <T w="semibold" color={colors.info}>{t('مطلوب دفع {0}', money(a.payment.amount, a.payment.currency))}</T>
-            {a.payment.deadline ? <T size={13}>{t('آخر ميعاد: {0}', dayLabel(a.payment.deadline))}</T> : null}
-            {a.payment.instructions ? <T size={13} selectable>{a.payment.instructions}</T> : null}
-          </View>
-        </Card>
-      ) : null}
+      <StepCard
+        step={step}
+        lines={[
+          step.action === 'papers' ? a.missing_note || t('افتح ملف الطالب وارفع المستندات الناقصة.') : null,
+          stopped ? a.outcome_note : null,
+          due ? t('مطلوب دفع {0}', money(a.payment!.amount, a.payment!.currency)) : null,
+          due && a.payment!.deadline ? t('آخر ميعاد: {0}', dayLabel(a.payment!.deadline)) : null,
+          due ? a.payment!.instructions : null,
+        ]}
+        button={step.action ? {
+          title: step.action === 'papers' ? t('رفع المستندات') : step.action === 'message' ? t('اكتب لفريق القبول') : t('قدّم على برنامج تاني'),
+          onPress: () => (step.action === 'message' ? scroll.current?.scrollToEnd({ animated: true }) : router.push(`/agent-student/${a.student_id}`)),
+        } : undefined}
+      />
 
       <SectionTitle>{t('مراحل الطلب')}</SectionTitle>
       <Card style={{ gap: 0 }}>
@@ -127,7 +126,6 @@ export default function AgentApplication() {
 }
 
 const s = StyleSheet.create({
-  alert: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   step: { flexDirection: 'row', gap: 12 },
   dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   line: { width: 2, flex: 1, minHeight: 16, backgroundColor: colors.border },

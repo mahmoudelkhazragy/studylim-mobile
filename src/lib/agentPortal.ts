@@ -113,7 +113,7 @@ export function useFollowLink(studentId: string) {
 const pageLang = ['ar', 'en', 'tr', 'fa', 'ru'].includes(siteLang) ? siteLang : 'en';
 export const officeUrl = (slug: string | null | undefined) => (slug ? `https://studylim.com/${pageLang}/o/${slug}` : null);
 
-export interface StudentRow { id: string; name: string; nationality: string | null; phone: string | null; created_at: string; apps: number; stage: string | null; at: string }
+export interface StudentRow { id: string; name: string; nationality: string | null; phone: string | null; created_at: string; apps: number; stage: string | null; at: string; stages?: string[] | null; needs?: boolean | null }
 export function useMyStudents(search: string) {
   return useQuery({
     queryKey: ['agent-students', search.trim()],

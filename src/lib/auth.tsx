@@ -2,6 +2,7 @@ import { unregisterPush } from './push';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { dropDraft } from './studentDraft';
 import { SUPABASE_URL, supabase } from './supabase';
 
 type Role = 'staff' | 'agent' | 'none';
@@ -123,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const p = await loadProfile(uid).catch(() => null);
       if (p) { setProfile(p); AsyncStorage.setItem(profileKey(uid), JSON.stringify(p)).catch(() => undefined); }
     },
-    signOut: async () => { await unregisterPush().catch(() => undefined); if (session) await AsyncStorage.removeItem(profileKey(session.user.id)).catch(() => undefined); await supabase.auth.signOut({ scope: 'local' }); }, // this device only: the browser and other phones stay signed in
+    signOut: async () => { await unregisterPush().catch(() => undefined); if (session) { await AsyncStorage.removeItem(profileKey(session.user.id)).catch(() => undefined); await dropDraft(session.user.id).catch(() => undefined); } await supabase.auth.signOut({ scope: 'local' }); }, // this device only: the browser and other phones stay signed in
   }), [ready, session, profile]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

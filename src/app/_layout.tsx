@@ -206,6 +206,7 @@ function Navigator() {
         <Stack.Screen name="agent-student/new" options={{ title: ui(t('تسجيل طالب')), presentation: 'modal' }} />
         <Stack.Screen name="agent-student/[id]" options={{ title: ui(t('الطالب')) }} />
         <Stack.Screen name="agent-app/[id]" options={{ title: ui(t('الطلب')) }} />
+        <Stack.Screen name="agent-wallet" options={{ title: ui(t('محفظتي')) }} />
         <Stack.Screen name="agent-team" options={{ title: ui(t('فريقي')) }} />
         <Stack.Screen name="agent-contract" options={{ title: ui(t('العقود')) }} />
         <Stack.Screen name="agent-news" options={{ title: ui(t('الإشعارات')) }} />
