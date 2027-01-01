@@ -550,21 +550,27 @@ export function useLeadConversation(leadId: string) {
 /** Writes that may be made without a connection: their data travels with them, so they still go out after a restart. */
 export interface LeadStatusVars { leadId: string; status: string }
 export async function saveLeadStatus({ leadId, status }: LeadStatusVars) {
-  const { error } = await supabase.from('leads').update({ status }).eq('id', leadId);
+  const { data, error } = await supabase.from('leads').update({ status }).eq('id', leadId).select('id');
   if (error) throw error;
+  // The database answers "nothing changed", not an error, when the customer belongs to a colleague.
+  if (!data?.length) throw new Error('العميل مع زميل تاني، أو مالكش صلاحية تعدّله.');
 }
 export function useUpdateLeadStatus(leadId: string) {
   const qc = useQueryClient();
   const m = useMutation<void, Error, LeadStatusVars>({
     mutationKey: ['lead-status'],
     mutationFn: saveLeadStatus,
-    onMutate: ({ status }) => { qc.setQueryData<Lead | null>(['lead', leadId], (old) => (old ? { ...old, status } : old)); },
+    onMutate: ({ status }) => { qc.setQueryData<Lead | null>(['lead', leadId], (old) => (old ? { ...old, status } : old));
+      qc.setQueriesData<Conversation | null>({ queryKey: ['conversation'] }, (old) => (old?.lead_id === leadId && old.leads ? { ...old, leads: { ...old.leads, status } } : old));
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['lead', leadId] });
+      qc.invalidateQueries({ queryKey: ['conversation'] });
+      qc.invalidateQueries({ queryKey: ['conversations'] });
       qc.invalidateQueries({ queryKey: ['leads'] });
       qc.invalidateQueries({ queryKey: ['lead-counts'] });
     },
-    onError: () => qc.invalidateQueries({ queryKey: ['lead', leadId] }),
+    onError: () => { qc.invalidateQueries({ queryKey: ['lead', leadId] }); qc.invalidateQueries({ queryKey: ['conversation'] }); },
   });
   return { ...m, mutate: (status: string, opts?: MutateOptions<void, Error, LeadStatusVars>) => m.mutate({ leadId, status }, opts) };
 }
