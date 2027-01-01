@@ -1444,4 +1444,7 @@ export const STAFF: Record<string, [string, string, string, string, string, stri
   "مفيش شغل متسجل في الفترة دي.": ["No work recorded in this period.", "Bu dönemde kayıtlı iş yok.", "За период работы не записано.", "کاری در این دوره ثبت نشده.", "Bu döwürde ýazylan iş ýok.", "Bu davrda yozilgan ish yo‘q."],
   "مفيش طلبات من وكلاء في الفترة دي.": ["No agency applications in this period.", "Bu dönemde acente başvurusu yok.", "Заявок от агентств нет.", "درخواستی از آژانس‌ها نیست.", "Bu döwürde agentlik ýüztutmasy ýok.", "Bu davrda agentlik arizasi yo‘q."],
   "مقدرناش نجيب الأرقام": ["Could not load the numbers", "Rakamlar yüklenemedi", "Не удалось загрузить цифры", "آمار بارگذاری نشد", "Sanlar ýüklenmedi", "Raqamlar yuklanmadi"],
+  "تعذر نقل المرحلة": ["Could not change the stage", "Aşama değiştirilemedi", "Не удалось сменить этап", "مرحله تغییر نکرد", "Tapgyr üýtgedilmedi", "Bosqich o‘zgarmadi"],
+  "العميل مع زميل تاني، أو مالكش صلاحية تعدّله.": ["This customer is with a colleague, or you may not edit them.", "Bu müşteri bir iş arkadaşınızda ya da düzenleme yetkiniz yok.", "Клиент у коллеги, или у вас нет прав на изменение.", "این مشتری با همکار دیگری است یا اجازه ویرایش ندارید.", "Bu müşderi kärdeşiňizde ýa-da üýtgetmäge rugsadyňyz ýok.", "Bu mijoz hamkasbingizda yoki tahrirlash huquqingiz yo‘q."],
+  "تراجع": ["Undo", "Geri al", "Отменить", "بازگردانی", "Yza al", "Bekor qilish"],
 };

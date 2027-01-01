@@ -17,6 +17,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DaySeparator, MessageBubble } from '@/components/MessageBubble';
 import { Avatar, Empty, Icon, Loading, SearchBar, T, Tap } from '@/components/ui';
+import { STAGE_BAR_SPACE, StageBar } from '@/components/StageBar';
 import { CannedSheet } from '@/components/Canned';
 import { useAuth } from '@/lib/auth';
 import { contactName, stageOf } from '@/lib/crm';
@@ -268,6 +269,7 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
       ) : null}
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} keyboardVerticalOffset={insets.top + 56 + (topOffset ?? (embedded ? 49 : 0))}>
+        {c?.lead_id && c.leads ? <StageBar leadId={c.lead_id} status={c.leads.status} /> : null}
         {msgs.isLoading ? <Loading /> : (
           <FlatList
             data={items}
@@ -276,7 +278,7 @@ export function ChatView({ id, embedded, initialDraft, topOffset, onSent }: { id
             renderItem={({ item }) => item.kind === 'day'
               ? <DaySeparator label={item.label} />
               : <MessageBubble m={item.m} onRetry={retry} onLongPress={onLong} translation={asked[item.m.id] || (showTr ? trans.data?.map[item.m.id] : undefined)} />}
-            contentContainerStyle={{ paddingVertical: 10 }}
+            contentContainerStyle={{ paddingTop: 10, paddingBottom: 10 + (c?.lead_id ? STAGE_BAR_SPACE : 0) /* upside-down list: this is the top */ }}
             ListEmptyComponent={/* the list turns this View over itself, each system in its own way */ <View><Empty icon="chatbubble-ellipses-outline" title="لا توجد رسائل بعد" /></View>}
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"

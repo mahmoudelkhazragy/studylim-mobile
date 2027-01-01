@@ -14,6 +14,9 @@ export const LEAD_STAGES: { key: LeadStatus; label: string; fg: string; bg: stri
 ];
 export const stageOf = (k?: string | null) => LEAD_STAGES.find((s) => s.key === k) || { key: (k || 'new') as LeadStatus, label: k || '—', fg: colors.muted, bg: colors.bg };
 
+/** Stages for the quick bar in a chat: where he is now first, the rest in their usual order. */
+export const stagesFrom = (now?: string | null) => [...LEAD_STAGES.filter((s) => s.key === now), ...LEAD_STAGES.filter((s) => s.key !== now)];
+
 export const PRIORITY: Record<string, { label: string; fg: string }> = {
   high: { label: 'عالية', fg: colors.danger },
   medium: { label: 'متوسطة', fg: colors.warning },
