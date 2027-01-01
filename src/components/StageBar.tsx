@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
+import { ChipRow } from '@/components/ChipRow';
 import { Icon, T, Tap } from '@/components/ui';
 import { stagesFrom, stageOf } from '@/lib/crm';
 import { useUpdateLeadStatus } from '@/lib/queries';
@@ -31,7 +32,9 @@ export function StageBar({ leadId, status }: { leadId: string; status: string | 
 
   return (
     <View style={s.wrap} pointerEvents="box-none">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.row}>
+      <View style={s.back} pointerEvents="none" />
+      {/* a new row for a new stage, so it always opens at the customer's own stage */}
+      <ChipRow key={status || 'new'} style={s.row}>
         {stagesFrom(status).map((g) => {
           const active = g.key === status;
           return (
@@ -53,7 +56,7 @@ export function StageBar({ leadId, status }: { leadId: string; status: string | 
             </Tap>
           );
         })}
-      </ScrollView>
+      </ChipRow>
       {undo ? (
         <Tap style={s.undo} onPress={() => move(undo, null)} haptic={false} accessibilityRole="button">
           <Icon name="arrow-undo-outline" size={15} color="#fff" />
@@ -68,7 +71,8 @@ export function StageBar({ leadId, status }: { leadId: string; status: string | 
 const shadow = { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 3 };
 const s = StyleSheet.create({
   wrap: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5 },
-  row: { gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  back: { position: 'absolute', top: 0, left: 0, right: 0, height: 52, backgroundColor: colors.chatBg, opacity: 0.94 },
+  row: { paddingHorizontal: 12, paddingVertical: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, ...shadow },
   dot: { width: 8, height: 8, borderRadius: 4 },
   label: { lineHeight: 18 },
